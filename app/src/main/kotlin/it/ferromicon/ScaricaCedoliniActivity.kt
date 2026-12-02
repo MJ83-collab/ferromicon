@@ -15,14 +15,17 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.Year
 import java.util.Base64
 
 /**
@@ -39,6 +42,11 @@ class ScaricaCedoliniActivity : Activity() {
     private lateinit var btnFerma: Button
     private lateinit var chkCedolini: CheckBox
     private lateinit var chkCu: CheckBox
+    private lateinit var chkTutto: CheckBox
+    private lateinit var daAnno: Spinner
+    private lateinit var daMese: Spinner
+    private lateinit var aAnno: Spinner
+    private lateinit var aMese: Spinner
     private lateinit var stato: TextView
     private lateinit var registro: TextView
     private lateinit var scorri: ScrollView
@@ -82,6 +90,27 @@ class ScaricaCedoliniActivity : Activity() {
         chkCu = CheckBox(this).apply { text = "CU"; isChecked = true }
         tipi.addView(chkCedolini); tipi.addView(chkCu)
         pannello.addView(tipi)
+        chkTutto = CheckBox(this).apply { text = "Tutto il periodo"; isChecked = true }
+        pannello.addView(chkTutto)
+        val anni = (2015..Year.now().value).map { it.toString() }
+        val mesi = listOf("Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio",
+            "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre")
+        fun menu(voci: List<String>) = Spinner(this).apply {
+            adapter = ArrayAdapter(this@ScaricaCedoliniActivity, android.R.layout.simple_spinner_dropdown_item, voci)
+        }
+        daMese = menu(mesi); daAnno = menu(anni); aMese = menu(mesi); aAnno = menu(anni)
+        aAnno.setSelection(anni.size - 1); aMese.setSelection(11)
+        fun riga(etichetta: String, mese: Spinner, anno: Spinner) = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(TextView(this@ScaricaCedoliniActivity).apply { text = etichetta; textSize = 13f })
+            addView(mese, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(anno, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        pannello.addView(riga("Dal ", daMese, daAnno))
+        pannello.addView(riga("Al   ", aMese, aAnno))
+        val periodo = listOf(daMese, daAnno, aMese, aAnno)
+        periodo.forEach { it.isEnabled = false }
+        chkTutto.setOnCheckedChangeListener { _, tutto -> periodo.forEach { it.isEnabled = !tutto } }
         val comandi = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         btnAvvia = Button(this).apply { text = "Avvia"; setOnClickListener { avvia() } }
         btnFerma = Button(this).apply {
@@ -178,6 +207,11 @@ class ScaricaCedoliniActivity : Activity() {
     private fun avvia() {
         val a = albero
         if (a == null) { scegliCartella(); return }
+        if (!chkTutto.isChecked && daAnno.selectedItem.toString().toInt() * 100 + daMese.selectedItemPosition + 1 >
+            aAnno.selectedItem.toString().toInt() * 100 + aMese.selectedItemPosition + 1) {
+            stato.text = "La data di inizio è dopo quella di fine."
+            return
+        }
         inCorso = true
         salvati.clear()
         registro.text = ""
@@ -187,7 +221,9 @@ class ScaricaCedoliniActivity : Activity() {
             web.evaluateJavascript(js, null)
             scriptCaricato = true
         }
-        val opz = "{\"cedolini\":${chkCedolini.isChecked},\"cu\":${chkCu.isChecked}}"
+        val opz = "{\"cedolini\":${chkCedolini.isChecked},\"cu\":${chkCu.isChecked}," +
+            "\"tutto\":${chkTutto.isChecked},\"daAnno\":${daAnno.selectedItem},\"daMese\":${daMese.selectedItemPosition + 1}," +
+            "\"aAnno\":${aAnno.selectedItem},\"aMese\":${aMese.selectedItemPosition + 1}}"
         web.evaluateJavascript("window.__dl && window.__dl.avvia($opz)", null)
     }
 

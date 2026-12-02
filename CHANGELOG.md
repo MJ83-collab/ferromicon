@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.30 (versionCode 30)
+- Cedolini: "Scarica tutto in una cartella" ora permette di scegliere il periodo (dal mese/anno al mese/anno). Di default scarica tutto.
+
 ## 0.0.29 (versionCode 29)
 - Cedolini: pulsante "Scarica cedolini dal sito Trenord" che apre il portale nel browser.
 - Cedolini: "Scarica tutto in una cartella". Fai il login (account aziendale e Authenticator) nella finestra del portale, scegli la cartella e l'app scarica cedolini e CU in anno/mese, saltando quelli già presenti; poi si caricano nel lettore.
