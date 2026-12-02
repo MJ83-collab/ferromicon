@@ -233,6 +233,7 @@ class MainActivity : Activity() {
             Strumento("📆", "Riepilogo dell'anno", "Mese per mese", 5),
             Strumento("🎌", "Recupero festivi", "Scadenze a 90 giorni", 14),
             Strumento("🧾", "Cedolini e CU", "Importa i PDF e confronta", 18),
+            Strumento("🤝", "Welfare ALMA FNM", "Circolare delle prestazioni, sussidi, contatti", 46),
             Strumento("📔", "Diario di bordo", "Controlla diario, turno e cedolino", 23),
             Strumento("⬆️", "Aggiornamenti", Aggiornamenti.riga(this), 24),
             Strumento("💶", "Straordinario netto", "Quanto resta in tasca", 16),
@@ -416,6 +417,7 @@ class MainActivity : Activity() {
             22 -> startActivity(Intent(this, CalendarioTelefonoActivity::class.java))
             23 -> startActivity(Intent(this, DiarioActivity::class.java))
             24 -> Aggiornamenti.controllaSubito(this)
+            46 -> startActivity(Intent(this, AlmaActivity::class.java))
         }
     }
 
@@ -1555,7 +1557,8 @@ class MainActivity : Activity() {
         Thread {
             val esito = runCatching { OrarioAltarail.importa(applicationContext, uri) }
             runOnUiThread {
-                attesa.dismiss()
+                try { attesa.dismiss() } catch (_: Exception) { }
+                if (!vivo()) return@runOnUiThread
                 esito.onSuccess { o ->
                     AlertDialog.Builder(this)
                         .setTitle("Orario importato")
