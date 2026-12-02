@@ -367,7 +367,7 @@ class RegistroActivity : Activity() {
         val nomi = listOf("anni" to "Anni alla pensione", "iscr" to "Anni già iscritto a un fondo", "tfr" to "TFR annuo (€)", "base" to "Base dei contributi (€/anno)",
             "tuo" to "Contributo tuo (% della base)", "az" to "Contributo azienda (% della base)", "vol" to "Versamento volontario (€/anno)",
             "reddito" to "Reddito imponibile (€)", "rend" to "Rendimento netto del fondo (%/anno)", "infl" to "Inflazione (%/anno)")
-        nomi.forEach { (k, n) -> corpo.addView(campo(n, v[k]!!) { x -> v[k] = x; calcola() }) }
+        nomi.forEach { (k, n) -> corpo.addView(campo(n, v[k]!!) { x -> v[k] = x ?: 0.0; calcola() }) }
         corpo.addView(esito)
         calcola()
     }
@@ -502,9 +502,11 @@ class RegistroActivity : Activity() {
         corpo.addView(tabella(listOf("Mese", "Netto $annoConfronto", "Netto ${annoConfronto - 1}", "Diff. netto", "Diff. lordo"),
             belle.map { r -> listOf(Registro.nome(r.mese), n2(r.attuale?.netto), n2(r.precedente?.netto), d(r.attuale?.netto, r.precedente?.netto), d(r.attuale?.lordo, r.precedente?.lordo)) }) { i ->
             val r = belle[i]
-            if (r.attuale != null && r.precedente != null)
+            val nuovo = r.attuale
+            val vecchio = r.precedente
+            if (nuovo != null && vecchio != null)
                 AlertDialog.Builder(this).setTitle("${Registro.nome(r.mese)}: ${annoConfronto - 1} → $annoConfronto")
-                    .setMessage(ConfrontoCedolini.confronta(r.precedente, r.attuale)).setPositiveButton("Chiudi", null).show()
+                    .setMessage(ConfrontoCedolini.confronta(vecchio, nuovo)).setPositiveButton("Chiudi", null).show()
         })
         val coppie = righe.filter { it.attuale?.netto != null && it.precedente?.netto != null }
         if (coppie.isNotEmpty()) {
