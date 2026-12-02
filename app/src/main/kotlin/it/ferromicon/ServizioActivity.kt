@@ -1,6 +1,7 @@
 package it.ferromicon
 
 import android.app.Activity
+import android.content.Intent
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -179,6 +180,18 @@ class ServizioActivity : Activity() {
         altri.addView(Button(this).apply { text = "Salva come preferito"; setOnClickListener { salvaPreferito() } },
             LinearLayout.LayoutParams(0, -2, 1f))
         col.addView(altri)
+        col.addView(Button(this).apply {
+            text = "Proponi scambio turno"
+            textSize = 12f
+            setOnClickListener {
+                val msg = "Ciao! Cerco uno scambio per il mio turno di ${fmtData.format(data)}, " +
+                    "dalle ${fmtOra.format(oraInizio)} alle ${fmtOra.format(oraFine)}. " +
+                    "Se ti interessa fammi sapere. Grazie!"
+                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"; putExtra(Intent.EXTRA_TEXT, msg)
+                }, "Proponi scambio turno"))
+            }
+        })
         if (esistente != null) col.addView(Button(this).apply {
             text = "Elimina"
             setOnClickListener { conferma() }

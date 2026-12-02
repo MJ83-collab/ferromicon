@@ -34,6 +34,8 @@ class CedoliniActivity : Activity() {
     private lateinit var barra: ProgressBar
     private lateinit var btnImporta: Button
     private var inCorso = false
+    private var bloccato = false
+    private var inAttesa: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,21 +54,30 @@ class CedoliniActivity : Activity() {
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(radice)
         // Dalla scelta del profilo iniziale: si apre subito la scelta del PDF
+        if (savedInstanceState == null && Blocco.attivo(this)) {
+            bloccato = Blocco.richiedi(this, RICHIESTA_BLOCCO)
+        }
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_PRIMO, false)) {
-            window.decorView.post { scegliFile() }
+            azioneIniziale { scegliFile() }
         }
         // Dallo scaricatore: si leggono subito i PDF appena salvati
         val cartellaScaricata = intent.getStringExtra(EXTRA_CARTELLA)
         if (savedInstanceState == null && cartellaScaricata != null) {
             intent.removeExtra(EXTRA_CARTELLA)
-            window.decorView.post { importaCartella(Uri.parse(cartellaScaricata)) }
+            azioneIniziale { importaCartella(Uri.parse(cartellaScaricata)) }
         }
+    }
+
+    /** Se i cedolini sono bloccati, l'azione parte solo dopo lo sblocco. */
+    private fun azioneIniziale(f: () -> Unit) {
+        if (bloccato) { val prima = inAttesa; inAttesa = { prima?.invoke(); f() } }
+        else window.decorView.post { f() }
     }
 
     override fun onResume() {
         super.onResume()
         window.decorView.post { Stile.rifinisci(window.decorView) }
-        mostra()
+        if (!bloccato) mostra()
     }
 
     /** Prima di aprire il portale Trenord mostra le avvertenze; si prosegue solo con "Ho capito". */
@@ -151,6 +162,40 @@ class CedoliniActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         }
 
+        val ordinati = dati.cedolini.filter { it.anno != null && it.mese != null }
+            .sortedWith(compareBy({ it.anno }, { it.mese }))
+        if (ordinati.size >= 2) {
+            contenuto.addView(titolo("Netto mese per mese"))
+            contenuto.addView(GraficoNetto(this, ordinati.filter { it.ordinario }.takeLast(24)
+                .map { "${ConfrontoCedolini.nomeMese(it).take(3)} ${it.anno}" to (it.netto ?: 0.0) }))
+            contenuto.addView(Button(this).apply {
+                text = "Confronta due mesi"
+                setOnClickListener { sceltaConfronto(ordinati) }
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            contenuto.addView(Button(this).apply {
+                text = "Controlla variazioni anomale"
+                setOnClickListener {
+                    val a = ConfrontoCedolini.anomalie(ordinati)
+                    AlertDialog.Builder(this@CedoliniActivity)
+                        .setTitle("Variazioni da controllare")
+                        .setMessage(if (a.isEmpty()) "Non ho trovato niente di strano." else a.joinToString("\n\n"))
+                        .setPositiveButton("OK", null).show()
+                }
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        }
+        if (ordinati.isNotEmpty()) {
+            contenuto.addView(Button(this).apply {
+                text = "Esporta in Excel (CSV)"
+                setOnClickListener {
+                    startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "text/csv"
+                        putExtra(Intent.EXTRA_TITLE, "cedolini_ferromicon.csv")
+                    }, RICHIESTA_CSV)
+                }
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        }
+
         // riepilogo per anno, dal più recente
         val anni = (dati.cedolini.mapNotNull { it.anno } + dati.certificazioniUniche.mapNotNull { it.anno }).toSet().sortedDescending()
         anni.forEach { anno ->
@@ -212,6 +257,43 @@ class CedoliniActivity : Activity() {
                     .show()
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+    }
+
+    private fun sceltaConfronto(lista: List<Cedolino>) {
+        val nomi = lista.map { "${ConfrontoCedolini.nomeMese(it)} ${it.anno}" + if (it.ordinario) "" else " (aggiuntiva)" }
+        val a = android.widget.Spinner(this).apply {
+            adapter = android.widget.ArrayAdapter(this@CedoliniActivity, android.R.layout.simple_spinner_dropdown_item, nomi)
+            setSelection((nomi.size - 2).coerceAtLeast(0))
+        }
+        val b = android.widget.Spinner(this).apply {
+            adapter = android.widget.ArrayAdapter(this@CedoliniActivity, android.R.layout.simple_spinner_dropdown_item, nomi)
+            setSelection(nomi.size - 1)
+        }
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0)
+            addView(testo("Primo mese", 13f, Stile.secondario)); addView(a)
+            addView(testo("Secondo mese", 13f, Stile.secondario)); addView(b)
+        }
+        AlertDialog.Builder(this).setTitle("Confronta due mesi").setView(col)
+            .setPositiveButton("Confronta") { _, _ ->
+                AlertDialog.Builder(this).setTitle("Differenze")
+                    .setMessage(ConfrontoCedolini.confronta(lista[a.selectedItemPosition], lista[b.selectedItemPosition]))
+                    .setPositiveButton("Chiudi", null).show()
+            }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun scriviCsv(uri: Uri) {
+        try {
+            val csv = CedoliniCsv.crea(Archivio.caricaTutto(this).cedolini)
+            contentResolver.openOutputStream(uri)?.use { o ->
+                o.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
+                o.write(csv.toByteArray(Charsets.UTF_8))
+            }
+            Toast.makeText(this, "File salvato. Aprilo con Excel.", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Non sono riuscito a salvare il file.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun rigaMese(c: Cedolino, dati: Dati): View {
@@ -408,6 +490,18 @@ class CedoliniActivity : Activity() {
     @Deprecated("API di sistema semplice, senza librerie aggiuntive")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == RICHIESTA_BLOCCO) {
+            if (resultCode == RESULT_OK) {
+                bloccato = false
+                mostra()
+                inAttesa?.let { f -> inAttesa = null; window.decorView.post { f() } }
+            } else finish()
+            return
+        }
+        if (requestCode == RICHIESTA_CSV && resultCode == RESULT_OK) {
+            data?.data?.let { scriviCsv(it) }
+            return
+        }
         if (requestCode == RICHIESTA_CARTELLA_PDF && resultCode == RESULT_OK) {
             data?.data?.let { importaCartella(it) }
             return
@@ -585,6 +679,8 @@ class CedoliniActivity : Activity() {
         const val EXTRA_CARTELLA = "cartella_scaricata"
         private const val RICHIESTA_PDF = 31
         private const val RICHIESTA_CARTELLA_PDF = 32
+        private const val RICHIESTA_BLOCCO = 33
+        private const val RICHIESTA_CSV = 34
         private const val SITO_TRENORD = "https://trenord.sharepoint.com/"
     }
 }

@@ -111,6 +111,14 @@ class ScaricaCedoliniActivity : Activity() {
         val periodo = listOf(daMese, daAnno, aMese, aAnno)
         periodo.forEach { it.isEnabled = false }
         chkTutto.setOnCheckedChangeListener { _, tutto -> periodo.forEach { it.isEnabled = !tutto } }
+        pannello.addView(Button(this).apply {
+            text = "Solo quest'anno"
+            setOnClickListener {
+                chkTutto.isChecked = false
+                daAnno.setSelection(anni.size - 1); aAnno.setSelection(anni.size - 1)
+                daMese.setSelection(0); aMese.setSelection(11)
+            }
+        })
         val comandi = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         btnAvvia = Button(this).apply { text = "Avvia"; setOnClickListener { avvia() } }
         btnFerma = Button(this).apply {

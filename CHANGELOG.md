@@ -1,5 +1,17 @@
 # Novità
 
+## 0.0.37 (versionCode 37)
+- Welfare ALMA: elenco "Le mie richieste" con scadenza dei 120 giorni e avvisi a 30 e 7 giorni; avviso quando esce una nuova circolare.
+- Cedolini: confronto tra due mesi, controllo delle variazioni anomale, grafico del netto mese per mese, esportazione in CSV per Excel.
+- Cedolini: blocco opzionale con PIN, sequenza o impronta del telefono.
+- Scaricamento: pulsante "Solo quest'anno".
+- Avvisi: la sera prima di ogni servizio e promemoria mensile del cedolino (Impostazioni).
+- Dimensione del testo: normale, grande, molto grande (Impostazioni).
+- Servizio: "Proponi scambio turno" con messaggio pronto da condividere.
+- Home: ferie residue e scritta "Già circa N colleghi usano l'app" (stima dai download).
+- Finestra "Novità" dopo ogni aggiornamento.
+- Le segnalazioni di errore indicano la versione corretta.
+
 ## 0.0.36 (versionCode 36)
 - Nuova pagina "Welfare ALMA FNM" (Paga e regole): circolare delle prestazioni con l'elenco letto dal sito ogni volta (ultima: novembre 2026), link a modulistica, news, portale OneCare e contatti.
 - Welfare ALMA: guida pratica alle prestazioni (circolare del 17 novembre 2026) dentro l'app, con ricerca, schede, regole, domande frequenti e calcolatori, senza connessione.
