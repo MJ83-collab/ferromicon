@@ -1,6 +1,7 @@
 # Novità
 
 ## 0.0.30 (versionCode 30)
+- Cedolini: prima di aprire il portale Trenord compaiono le avvertenze (account aziendale, dove restano i PDF, pagina che può cambiare).
 - Cedolini: "Scarica tutto in una cartella" ora permette di scegliere il periodo (dal mese/anno al mese/anno). Di default scarica tutto.
 
 ## 0.0.29 (versionCode 29)
