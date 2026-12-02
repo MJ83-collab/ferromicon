@@ -3,6 +3,7 @@
 ## 0.0.29 (versionCode 29)
 - Cedolini: pulsante "Scarica cedolini dal sito Trenord" che apre il portale nel browser.
 - Cedolini: "Scarica tutto in una cartella". Fai il login (account aziendale e Authenticator) nella finestra del portale, scegli la cartella e l'app scarica cedolini e CU in anno/mese, saltando quelli già presenti; poi si caricano nel lettore.
+- Schermata principale: riga con la versione installata; toccandola si cercano gli aggiornamenti.
 - Impostazioni: "Condividi Ferromicon" invia il nome dell'app, il numero di versione e il link per scaricarla.
 
 ## 0.0.28 (versionCode 28)
