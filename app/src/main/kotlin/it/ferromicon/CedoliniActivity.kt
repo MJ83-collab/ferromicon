@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.text.Spannable
 import android.text.SpannableString
@@ -55,11 +56,10 @@ class CedoliniActivity : Activity() {
             window.decorView.post { scegliFile() }
         }
         // Dallo scaricatore: si leggono subito i PDF appena salvati
-        @Suppress("DEPRECATION")
-        val pdfScaricati = intent.getParcelableArrayListExtra<Uri>(EXTRA_PDF)
-        if (savedInstanceState == null && !pdfScaricati.isNullOrEmpty()) {
-            intent.removeExtra(EXTRA_PDF)
-            window.decorView.post { importa(pdfScaricati) }
+        val cartellaScaricata = intent.getStringExtra(EXTRA_CARTELLA)
+        if (savedInstanceState == null && cartellaScaricata != null) {
+            intent.removeExtra(EXTRA_CARTELLA)
+            window.decorView.post { importaCartella(Uri.parse(cartellaScaricata)) }
         }
     }
 
@@ -99,26 +99,32 @@ class CedoliniActivity : Activity() {
         contenuto.removeAllViews()
         val dati = Archivio.caricaTutto(this)
 
-        contenuto.addView(testo("Un documento alla volta: il primo pulsante apre il sito Trenord nel browser. " +
-            "Accedi, scarica tu il PDF e poi caricalo qui sotto. " +
-            "Tutti insieme: usa \"Scarica tutto in una cartella\", che scarica da solo.", 13f, Stile.secondario))
+        contenuto.addView(testo("Scarica da solo tutti i cedolini e le CU dal portale Trenord in una cartella a tua scelta. " +
+            "Fai tu il login; poi l'app fa il resto.", 13f, Stile.secondario))
         contenuto.addView(Button(this).apply {
             text = "Scarica i tuoi cedolini e CU"
-            setOnClickListener { conDisclaimer { apriSitoTrenord() } }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        contenuto.addView(Button(this).apply {
-            text = "Scarica tutto in una cartella"
             setOnClickListener {
                 conDisclaimer { startActivity(Intent(this@CedoliniActivity, ScaricaCedoliniActivity::class.java)) }
             }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        contenuto.addView(Button(this).apply {
+            text = "Apri il sito nel browser"
+            textSize = 12f
+            setOnClickListener { conDisclaimer { apriSitoTrenord() } }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         contenuto.addView(testo("I PDF restano sul telefono: l'app li legge qui, senza inviarli da nessuna parte. " +
-            "Puoi scegliere più file insieme (cedolini e CU).", 13f, Stile.secondario))
+            "Con il primo pulsante leggi in un colpo solo tutti i cedolini e le CU di una cartella, " +
+            "comprese le sottocartelle.", 13f, Stile.secondario))
         btnImporta = Button(this).apply {
-            text = "Carica cedolini o CU (PDF)"
-            setOnClickListener { scegliFile() }
+            text = "Carica tutti i PDF da una cartella"
+            setOnClickListener { caricaDaCartella() }
         }
         contenuto.addView(btnImporta, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        contenuto.addView(Button(this).apply {
+            text = "Carica singoli file PDF"
+            textSize = 12f
+            setOnClickListener { scegliFile() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         barra = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { visibility = View.GONE }
         contenuto.addView(barra)
         stato = testo("", 13f, Stile.secondario).also { contenuto.addView(it) }
@@ -321,9 +327,54 @@ class CedoliniActivity : Activity() {
         startActivityForResult(intento, RICHIESTA_PDF)
     }
 
+    /** Legge tutti i PDF di una cartella (e sottocartelle): usa quella dello scaricamento o ne fa scegliere un'altra. */
+    private fun caricaDaCartella() {
+        if (inCorso) return
+        val salvata = getSharedPreferences("scarico_cedolini", MODE_PRIVATE).getString("albero", null)
+            ?.let { Uri.parse(it) }
+            ?.takeIf { u -> contentResolver.persistedUriPermissions.any { it.uri == u && it.isReadPermission } }
+        if (salvata == null) { scegliCartellaPdf(null); return }
+        AlertDialog.Builder(this)
+            .setTitle("Carica dalla cartella")
+            .setMessage("Leggo tutti i PDF della cartella dello scaricamento e delle sue sottocartelle?")
+            .setPositiveButton("Sì, carica") { _, _ -> importaCartella(salvata) }
+            .setNeutralButton("Scegli un'altra cartella") { _, _ -> scegliCartellaPdf(salvata) }
+            .setNegativeButton("Annulla", null)
+            .show()
+    }
+
+    private fun scegliCartellaPdf(iniziale: Uri?) {
+        val intento = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        if (iniziale != null) intento.putExtra(DocumentsContract.EXTRA_INITIAL_URI, iniziale)
+        startActivityForResult(intento, RICHIESTA_CARTELLA_PDF)
+    }
+
+    private fun importaCartella(albero: Uri) {
+        if (inCorso) return
+        inCorso = true
+        barra.visibility = View.VISIBLE
+        barra.isIndeterminate = true
+        stato.text = "Cerco i PDF nella cartella e nelle sottocartelle…"
+        Thread {
+            val uris = try { ElencoPdf.dalCartella(this, albero) } catch (e: Exception) { emptyList() }
+            runOnUiThread {
+                inCorso = false
+                barra.isIndeterminate = false
+                if (uris.isEmpty()) {
+                    barra.visibility = View.GONE
+                    stato.text = "Nessun PDF trovato in questa cartella."
+                } else importa(uris)
+            }
+        }.start()
+    }
+
     @Deprecated("API di sistema semplice, senza librerie aggiuntive")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == RICHIESTA_CARTELLA_PDF && resultCode == RESULT_OK) {
+            data?.data?.let { importaCartella(it) }
+            return
+        }
         if (requestCode != RICHIESTA_PDF || resultCode != RESULT_OK || data == null) return
         val uris = mutableListOf<Uri>()
         data.clipData?.let { c -> for (i in 0 until c.itemCount) uris += c.getItemAt(i).uri }
@@ -468,8 +519,9 @@ class CedoliniActivity : Activity() {
 
     companion object {
         const val EXTRA_PRIMO = "primo_cedolino"
-        const val EXTRA_PDF = "pdf_scaricati"
+        const val EXTRA_CARTELLA = "cartella_scaricata"
         private const val RICHIESTA_PDF = 31
+        private const val RICHIESTA_CARTELLA_PDF = 32
         private const val SITO_TRENORD = "https://trenord.sharepoint.com/"
     }
 }
