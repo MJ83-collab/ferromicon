@@ -69,6 +69,21 @@ class CedoliniActivity : Activity() {
         mostra()
     }
 
+    /** Prima di aprire il portale Trenord mostra le avvertenze; si prosegue solo con "Ho capito". */
+    private fun conDisclaimer(prosegui: () -> Unit) {
+        AlertDialog.Builder(this)
+            .setTitle("Prima di continuare")
+            .setMessage(
+                "Il portale Trenord si apre dentro Ferromicon, ma Ferromicon non è un'app Trenord ufficiale.\n\n" +
+                "• Accedi con il tuo account aziendale. Ferromicon non vede e non salva la tua password.\n" +
+                "• I PDF scaricati restano sul telefono, nella cartella che scegli. Ferromicon non li invia a nessuno.\n" +
+                "• La pagina del portale può cambiare: in quel caso lo scaricamento può smettere di funzionare.\n" +
+                "• Usa l'app solo per i tuoi documenti.")
+            .setPositiveButton("Ho capito, continua") { _, _ -> prosegui() }
+            .setNegativeButton("Annulla", null)
+            .show()
+    }
+
     /** Apre nel browser del telefono la pagina Trenord da cui si scaricano i cedolini. */
     private fun apriSitoTrenord() {
         try {
@@ -88,11 +103,13 @@ class CedoliniActivity : Activity() {
             "Accedi con il tuo account, scarica il PDF e poi caricalo qui sotto.", 13f, Stile.secondario))
         contenuto.addView(Button(this).apply {
             text = "Scarica cedolini dal sito Trenord"
-            setOnClickListener { apriSitoTrenord() }
+            setOnClickListener { conDisclaimer { apriSitoTrenord() } }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         contenuto.addView(Button(this).apply {
             text = "Scarica tutto in una cartella"
-            setOnClickListener { startActivity(Intent(this@CedoliniActivity, ScaricaCedoliniActivity::class.java)) }
+            setOnClickListener {
+                conDisclaimer { startActivity(Intent(this@CedoliniActivity, ScaricaCedoliniActivity::class.java)) }
+            }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         contenuto.addView(testo("I PDF restano sul telefono: l'app li legge qui, senza inviarli da nessuna parte. " +
             "Puoi scegliere più file insieme (cedolini e CU).", 13f, Stile.secondario))
