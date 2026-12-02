@@ -55,8 +55,6 @@ class ScaricaCedoliniActivity : Activity() {
     private var inCorso = false
     private var scriptCaricato = false
 
-    // PDF salvati in questa sessione (da caricare poi nel lettore)
-    private val salvati = mutableListOf<Uri>()
     private val parti = HashMap<String, ByteArrayOutputStream>()
     @Volatile private var scaricoNativo: ByteArray? = null
 
@@ -225,7 +223,6 @@ class ScaricaCedoliniActivity : Activity() {
             return
         }
         inCorso = true
-        salvati.clear()
         registro.text = ""
         impostaComandi()
         if (!scriptCaricato) {
@@ -287,9 +284,10 @@ class ScaricaCedoliniActivity : Activity() {
             if (mancanti > 0) "\nI mancanti si possono riprovare: premi Avvia, i file già salvati vengono saltati." else ""
         stato.text = msg
         val d = AlertDialog.Builder(this).setTitle("Scaricamento").setMessage(msg).setPositiveButton("OK", null)
-        if (salvati.isNotEmpty()) d.setNeutralButton("Carica ${salvati.size} file nel lettore") { _, _ ->
+        val a = albero
+        if (a != null && ok + gia > 0) d.setNeutralButton("Carica tutto nel lettore") { _, _ ->
             startActivity(Intent(this, CedoliniActivity::class.java)
-                .putParcelableArrayListExtra(CedoliniActivity.EXTRA_PDF, ArrayList(salvati)))
+                .putExtra(CedoliniActivity.EXTRA_CARTELLA, a.toString()))
         }
         d.show()
     }
@@ -337,7 +335,6 @@ class ScaricaCedoliniActivity : Activity() {
             val cartella = Saf.cartella(ctx, a, perc.split("/"), true) ?: return false
             val uri = Saf.nuovoFile(ctx, a, cartella, nome) ?: return false
             ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(dati) } ?: return false
-            synchronized(salvati) { salvati += uri }
             return true
         }
     }

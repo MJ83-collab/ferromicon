@@ -2,6 +2,7 @@
 
 ## 0.0.34 (versionCode 34)
 - Cedolini: un solo pulsante, "Scarica i tuoi cedolini e CU", apre lo scaricatore dell'app. Il sito nel browser resta come pulsante piccolo "Apri il sito nel browser".
+- Cedolini: "Carica tutti i PDF da una cartella" legge in un colpo solo tutti i cedolini e le CU della cartella e delle sottocartelle (anche dalla finestra finale dello scaricamento). Il caricamento dei singoli file resta come pulsante piccolo.
 - Scaricatore: avviso a schermo per tenere app e schermo accesi fino a "Finito".
 
 ## 0.0.33 (versionCode 33)
