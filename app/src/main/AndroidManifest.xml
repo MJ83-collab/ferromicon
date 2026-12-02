@@ -78,6 +78,12 @@
             android:foregroundServiceType="dataSync" />
 
         <activity
+            android:name=".AlmaGuidaActivity"
+            android:exported="false"
+            android:label="Guida prestazioni ALMA"
+            android:parentActivityName=".AlmaActivity" />
+
+        <activity
             android:name=".AlmaActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

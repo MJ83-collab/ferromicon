@@ -58,6 +58,13 @@ class AlmaActivity : Activity() {
         contenuto.addView(testo("Il welfare FNM per le persone. ALMA è l'ente bilaterale del Gruppo FNM e delle " +
             "organizzazioni sindacali: definisce ed eroga sussidi e iniziative di welfare per i lavoratori.", 13f, Stile.secondario))
 
+        contenuto.addView(titolo("Guida pratica"))
+        contenuto.addView(testo("Riassunto della circolare del 17 novembre 2026: cerca per parola, schede delle " +
+            "prestazioni, regole, domande frequenti e calcolatori. Funziona senza connessione.", 13f, Stile.secondario))
+        contenuto.addView(pulsante("Apri la guida alle prestazioni") {
+            startActivity(Intent(this, AlmaGuidaActivity::class.java))
+        })
+
         contenuto.addView(titolo("Circolare delle prestazioni"))
         schedaCircolari = scheda()
         contenuto.addView(schedaCircolari)

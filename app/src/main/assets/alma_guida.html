@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida pratica Alma FNM – Circolare prestazioni 17/11/2026</title>
+<style>
+:root{--g:#1f7a3a;--gl:#e8f4ec;--bg:#f6f8f6;--tx:#1b2420;--mu:#5a665f;--bd:#d5ddd7;--wa:#fff4d6;--wab:#e6c25a}
+@media(prefers-color-scheme:dark){:root{--g:#5cc47e;--gl:#17301f;--bg:#111613;--tx:#e8eee9;--mu:#9aa8a0;--bd:#2c3a31;--wa:#3a3216;--wab:#8a7230}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--g);color:#fff;padding:20px 16px}
+header h1{margin:0 0 4px;font-size:1.35rem}
+header p{margin:0;opacity:.9;font-size:.9rem}
+main{max-width:860px;margin:0 auto;padding:12px 14px 60px}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.search input{width:100%;padding:12px 14px;font-size:1rem;border:2px solid var(--g);border-radius:10px;background:var(--bg);color:var(--tx)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--g);color:var(--g);background:transparent;border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--g);color:#fff}
+h2{font-size:1.15rem;margin:26px 0 8px;color:var(--g)}
+details{background:var(--bg);border:1px solid var(--bd);border-radius:10px;margin:8px 0}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.3rem;color:var(--g)}
+details[open] summary::after{content:"–"}
+.body{padding:0 14px 14px}
+.body h4{margin:12px 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.body ul{margin:4px 0;padding-left:20px}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--gl);color:var(--g);font-weight:600;white-space:nowrap}
+.amt{font-weight:700;color:var(--g)}
+.box{background:var(--gl);border-radius:10px;padding:12px 14px;margin:10px 0}
+.warn{background:var(--wa);border:1px solid var(--wab);border-radius:10px;padding:12px 14px;margin:10px 0}
+.calc label{display:block;margin:8px 0 2px;font-size:.9rem}
+.calc input,.calc select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;font-size:1rem;background:var(--bg);color:var(--tx)}
+.res{margin-top:10px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left}
+.empty{padding:20px;text-align:center;color:var(--mu)}
+mark{background:#ffe27a;color:#000;border-radius:3px}
+.sum li{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Alma FNM – Guida pratica alle prestazioni</h1>
+<p>Basata sulla Circolare delle prestazioni, aggiornamento del 17 novembre 2026. Telefono 02.85114911 · almafnm@almafnm.it</p>
+</header>
+<main>
+
+<div class="search">
+<input id="q" type="search" placeholder="Cerca: es. nascita, università, 120 giorni, oneCARE…" autocomplete="off">
+<div class="chips" id="chips"></div>
+</div>
+
+<div id="results"></div>
+
+<div id="static">
+<h2>Le 6 regole da ricordare</h2>
+<div class="box"><ul class="sum">
+<li><b>120 giorni.</b> Carica la richiesta entro 120 giorni dalla data della fattura a saldo (o dall'evento).</li>
+<li><b>Solo oneCARE.</b> Niente carta. Le richieste a rimborso vanno caricate sul portale oneCARE.</li>
+<li><b>Intestazione.</b> Fattura o scontrino parlante intestati a chi usufruisce della prestazione.</li>
+<li><b>Sospese: 60 giorni.</b> Se la pratica è sospesa, integrala entro 60 giorni o viene respinta.</li>
+<li><b>Bonifico mensile.</b> Pagamento di norma entro l'ultimo giorno lavorativo del mese, sul conto dello stipendio.</li>
+<li><b>Soglia €50.</b> Da gennaio a novembre si paga solo sopra €50 per livello. A dicembre si paga sempre.</li>
+</ul></div>
+
+<h2>Come iscriversi e quanto costa</h2>
+<details><summary>Primo livello (gratuito)</summary><div class="body">
+<ul><li>Adesione automatica all'assunzione.</li><li>Costo: zero.</li><li>Dà accesso a: welfare aziendale e Servizio 730.</li></ul></div></details>
+<details><summary>Copertura completa (secondo livello)</summary><div class="body">
+<ul>
+<li>Serve il modulo di adesione.</li>
+<li>Si aderisce insieme alla copertura completa di Cassa Integrativa FNM.</li>
+<li><b>Quota una tantum:</b> 3% degli emolumenti lordi, se iscritto entro 180 giorni dall'assunzione.</li>
+<li>Dopo 180 giorni la quota sale al <b>30%</b> degli emolumenti lordi.</li>
+<li><b>Contributo mensile:</b> 0,34% dell'imponibile previdenziale.</li>
+<li>Chi era iscritto a Cassa Integrativa FNM al 1° gennaio 2025 è associato con copertura completa e non paga la quota di iscrizione.</li>
+</ul></div></details>
+<details><summary>Società del Gruppo aderenti</summary><div class="body">
+<p>FNM, FERROVIENORD, FNMAutoservizi, NORD_ING, NORDCOM, eVAI, Malpensa Intermodale, Malpensa Distripark, FNM Pay, DBCargo Italia, <b>Trenord</b>, FNM Power.</p></div></details>
+
+<h2>Prova tu: calcolatori</h2>
+<details class="calc"><summary>Scadenza dei 120 giorni</summary><div class="body">
+<label for="d1">Data della fattura a saldo (o dell'evento)</label>
+<input type="date" id="d1">
+<div class="res" id="r1">Inserisci una data.</div></div></details>
+
+<details class="calc"><summary>Sussidio di natalità</summary><div class="body">
+<label for="n1">Anzianità di iscrizione</label>
+<select id="n1"><option value="piu">Da più di 2 anni (o iscritto entro 6 mesi dall'assunzione)</option><option value="meno">Da meno di 2 anni</option></select>
+<label for="n2">Ordine di nascita del figlio</label>
+<select id="n2"><option value="1">1° figlio</option><option value="2">2° figlio</option><option value="3">3° figlio</option><option value="4">4° figlio o successivo</option></select>
+<div class="res" id="r2"></div></div></details>
+
+<details class="calc"><summary>Contributo alla genitorialità 2027</summary><div class="body">
+<label for="g1">Anno di nascita del figlio a carico (2008–2020)</label>
+<input type="number" id="g1" min="2000" max="2030" value="2015">
+<div class="res" id="r3"></div></div></details>
+
+<h2>Cose da verificare con Alma</h2>
+<div class="warn"><ul>
+<li><b>Scheda 1.1.</b> La tabella nel PDF elenca solo due importi: infanzia €150 e secondaria di II grado €350. Primaria e secondaria di I grado non sono indicate. Chiedi ad Alma se sono coperte.</li>
+<li><b>Limiti di reddito.</b> Il PDF cita i limiti fiscali del 2025 (€4.000 e €2.840,51). Controlla quelli validi per l'anno della tua spesa.</li>
+<li><b>Residui nel testo.</b> Alcune pagine riportano ancora «Circolare n° 17/06/2023 – aggiornamento 15.02.2024». Sono residui grafici: vale l'aggiornamento del 17/11/2026.</li>
+<li><b>Contributi 2027.</b> La tabella della genitorialità è intitolata «Contributi 2027».</li>
+</ul></div>
+
+<p style="color:var(--mu);font-size:.85rem;margin-top:30px">Guida di sintesi. In caso di dubbio vale il testo ufficiale della circolare su www.almafnm.it. Fonte: https://www.almafnm.it/wp-content/uploads/2026/12/ALMA-FNM-Circolare-2026-11.pdf</p>
+</div>
+</main>
+
+<script>
+const CATS=["Tutte","Welfare aziendale","1° livello","2° livello","Regole","FAQ"];
+const L1="Welfare aziendale",L2="1° livello",L3="2° livello";
+const ITEMS=[
+{c:L1,t:"1.1 Rimborso spese d'istruzione per i figli",b:"Gratuita",a:"Infanzia €150 (max 3 anni) · Secondaria II grado/professionale €350 (max 5 anni)",
+ chi:"Figli a carico e orfani di associati deceduti.",
+ come:["Carica su oneCARE i giustificativi intestati o cointestati all'associato o al figlio.","Indica la causale e il figlio. Se un pagamento copre più figli, ti chiedono lo scorporo.","Alla prima richiesta allega l'autocertificazione di iscrizione all'anno scolastico."],
+ incl:["Rette, tasse e spese scolastiche (paritarie, private, pubbliche) dell'a.s. in corso","Mensa, pre/post scuola, gite","Libri scolastici e rivestimento","Scuolabus e abbonamenti TPL","Centri e camp non convenzionati CRA, solo se previsti dal piano scolastico","Baby sitting","Corsi di musica curriculari (POF) e Conservatorio"],
+ escl:["Spese pagate o rimborsate con credito welfare","Cancelleria, abbigliamento, zaini, PC, tablet","Sport non legato alla scuola","Ripetizioni e lezioni private","Musica non prevista dal ciclo scolastico"],
+ note:"Valida per anno scolastico: dal 1° luglio al 30 giugno. L'importo residuo a fine anno si perde. Modalità diretta (senza oneCARE) per servizi convenzionati CRA FNM: supporto allo studio, corsi lingua, vacanza studio, camp estivi, libri.",
+ tax:"Non tassata (art. 51 c.2 lett. f-bis Tuir).",tags:"scuola istruzione figli infanzia superiori rette mensa libri baby sitting"},
+{c:L1,t:"1.2 Corsi di lingua",b:"Gratuita",a:"€200 corso individuale · €50 corso di gruppo (per anno solare)",
+ chi:"Associati e figli a carico, ai corsi del CRA FNM.",
+ come:["Compila il form del CRA FNM.","Il contributo è erogato in modalità diretta.","Ricevi una mail con l'estratto conto della pratica."],incl:[],escl:[],note:"",tax:"Non tassata (art. 51 c.2 lett. f Tuir).",tags:"lingua inglese corso cra"},
+{c:L1,t:"1.3 Spese universitarie e master dei figli",b:"Gratuita",a:"€1.300 per laurea (I, II livello, quinquennale) · Master: 50% della spesa, max €2.000",
+ chi:"Figli a carico, compresi orfani di soci deceduti.",
+ come:["Carica su oneCARE il certificato di iscrizione di ogni anno (o autocertificazione con schermata della posizione).","Carica fattura o pagamento della spesa.","Per l'estero: documenti con traduzione in italiano, anche firmata da te.","Entro 120 giorni dalla fattura."],
+ incl:[],escl:[],note:"Il contributo vale per un numero di anni non superiore alla durata del corso. Se cambi corso, si sottraggono i contributi già ricevuti. Una laurea e un master nella vita. Non spetta se l'iscrizione ad Alma decorre dopo il 1° luglio dell'anno accademico.",
+ tax:"Non tassata (art. 51 c.2 lett. f-bis Tuir).",tags:"università laurea master figli studio"},
+{c:L1,t:"1.4 Orientamento scolastico",b:"Gratuita",a:"Servizio gratuito",
+ chi:"Figli in 3ª media (orientamento scuola superiore) e in 4ª-5ª superiore (post diploma).",
+ come:["Compila il form del CRA FNM."],incl:[],escl:[],note:"",tax:"Non tassata.",tags:"orientamento scelta scuola superiore post diploma"},
+{c:L1,t:"1.5 Supporto allo studio",b:"Gratuita",a:"Fino a 3 percorsi nella vita per figlio",
+ chi:"«Studio con metodo!»: dalla 4ª primaria alla 2ª superiore. «Alleniamo la letto-scrittura»: dalla 1ª alla 3ª primaria.",
+ come:["Compila il form.","Il percorso è online, con app e software compensativi.","Riceverai un questionario di gradimento."],incl:[],escl:[],note:"",tax:"Non tassata.",tags:"studio metodo lettura scrittura dsa online"},
+{c:L1,t:"1.6 Formazione per il tempo libero",b:"Gratuita (sconto)",a:"Sconto 15% con codice CRAFNM",
+ chi:"Associati e familiari.",
+ come:["CorsiCorsari (www.corsicorsari.it): scegli il corso, iscriviti con pagamento «bonifico». Per credito welfare genera il voucher e invialo a INFO@CORSICORSARI.IT. Per trattenuta in busta paga scrivi a CRAFNM@CRAFNM.IT.","Il Tempo Ritrovato (www.iltemporitrovato.org): iscriviti dal portale con il codice CRAFNM."],incl:[],escl:[],note:"",tax:"Non tassata.",tags:"corsi tempo libero sconto corsicorsari tempo ritrovato"},
+{c:L1,t:"1.7 Educazione finanziaria",b:"Gratuita",a:"Servizi gratuiti, fuori dall'orario di lavoro",
+ chi:"Dipendenti delle società aderenti.",
+ come:["Compila il form sul sito. I corsi partono con almeno 20 iscritti.","Rinuncia entro 5 giorni lavorativi prima del corso. Se non disdici, addebito di €50."],
+ incl:["«Il sapere che CONTA» (2 ore)","«Attenti al Credito!» (2 ore)","«Il Mio Budget» (3 incontri da 1,5 ore, dopo il primo corso)","Pacchetto Get Free: consulenza sul debito","Pacchetto Fresh Start: sovraindebitamento (L. 3/2012)"],escl:[],note:"",tax:"Non tassata.",tags:"finanza debito budget sovraindebitamento consulenza"},
+{c:L2,t:"2.1 Servizio 730",b:"Gratuita",a:"Dichiarazione dei redditi gratuita, singola o congiunta",
+ chi:"Tutti gli associati.",come:["Adesione dal Portale 730, con le modalità comunicate ogni anno."],incl:[],escl:[],note:"",tax:"Non tassata.",tags:"730 dichiarazione redditi tasse caf"},
+{c:L3,t:"3.1 Sussidio di natalità",b:"Solo copertura completa",a:"Da più di 2 anni: 1° figlio €1.800 · 2° €2.700 · 3° €3.300 · dal 4° €4.500 (in 4 rate). Meno di 2 anni: €600 una tantum. Decesso alla nascita: €1.800",
+ chi:"Associati con nascita o adozione di un figlio.",
+ come:["Entro 120 giorni dall'evento, carica su oneCARE il certificato di nascita/adozione del Comune o l'autocertificazione di stato di famiglia.","Per le adozioni allega la sentenza: la sua data vale per i 120 giorni."],
+ incl:["Rate annuali: 1° figlio €450 · 2° €675 · 3° €825 · dal 4° €1.125","Le rate successive partono in automatico, se sei iscritto e in regola con i contributi"],escl:[],
+ note:"L'ordine dei figli è quello reale di nascita, anche se per i precedenti non hai chiesto nulla. Per figli nati da gennaio 2025, se chiedi dopo 120 giorni, ricevi le rate annuali ancora da erogare.",
+ tax:"Non tassata.",tags:"nascita adozione figlio natalità bebè rate"},
+{c:L3,t:"3.2 Sussidio di matrimonio",b:"Solo copertura completa",a:"€1.500 per l'associato · €700 per il figlio (una sola volta nella vita)",
+ chi:"Associati e loro figli, matrimonio civile o religioso.",come:["Carica su oneCARE il certificato di matrimonio o l'autocertificazione. A campione può essere chiesto il certificato del Comune."],incl:[],escl:[],note:"",tax:"Non tassata.",tags:"matrimonio nozze sposi"},
+{c:L3,t:"3.3 Sussidio funerario",b:"Solo copertura completa",a:"€10.000 + €5.000 per ogni familiare a carico (a qualsiasi età)",
+ chi:"Famiglia dell'associato deceduto. Lo chiedono gli eredi.",
+ come:["Invia a almafnm@almafnm.it entro 120 giorni dal fatto:","modulo apposito","dichiarazione sostitutiva dell'atto di notorietà","carte d'identità degli eredi","documento della banca con IBAN (niente autodichiarazioni)","certificato del Comune"],incl:[],escl:[],note:"",tax:"Non tassato.",tags:"decesso morte funerario eredi premorienza"},
+{c:L3,t:"3.4 Contributo alla genitorialità",b:"Solo copertura completa",a:"Contributi 2027: €100 (7–11 anni) · €350 (12–14 anni) · €200 (15–19 anni)",
+ chi:"Associati con figlio a carico.",
+ come:["Dal 1° gennaio al 30 aprile, carica su oneCARE l'autodichiarazione.","Una volta l'anno, per l'età compiuta o da compiere nell'anno."],
+ incl:["Nati 2020–2016: €100","Nati 2015–2013: €350","Nati 2012–2008: €200"],escl:[],note:"",tax:"Non tassato.",tags:"genitorialità figli età contributo annuale"},
+{c:L3,t:"3.5 Contributi e master universitari dell'associato",b:"Solo copertura completa",a:"€1.000 per laurea · Master: 50% della spesa, max €2.000",
+ chi:"L'associato che si iscrive all'università.",
+ come:["Carica su oneCARE certificato di iscrizione di ogni anno (o autocertificazione con schermata).","Carica fattura o pagamento.","Master: solo se rilasciano almeno 60 CFU. La fattura deve mostrare importo e dettaglio.","Entro 120 giorni dalla fattura."],
+ incl:[],escl:[],note:"Vale anche per fuori corso e part time. Una laurea e un master nella vita. Non spetta se l'iscrizione ad Alma decorre dopo il 1° luglio dell'anno accademico.",
+ tax:"ATTENZIONE: è tassato. Ritenuta d'acconto 20% e CU annuale (art. 50 Tuir).",tags:"università laurea master associato tassato ritenuta"},
+{c:L3,t:"3.6 Vacanza studio",b:"Solo copertura completa",a:"Italia: €300 (1 sett.) · €500 (2 sett.), max €1.000 nella vita. Estero: €1.000, due volte nella vita",
+ chi:"Figli a carico sotto i 22 anni, vacanze organizzate dal CRA FNM. Vale anche per quadrimestre o anno di studio all'estero.",
+ come:["Compila il form CRA FNM. Erogazione diretta."],incl:[],escl:[],note:"",tax:"Non tassata.",tags:"vacanza studio estero lingua"},
+{c:L3,t:"3.7 Work experience",b:"Solo copertura completa",a:"€1.000, una volta nella vita",
+ chi:"Figli a carico da 16 a 25 anni compiuti. Esperienze di lavoro e lingua all'estero organizzate dal CRA FNM.",
+ come:["Compila il form CRA FNM. Erogazione diretta."],incl:[],escl:[],note:"",tax:"Non tassata.",tags:"work experience estero lavoro giovani"},
+{c:L3,t:"3.8 Camp estivi",b:"Solo copertura completa",a:"€175 a turno (fino a 7 giorni) · €300 a turno (oltre 8 giorni) · max 3 turni all'anno",
+ chi:"Figli a carico sotto i 15 anni (compiuti nell'anno solare), camp organizzati dal CRA FNM.",
+ come:["Compila il form CRA FNM. Erogazione diretta."],incl:[],escl:[],note:"",tax:"Non tassata.",tags:"camp estivi turni bambini"},
+{c:"Regole",t:"Termine di 120 giorni",b:"Importante",a:"Perentorio",chi:"",come:["Conta dalla data della fattura a saldo o dal fatto.","Le richieste oltre il termine non vengono prese in considerazione.","Fa eccezione solo chi lo indica nella scheda (es. natalità: rate annuali per nati dal 2025)."],incl:[],escl:[],note:"",tax:"",tags:"120 giorni termine scadenza decadenza"},
+{c:"Regole",t:"Come si presenta la richiesta (oneCARE)",b:"Importante",a:"",chi:"",come:["Entra nel portale oneCARE dal sito www.almafnm.it.","Carica la documentazione indicata nella scheda.","Le pratiche sono lavorate in ordine di inserimento.","Una volta al mese si somma quanto approvato e non ancora pagato.","Non esistono richieste cartacee."],incl:[],escl:[],note:"Eccezioni: funerario (via email) e servizi in modalità diretta CRA (form).",tax:"",tags:"onecare portale richiesta carica sito"},
+{c:"Regole",t:"Pagamento",b:"",a:"Bonifico mensile",chi:"",come:["Bonifico sul conto su cui ricevi lo stipendio.","Di norma entro l'ultimo giorno lavorativo del mese.","Gennaio–novembre: pagamento solo se l'importo supera €50 per ciascun livello.","Dicembre: si paga qualunque importo."],incl:[],escl:[],note:"",tax:"",tags:"pagamento bonifico erogazione 50 euro soglia mese dicembre"},
+{c:"Regole",t:"Documenti: cosa deve riportare",b:"",a:"",chi:"",come:["Fattura o scontrino parlante intestati al beneficiario.","Deve comparire la specifica della prestazione.","Niente dichiarazioni integrative per attribuire la spesa.","In italiano, o con traduzione anche firmata da te.","Valuta estera: cambio ufficiale del giorno della fattura."],incl:[],escl:[],note:"Alma fa controlli a campione, anche sui carichi fiscali.",tax:"",tags:"documenti fattura scontrino traduzione valuta controlli"},
+{c:"Regole",t:"Figli a carico: limiti di reddito",b:"",a:"",chi:"",come:["Figli fino a 24 anni: reddito max €4.000.","Altri familiari e figli da 24 a 30 anni (fino al giorno prima dei 30): max €2.840,51.","I limiti indicati nel PDF sono quelli del 2025."],incl:[],escl:[],note:"Se il figlio è a carico di due associati, ciascuno può chiedere la prestazione, ma la somma non supera la spesa. Nella seconda richiesta indica quanto è già stato rimborsato.",tax:"",tags:"carico fiscale reddito limite figli due genitori"},
+{c:"Regole",t:"Dimissioni o cessazione",b:"",a:"",chi:"",come:["Sei iscritto fino alla data di cessazione.","Sono rimborsate le richieste caricate entro quella data, anche con giustificativo precedente.","Quelle caricate dopo sono rifiutate."],incl:[],escl:[],note:"",tax:"",tags:"dimissioni cessazione licenziamento uscita"},
+{c:"Regole",t:"Cambio dati personali",b:"",a:"",chi:"",come:["Comunica ogni variazione (residenza, IBAN, carico fiscale) alla Direzione Risorse Umane della tua azienda."],incl:[],escl:[],note:"Alma risponde sulle pratiche solo all'associato, per la privacy.",tax:"",tags:"variazione dati iban residenza risorse umane privacy"}
+];
+const FAQ=[
+["Quanto tempo ho per chiedere un rimborso?","120 giorni dalla data della fattura a saldo. Dopo, il diritto decade."],
+["Posso mandare la richiesta per posta o email?","No. Solo dal portale oneCARE. Unica eccezione: il sussidio funerario, che si invia a almafnm@almafnm.it. I servizi CRA si chiedono con form."],
+["Ho una fattura intestata a me per la spesa di mio figlio. Va bene?","Sì, per l'istruzione vanno bene giustificativi intestati o cointestati all'associato o al figlio. Per le altre prestazioni la fattura deve essere intestata al beneficiario."],
+["La mia pratica è «sospesa». Cosa faccio?","Integra la documentazione richiesta entro 60 giorni dalla sospensione. Dopo viene respinta in automatico."],
+["Quando arriva il bonifico?","Di norma entro l'ultimo giorno lavorativo del mese. Da gennaio a novembre solo se l'importo da pagare supera €50 per livello. Altrimenti si accumula e a dicembre si paga tutto."],
+["Cosa cambia tra primo e secondo livello?","Il primo livello è gratuito e automatico. Il secondo richiede iscrizione e contributo (0,34% dell'imponibile previdenziale, più la quota di iscrizione)."],
+["Quanto costa iscriversi alla copertura completa?","Quota una tantum del 3% degli emolumenti lordi se ti iscrivi entro 180 giorni dall'assunzione, 30% dopo. Poi 0,34% mensile dell'imponibile previdenziale."],
+["Le prestazioni sono tassate?","Quasi tutte no. L'eccezione è il contributo universitario dell'associato (scheda 3.5): ritenuta del 20% e CU."],
+["Posso avere il rimborso per un figlio non a carico?","No. Le prestazioni valgono per figli fiscalmente a carico (e orfani di associati deceduti, dove previsto)."],
+["Entrambi i genitori sono associati. Chi chiede?","Se il figlio è a carico di entrambi, ognuno può chiedere, ma il totale non può superare la spesa. Nella seconda richiesta indica quanto già rimborsato."],
+["Ho lasciato l'azienda. Cosa succede alle richieste?","Sono rimborsate solo quelle caricate entro la data di cessazione. Quelle dopo sono rifiutate."],
+["Posso chiedere il rimborso per spese pagate con credito welfare?","No, per l'istruzione le spese pagate o rimborsate con credito welfare sono escluse."],
+["Ho una fattura in valuta estera.","Viene convertita al cambio ufficiale del giorno di emissione. Serve la traduzione in italiano, anche scritta da te."],
+["Posso chiedere due lauree o due master?","No. È erogabile un titolo di laurea e un master nella vita, per la stessa persona. Se cambi corso, si sottraggono gli anni già finanziati."],
+["Quando posso chiedere il contributo alla genitorialità?","Dal 1° gennaio al 30 aprile di ogni anno, con autodichiarazione su oneCARE."],
+["Chi mi dà informazioni sulla mia pratica?","Alma risponde solo a te, l'associato. Telefono 02.85114911, email almafnm@almafnm.it."]
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cat="Tutte";
+const chips=document.getElementById("chips");
+CATS.forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===cat?" on":"");b.textContent=c;b.onclick=()=>{cat=c;[...chips.children].forEach(x=>x.classList.toggle("on",x.textContent===c));render()};chips.appendChild(b)});
+const q=document.getElementById("q");q.oninput=render;
+function hl(s,w){s=esc(s);if(!w.length)return s;return s.replace(new RegExp("("+w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi"),"<mark>$1</mark>")}
+function li(a,w){return a.length?"<ul>"+a.map(x=>"<li>"+hl(x,w)+"</li>").join("")+"</ul>":""}
+function itemHtml(i,w,open){
+ let h=`<details${open?" open":""}><summary><span>${hl(i.t,w)}</span>${i.b?`<span class="badge">${esc(i.b)}</span>`:""}</summary><div class="body">`;
+ if(i.a)h+=`<p class="amt">${hl(i.a,w)}</p>`;
+ if(i.chi)h+=`<h4>Chi</h4><p>${hl(i.chi,w)}</p>`;
+ if(i.come.length)h+=`<h4>Cosa fare</h4>${li(i.come,w)}`;
+ if(i.incl.length)h+=`<h4>Rientra</h4>${li(i.incl,w)}`;
+ if(i.escl.length)h+=`<h4>Non rientra</h4>${li(i.escl,w)}`;
+ if(i.note)h+=`<h4>Attenzione</h4><p>${hl(i.note,w)}</p>`;
+ if(i.tax)h+=`<h4>Tasse</h4><p>${hl(i.tax,w)}</p>`;
+ return h+"</div></details>";
+}
+function render(){
+ const w=q.value.trim().toLowerCase().split(/\s+/).filter(x=>x.length>1);
+ const filtering=w.length>0||cat!=="Tutte";
+ document.getElementById("static").style.display=filtering?"none":"";
+ if(!filtering){document.getElementById("results").innerHTML="<h2>Tutte le prestazioni e le regole</h2>"+[L1,L2,L3,"Regole"].map(c=>`<h2 style="font-size:1rem;margin-top:18px">${c==="Regole"?"Regole generali":c==="Welfare aziendale"?"Welfare aziendale (gratuito)":c==="1° livello"?"Prestazioni di 1° livello (gratuite)":"Prestazioni di 2° livello (copertura completa)"}</h2>`+ITEMS.filter(i=>i.c===c).map(i=>itemHtml(i,[],false)).join("")).join("")+"<h2>Domande frequenti</h2>"+FAQ.map(f=>`<details><summary>${esc(f[0])}</summary><div class="body"><p>${esc(f[1])}</p></div></details>`).join("");return}
+ const m=s=>w.every(x=>s.toLowerCase().includes(x));
+ let out="";let n=0;
+ if(cat!=="FAQ"){const its=ITEMS.filter(i=>(cat==="Tutte"||i.c===cat)&&m([i.t,i.a,i.chi,i.come.join(" "),i.incl.join(" "),i.escl.join(" "),i.note,i.tax,i.tags].join(" ")));n+=its.length;out+=its.map(i=>itemHtml(i,w,w.length>0&&its.length<=3)).join("")}
+ if(cat==="Tutte"||cat==="FAQ"){const fs=FAQ.filter(f=>m(f.join(" ")));n+=fs.length;if(fs.length)out+="<h2>Domande frequenti</h2>"+fs.map(f=>`<details${w.length&&fs.length<=3?" open":""}><summary>${hl(f[0],w)}</summary><div class="body"><p>${hl(f[1],w)}</p></div></details>`).join("")}
+ document.getElementById("results").innerHTML=n?`<p style="color:var(--mu)">${n} risultati</p>`+out:'<div class="empty">Nessun risultato. Prova una parola più semplice.</div>';
+}
+render();
+// calcolatori
+const d1=document.getElementById("d1"),r1=document.getElementById("r1");
+d1.oninput=()=>{if(!d1.value){r1.textContent="Inserisci una data.";return}const d=new Date(d1.value+"T12:00:00");d.setDate(d.getDate()+120);const t=new Date();t.setHours(12,0,0,0);const diff=Math.round((d-t)/864e5);r1.textContent="Ultimo giorno utile: "+d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})+(diff>=0?" (mancano "+diff+" giorni).":" (scaduto da "+(-diff)+" giorni).")};
+const n1=document.getElementById("n1"),n2=document.getElementById("n2"),r2=document.getElementById("r2");
+function nat(){const f=n2.value;if(n1.value==="meno"){r2.textContent="Sussidio unico: €600 (richiesta entro 120 giorni).";return}
+ const T={1:[1800,450],2:[2700,675],3:[3300,825],4:[4500,1125]}[f];r2.textContent="Totale €"+T[0].toLocaleString("it-IT")+" in 4 rate da €"+T[1].toLocaleString("it-IT")+"."}
+n1.onchange=n2.onchange=nat;nat();
+const g1=document.getElementById("g1"),r3=document.getElementById("r3");
+g1.oninput=()=>{const y=+g1.value;let v=null;if(y>=2016&&y<=2020)v=100;else if(y>=2013&&y<=2015)v=350;else if(y>=2008&&y<=2012)v=200;r3.textContent=v?"Contributo 2027: €"+v+" (età nel 2027: "+(2027-y)+" anni). Richiesta dal 1° gennaio al 30 aprile.":"Nessun contributo per questo anno di nascita nella tabella 2027."};g1.oninput();
+</script>
+</body>
+</html>
