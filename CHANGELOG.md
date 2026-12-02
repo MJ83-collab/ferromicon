@@ -1,5 +1,17 @@
 # Novità
 
+## 0.0.38 (versionCode 38)
+- Nuovo Registro cedolini (pulsante nella pagina Cedolini e CU): 8 schede con grafici che si toccano e tabelle.
+- Panoramica: totali, lordo e netto mese per mese, dove va il lordo anno per anno, andamento di una voce a scelta.
+- Mesi e Voci: tabelle con ricerca; tocca un mese per vedere tutte le voci.
+- Per anno: somma di ogni voce anno per anno, con grafico.
+- Ferie e TFR: ferie rimaste, assenze per anno, TFR, fondo pensione con simulatore fondo contro TFR, iscrizioni e quote (sindacati, circoli).
+- CU: reddito e IRPEF, confronto tra CU e cedolini.
+- Straordinario: quanto rende davvero un'ora (regole IRPEF 2015–2026), simulatore con ISEE, costo anno per anno.
+- Anno su anno: stesso mese a confronto con l'anno prima.
+- Filtro per periodo e opzione per nascondere la 13ª.
+- Nuovo widget "Ultimo netto" (si nasconde se i cedolini sono bloccati).
+
 ## 0.0.37 (versionCode 37)
 - Welfare ALMA: elenco "Le mie richieste" con scadenza dei 120 giorni e avvisi a 30 e 7 giorni; avviso quando esce una nuova circolare.
 - Cedolini: confronto tra due mesi, controllo delle variazioni anomale, grafico del netto mese per mese, esportazione in CSV per Excel.

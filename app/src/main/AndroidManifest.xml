@@ -84,6 +84,12 @@
             android:parentActivityName=".AlmaActivity" />
 
         <activity
+            android:name=".RegistroActivity"
+            android:exported="false"
+            android:label="Registro cedolini"
+            android:parentActivityName=".CedoliniActivity" />
+
+        <activity
             android:name=".AlmaRichiesteActivity"
             android:exported="false"
             android:label="Le mie richieste ALMA"
@@ -219,6 +225,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_riposo_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetNetto"
+            android:exported="false"
+            android:label="Ultimo netto">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_netto_info" />
         </receiver>
 
         <receiver

@@ -24,7 +24,7 @@ internal fun apriApp(ctx: Context, views: RemoteViews) {
 /** Aggiorna tutti i widget di Ferromicon (chiamato a ogni salvataggio dei dati). */
 object Widget {
     fun aggiornaTutti(ctx: Context) {
-        listOf(WidgetProssimo::class.java, WidgetMese::class.java, WidgetOggi::class.java, WidgetRiposo::class.java).forEach { classe ->
+        listOf(WidgetProssimo::class.java, WidgetMese::class.java, WidgetOggi::class.java, WidgetRiposo::class.java, WidgetNetto::class.java).forEach { classe ->
             val gestore = AppWidgetManager.getInstance(ctx)
             val ids = gestore.getAppWidgetIds(ComponentName(ctx, classe))
             if (ids.isNotEmpty()) {

@@ -162,6 +162,10 @@ class CedoliniActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         }
 
+        contenuto.addView(Button(this).apply {
+            text = "Apri il Registro: grafici, voci, TFR, straordinario"
+            setOnClickListener { startActivity(Intent(this@CedoliniActivity, RegistroActivity::class.java)) }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         val ordinati = dati.cedolini.filter { it.anno != null && it.mese != null }
             .sortedWith(compareBy({ it.anno }, { it.mese }))
         if (ordinati.size >= 2) {

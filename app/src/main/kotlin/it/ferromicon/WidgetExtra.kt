@@ -115,3 +115,41 @@ class WidgetPermessi : AppWidgetProvider() {
         return v
     }
 }
+
+/** Widget "Ultimo netto": il netto dell'ultimo cedolino e il confronto con lo stesso mese dell'anno prima. Nascosto se i cedolini sono bloccati. */
+class WidgetNetto : AppWidgetProvider() {
+
+    override fun onUpdate(ctx: Context, gestore: AppWidgetManager, ids: IntArray) {
+        ids.forEach { gestore.updateAppWidget(it, costruisci(ctx)) }
+    }
+
+    private fun costruisci(ctx: Context): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.widget_mese)
+        v.setViewVisibility(R.id.w_barra, View.GONE)
+        v.setTextViewText(R.id.w_etichetta, "Ultimo netto")
+        if (Extra.bloccoCedolini(ctx)) {
+            v.setTextViewText(R.id.w_titolo, "Bloccato")
+            v.setTextViewText(R.id.w_dettaglio, "Apri Ferromicon per vedere i cedolini.")
+            v.setTextViewText(R.id.w_nota, "")
+        } else {
+            val ced = Registro.ordina(Archivio.caricaTutto(ctx).cedolini).filter { it.ordinario && it.netto != null }
+            val ultimo = ced.lastOrNull()
+            if (ultimo == null) {
+                v.setTextViewText(R.id.w_titolo, "Nessun cedolino")
+                v.setTextViewText(R.id.w_dettaglio, "Caricali dalla pagina Cedolini e CU.")
+                v.setTextViewText(R.id.w_nota, "")
+            } else {
+                v.setTextViewText(R.id.w_etichetta, "Netto di ${Registro.nome(ultimo.mese)} ${ultimo.anno}")
+                v.setTextViewText(R.id.w_titolo, Registro.eur(ultimo.netto))
+                val prima = ced.firstOrNull { it.anno == ultimo.anno!! - 1 && it.mese == ultimo.mese }
+                v.setTextViewText(R.id.w_dettaglio, prima?.netto?.let {
+                    val d = ultimo.netto!! - it
+                    "Un anno fa ${Registro.eur(it)} (${if (d >= 0) "+" else ""}${Registro.eur(d)})"
+                } ?: "Lordo ${Registro.eur(ultimo.lordo)}")
+                v.setTextViewText(R.id.w_nota, "Trattenute ${Registro.eur(ultimo.trattenute)}")
+            }
+        }
+        apriApp(ctx, v)
+        return v
+    }
+}
