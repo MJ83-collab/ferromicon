@@ -136,8 +136,18 @@
       return k >= opz.daAnno * 100 + opz.daMese && k <= opz.aAnno * 100 + opz.aMese;
     };
     const annoDentro = anno => opz.tutto || (anno >= opz.daAnno && anno <= opz.aAnno);
-    if (!trova("Apri documento") && !trova(tipi[0])) {
-      stato("Non trovo i pulsanti dei documenti. Apri la pagina Documenti Retributivi e riprova.");
+    // La pagina può essere ancora in caricamento: si aspetta fino a 20 secondi prima di arrendersi
+    stato("Cerco i pulsanti dei documenti…");
+    if (!(await aspettaChe(() => trova(tipi[0]) || trova("Apri documento"), 20000))) {
+      stato("Non trovo i pulsanti dei documenti. Nella finestra deve vedersi \"Tipo di documento\" con Cedolino e CU. Poi premi di nuovo Avvia.");
+      // Per capire dove si è bloccato: indirizzo (senza parametri), titolo e testi dei pulsanti visibili
+      try {
+        log("Pagina: " + location.host + location.pathname, "ko");
+        log("Titolo: " + document.title + " · frame: " + document.querySelectorAll("iframe").length, "ko");
+        const visti = [...new Set(tutti().filter(e => e.matches && e.matches("button, a, [role=button], input[type=button], input[type=submit]") && visibile(e))
+          .map(e => norm(testoProprio(e) || e.getAttribute("aria-label") || "")).filter(t => t && t.length <= 30))].slice(0, 25);
+        log("Pulsanti visibili: " + (visti.length ? visti.join(" | ") : "nessuno"), "ko");
+      } catch (e) { log("Diagnosi non riuscita: " + e.message, "ko"); }
       A.finito(0, 0, 0, false); return;
     }
     inCorso = true; fermato = false; conti.ok = 0; conti.gia = 0; conti.ko = [];
