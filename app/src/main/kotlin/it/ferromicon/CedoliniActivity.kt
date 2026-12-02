@@ -174,6 +174,25 @@ class CedoliniActivity : Activity() {
                     14f, Stile.testo))
                 card.addView(riga())
                 delAnno.forEach { c -> card.addView(rigaMese(c, dati)) }
+                card.addView(Button(this).apply {
+                    text = "Condividi il riepilogo $anno"
+                    textSize = 12f
+                    setOnClickListener {
+                        val t = buildString {
+                            appendLine("Riepilogo $anno")
+                            appendLine("Cedolini: ${delAnno.size}")
+                            appendLine("Lordo: ${euro(lordo)}")
+                            appendLine("Netto: ${euro(netto)}")
+                            appendLine("Trattenute: ${euro(trattenute)}")
+                            if (straord.isNotEmpty()) appendLine("Straordinario: ${ore(straord.sumOf { it.param ?: 0.0 })} ore, ${euro(straord.sumOf { it.competenza ?: 0.0 })} lordi")
+                        }
+                        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "Riepilogo $anno")
+                            putExtra(Intent.EXTRA_TEXT, t)
+                        }, "Condividi il riepilogo"))
+                    }
+                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             }
             dati.certificazioniUniche.firstOrNull { it.anno == anno }?.let { cu ->
                 if (delAnno.isNotEmpty()) card.addView(riga())
@@ -356,14 +375,32 @@ class CedoliniActivity : Activity() {
         barra.isIndeterminate = true
         stato.text = "Cerco i PDF nella cartella e nelle sottocartelle…"
         Thread {
-            val uris = try { ElencoPdf.dalCartella(this, albero) } catch (e: Exception) { emptyList() }
+            val tutti = try { ElencoPdf.dalCartella(this, albero) } catch (e: Exception) { emptyList() }
+            // Solo i nuovi: i file con il nome dello scaricatore già letti in passato si saltano.
+            val dati = Archivio.caricaTutto(this)
+            val mesiLetti = dati.cedolini.map { it.anno to it.mese }.toSet()
+            val cuLette = dati.certificazioniUniche.mapNotNull { it.annoCu }.toSet()
+            val uris = tutti.filter { u ->
+                val nome = nomeFile(u)
+                val cedolino = Regex("Cedolino_(\\d{4})_(\\d{2})").find(nome)
+                val cu = Regex("^CU_(\\d{4})").find(nome)
+                when {
+                    cedolino != null -> (cedolino.groupValues[1].toInt() to cedolino.groupValues[2].toInt()) !in mesiLetti
+                    cu != null -> cu.groupValues[1].toInt() !in cuLette
+                    else -> true
+                }
+            }
+            val saltati = tutti.size - uris.size
             runOnUiThread {
                 inCorso = false
                 barra.isIndeterminate = false
-                if (uris.isEmpty()) {
+                if (tutti.isEmpty()) {
                     barra.visibility = View.GONE
                     stato.text = "Nessun PDF trovato in questa cartella."
-                } else importa(uris)
+                } else if (uris.isEmpty()) {
+                    barra.visibility = View.GONE
+                    stato.text = "Niente di nuovo: tutti i $saltati file della cartella sono già stati letti."
+                } else importa(uris, saltati)
             }
         }.start()
     }
@@ -386,9 +423,11 @@ class CedoliniActivity : Activity() {
                         val cu: MutableList<CertificazioneUnica> = mutableListOf(),
                         val errori: MutableList<String> = mutableListOf(),
                         val dubbi: MutableList<String> = mutableListOf(),
+                        var ignorati: Int = 0,
+                        var saltati: Int = 0,
                         var diagnosi: String? = null)
 
-    private fun importa(uris: List<Uri>) {
+    private fun importa(uris: List<Uri>, saltati: Int = 0) {
         inCorso = true
         btnImporta.isEnabled = false
         barra.visibility = View.VISIBLE
@@ -396,7 +435,9 @@ class CedoliniActivity : Activity() {
         barra.progress = 0
         stato.text = "Leggo i file…"
         Thread {
-            val esito = Esito()
+            val esito = Esito(saltati = saltati)
+            var giaSalvatiC = 0
+            var giaSalvatiU = 0
             uris.forEachIndexed { i, uri ->
                 val nome = nomeFile(uri)
                 try {
@@ -416,7 +457,11 @@ class CedoliniActivity : Activity() {
                             val c2 = CedolinoParser.parse(divise, nome)
                             if (c2.voci.isNotEmpty()) { c = c2; lette = divise }
                         }
-                        if (c.anno == null || c.mese == null || c.voci.isEmpty()) {
+                        val sembraCedolino = lette.any { pg -> pg.any { p ->
+                            p.str.contains("Stipendio di") || p.str.contains("VAL.FIGURAT") || p.str.contains("EMOLUMENTI") } }
+                        if (c.voci.isEmpty() && !sembraCedolino) {
+                            esito.ignorati++   // non è un cedolino né una CU: PDF estraneo nella cartella
+                        } else if (c.anno == null || c.mese == null || c.voci.isEmpty()) {
                             esito.errori += "$nome (${motivo(lette, c)})"
                             if (esito.diagnosi == null) esito.diagnosi = PdfTesto.diagnostica(lette, nome)
                         } else {
@@ -430,10 +475,16 @@ class CedoliniActivity : Activity() {
                 } catch (e: Exception) {
                     esito.errori += "$nome (${e.javaClass.simpleName}: ${e.message ?: "errore"})"
                 }
+                // salvataggio a pezzi: se l'app viene chiusa a metà, quello già letto resta
+                if ((i + 1) % 10 == 0 && (esito.cedolini.size > giaSalvatiC || esito.cu.size > giaSalvatiU)) {
+                    Archivio.aggiungiCedolini(this, esito.cedolini.drop(giaSalvatiC), esito.cu.drop(giaSalvatiU))
+                    giaSalvatiC = esito.cedolini.size
+                    giaSalvatiU = esito.cu.size
+                }
                 runOnUiThread { barra.progress = i + 1; stato.text = "Letti ${i + 1} file su ${uris.size}…" }
             }
-            if (esito.cedolini.isNotEmpty() || esito.cu.isNotEmpty())
-                Archivio.aggiungiCedolini(this, esito.cedolini, esito.cu)
+            if (esito.cedolini.size > giaSalvatiC || esito.cu.size > giaSalvatiU)
+                Archivio.aggiungiCedolini(this, esito.cedolini.drop(giaSalvatiC), esito.cu.drop(giaSalvatiU))
             runOnUiThread {
                 inCorso = false
                 mostra()
@@ -454,12 +505,14 @@ class CedoliniActivity : Activity() {
     private fun riepilogoImportazione(totale: Int, e: Esito) {
         val m = buildString {
             appendLine("Su $totale file: ${e.cedolini.size} cedolini e ${e.cu.size} CU letti.")
+            if (e.saltati > 0) appendLine("${e.saltati} file già letti in precedenza: saltati.")
+            if (e.ignorati > 0) appendLine("${e.ignorati} PDF ignorati: non sono cedolini né CU.")
             if (e.dubbi.isNotEmpty()) appendLine("\nDa controllare:\n" + e.dubbi.joinToString("\n") { "• $it" })
             if (e.errori.isNotEmpty()) appendLine("\nNon letti:\n" + e.errori.joinToString("\n") { "• $it" })
         }
         // il risultato resta anche scritto sullo schermo, sotto la barra
         stato.text = m.trim()
-        if (isFinishing || isDestroyed) return
+        if (!vivo()) return
         val dialogo = AlertDialog.Builder(this)
             .setTitle("Importazione finita")
             .setMessage(m)

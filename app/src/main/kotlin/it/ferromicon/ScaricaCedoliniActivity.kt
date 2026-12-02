@@ -163,6 +163,7 @@ class ScaricaCedoliniActivity : Activity() {
     }
 
     override fun onDestroy() {
+        ScaricoServizio.ferma(this)
         web.stopLoading()
         web.destroy()
         super.onDestroy()
@@ -225,6 +226,7 @@ class ScaricaCedoliniActivity : Activity() {
         inCorso = true
         registro.text = ""
         impostaComandi()
+        ScaricoServizio.avvia(this)
         if (!scriptCaricato) {
             val js = assets.open("scaricatore.js").bufferedReader().use { it.readText() }
             web.evaluateJavascript(js, null)
@@ -289,7 +291,8 @@ class ScaricaCedoliniActivity : Activity() {
             startActivity(Intent(this, CedoliniActivity::class.java)
                 .putExtra(CedoliniActivity.EXTRA_CARTELLA, a.toString()))
         }
-        d.show()
+        ScaricoServizio.ferma(this)
+        d.mostraSicuro(this)
     }
 
     // ---------- ponte con lo script della pagina (i metodi girano su un thread a parte) ----------

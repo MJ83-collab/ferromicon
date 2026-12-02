@@ -1,5 +1,14 @@
 # Novità
 
+## 0.0.36 (versionCode 36)
+- Nuova pagina "Welfare ALMA FNM" (Paga e regole): circolare delle prestazioni con l'elenco letto dal sito ogni volta (ultima: novembre 2026), link a modulistica, news, portale OneCare e contatti.
+- Welfare ALMA: guida pratica alle prestazioni (circolare del 17 novembre 2026) dentro l'app, con ricerca, schede, regole, domande frequenti e calcolatori, senza connessione.
+- Cedolini: "Carica da cartella" legge solo i file nuovi e ignora i PDF che non sono cedolini né CU.
+- Cedolini: la lettura salva ogni 10 file; se l'app si chiude a metà, quello già letto resta.
+- Cedolini: pulsante "Condividi il riepilogo" per ogni anno (lordo, netto, trattenute, straordinari).
+- Scaricamento: resta attivo con una notifica anche a schermo spento o cambiando app.
+- Le finestre che compaiono dopo un lavoro lungo non fanno più chiudere l'app.
+
 ## 0.0.35 (versionCode 35)
 - Cedolini: i cedolini scaricati dal portale ora vengono letti. Se la lettura normale non trova le voci, l'app rilegge il PDF separando le colonne.
 - Cedolini: la finestra "Importazione finita" non fa più chiudere l'app quando la schermata non è visibile.

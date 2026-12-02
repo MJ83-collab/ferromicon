@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
@@ -68,6 +71,22 @@
             android:exported="false"
             android:windowSoftInputMode="adjustPan"
             android:parentActivityName=".CedoliniActivity" />
+
+        <service
+            android:name=".ScaricoServizio"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <activity
+            android:name=".AlmaGuidaActivity"
+            android:exported="false"
+            android:label="Guida prestazioni ALMA"
+            android:parentActivityName=".AlmaActivity" />
+
+        <activity
+            android:name=".AlmaActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
 
         <receiver
             android:name=".InstallazioneReceiver"
