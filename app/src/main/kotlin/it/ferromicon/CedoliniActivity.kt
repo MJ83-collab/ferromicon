@@ -54,6 +54,13 @@ class CedoliniActivity : Activity() {
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_PRIMO, false)) {
             window.decorView.post { scegliFile() }
         }
+        // Dallo scaricatore: si leggono subito i PDF appena salvati
+        @Suppress("DEPRECATION")
+        val pdfScaricati = intent.getParcelableArrayListExtra<Uri>(EXTRA_PDF)
+        if (savedInstanceState == null && !pdfScaricati.isNullOrEmpty()) {
+            intent.removeExtra(EXTRA_PDF)
+            window.decorView.post { importa(pdfScaricati) }
+        }
     }
 
     override fun onResume() {
@@ -83,6 +90,10 @@ class CedoliniActivity : Activity() {
             text = "Scarica cedolini dal sito Trenord"
             setOnClickListener { apriSitoTrenord() }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        contenuto.addView(Button(this).apply {
+            text = "Scarica tutto in una cartella"
+            setOnClickListener { startActivity(Intent(this@CedoliniActivity, ScaricaCedoliniActivity::class.java)) }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         contenuto.addView(testo("I PDF restano sul telefono: l'app li legge qui, senza inviarli da nessuna parte. " +
             "Puoi scegliere più file insieme (cedolini e CU).", 13f, Stile.secondario))
         btnImporta = Button(this).apply {
@@ -439,6 +450,7 @@ class CedoliniActivity : Activity() {
 
     companion object {
         const val EXTRA_PRIMO = "primo_cedolino"
+        const val EXTRA_PDF = "pdf_scaricati"
         private const val RICHIESTA_PDF = 31
         private const val SITO_TRENORD = "https://trenord.sharepoint.com/"
     }
