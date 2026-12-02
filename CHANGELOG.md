@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.33 (versionCode 33)
+- Cedolini: il pulsante che apre il sito Trenord ora si chiama "Scarica i tuoi cedolini e CU", con un testo che spiega la differenza con lo scaricamento automatico.
+- Scarica tutto in una cartella: prima di dire "Non trovo i pulsanti" aspetta fino a 20 secondi che la pagina sia pronta; se non li trova, nel registro compaiono pagina, titolo e pulsanti visibili.
+
 ## 0.0.32 (versionCode 32)
 - Scarica cedolini: la tastiera non copre più il campo di accesso del portale; i comandi si possono nascondere.
 
