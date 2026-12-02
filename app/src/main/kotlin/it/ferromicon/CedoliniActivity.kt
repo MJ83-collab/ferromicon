@@ -99,10 +99,11 @@ class CedoliniActivity : Activity() {
         contenuto.removeAllViews()
         val dati = Archivio.caricaTutto(this)
 
-        contenuto.addView(testo("Per scaricare i cedolini: tocca il pulsante, si apre il sito Trenord nel browser. " +
-            "Accedi con il tuo account, scarica il PDF e poi caricalo qui sotto.", 13f, Stile.secondario))
+        contenuto.addView(testo("Un documento alla volta: il primo pulsante apre il sito Trenord nel browser. " +
+            "Accedi, scarica tu il PDF e poi caricalo qui sotto. " +
+            "Tutti insieme: usa \"Scarica tutto in una cartella\", che scarica da solo.", 13f, Stile.secondario))
         contenuto.addView(Button(this).apply {
-            text = "Scarica cedolini dal sito Trenord"
+            text = "Scarica i tuoi cedolini e CU"
             setOnClickListener { conDisclaimer { apriSitoTrenord() } }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         contenuto.addView(Button(this).apply {
