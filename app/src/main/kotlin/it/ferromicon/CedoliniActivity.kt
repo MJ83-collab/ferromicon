@@ -99,18 +99,18 @@ class CedoliniActivity : Activity() {
         contenuto.removeAllViews()
         val dati = Archivio.caricaTutto(this)
 
-        contenuto.addView(testo("Un documento alla volta: il primo pulsante apre il sito Trenord nel browser. " +
-            "Accedi, scarica tu il PDF e poi caricalo qui sotto. " +
-            "Tutti insieme: usa \"Scarica tutto in una cartella\", che scarica da solo.", 13f, Stile.secondario))
+        contenuto.addView(testo("Scarica da solo tutti i cedolini e le CU dal portale Trenord in una cartella a tua scelta. " +
+            "Fai tu il login; poi l'app fa il resto.", 13f, Stile.secondario))
         contenuto.addView(Button(this).apply {
             text = "Scarica i tuoi cedolini e CU"
-            setOnClickListener { conDisclaimer { apriSitoTrenord() } }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        contenuto.addView(Button(this).apply {
-            text = "Scarica tutto in una cartella"
             setOnClickListener {
                 conDisclaimer { startActivity(Intent(this@CedoliniActivity, ScaricaCedoliniActivity::class.java)) }
             }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        contenuto.addView(Button(this).apply {
+            text = "Apri il sito nel browser"
+            textSize = 12f
+            setOnClickListener { conDisclaimer { apriSitoTrenord() } }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         contenuto.addView(testo("I PDF restano sul telefono: l'app li legge qui, senza inviarli da nessuna parte. " +
             "Puoi scegliere più file insieme (cedolini e CU).", 13f, Stile.secondario))

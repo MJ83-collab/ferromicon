@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.34 (versionCode 34)
+- Cedolini: un solo pulsante, "Scarica i tuoi cedolini e CU", apre lo scaricatore dell'app. Il sito nel browser resta come pulsante piccolo "Apri il sito nel browser".
+- Scaricatore: avviso a schermo per tenere app e schermo accesi fino a "Finito".
+
 ## 0.0.33 (versionCode 33)
 - Cedolini: il pulsante che apre il sito Trenord ora si chiama "Scarica i tuoi cedolini e CU", con un testo che spiega la differenza con lo scaricamento automatico.
 - Scarica tutto in una cartella: prima di dire "Non trovo i pulsanti" aspetta fino a 20 secondi che la pagina sia pronta; se non li trova, nel registro compaiono pagina, titolo e pulsanti visibili.

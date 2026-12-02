@@ -80,7 +80,9 @@ class ScaricaCedoliniActivity : Activity() {
         }
         pannello.addView(TextView(this).apply {
             text = "1) Fai il login nella pagina qui sotto (account aziendale e Authenticator).\n" +
-                "2) Scegli la cartella.\n3) Premi Avvia e non toccare la pagina finché non finisce."
+                "2) Scegli la cartella.\n3) Premi Avvia.\n" +
+                "Finché non compare \"Finito\": non toccare la pagina, non uscire dall'app e non spegnere lo schermo, " +
+                "altrimenti Android ferma lo scaricamento."
             textSize = 12f
         })
         btnCartella = Button(this).apply { setOnClickListener { scegliCartella() } }
