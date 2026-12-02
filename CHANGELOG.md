@@ -1,5 +1,10 @@
 # Novità
 
+## 0.0.35 (versionCode 35)
+- Cedolini: i cedolini scaricati dal portale ora vengono letti. Se la lettura normale non trova le voci, l'app rilegge il PDF separando le colonne.
+- Cedolini: la finestra "Importazione finita" non fa più chiudere l'app quando la schermata non è visibile.
+- Cedolini: il riepilogo dell'importazione resta scritto anche sullo schermo, sotto la barra.
+
 ## 0.0.34 (versionCode 34)
 - Cedolini: un solo pulsante, "Scarica i tuoi cedolini e CU", apre lo scaricatore dell'app. Il sito nel browser resta come pulsante piccolo "Apri il sito nel browser".
 - Cedolini: "Carica tutti i PDF da una cartella" legge in un colpo solo tutti i cedolini e le CU della cartella e delle sottocartelle (anche dalla finestra finale dello scaricamento). Il caricamento dei singoli file resta come pulsante piccolo.
