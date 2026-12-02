@@ -408,15 +408,22 @@ class CedoliniActivity : Activity() {
                             if (esito.diagnosi == null) esito.diagnosi = PdfTesto.diagnostica(pagine, nome)
                         }
                     } else {
-                        val c = CedolinoParser.parse(pagine, nome)
+                        var c = CedolinoParser.parse(pagine, nome)
+                        var lette = pagine
+                        if (c.voci.isEmpty()) {
+                            // Riga intera in un blocco solo: rileggo il PDF separando le colonne.
+                            val divise = PdfTesto.pagine(this, uri, dividi = true)
+                            val c2 = CedolinoParser.parse(divise, nome)
+                            if (c2.voci.isNotEmpty()) { c = c2; lette = divise }
+                        }
                         if (c.anno == null || c.mese == null || c.voci.isEmpty()) {
-                            esito.errori += "$nome (${motivo(pagine, c)})"
-                            if (esito.diagnosi == null) esito.diagnosi = PdfTesto.diagnostica(pagine, nome)
+                            esito.errori += "$nome (${motivo(lette, c)})"
+                            if (esito.diagnosi == null) esito.diagnosi = PdfTesto.diagnostica(lette, nome)
                         } else {
                             esito.cedolini += c
                             if (!c.controlloOk) {
                                 esito.dubbi += "$nome (le somme non tornano)"
-                                if (esito.diagnosi == null) esito.diagnosi = PdfTesto.diagnostica(pagine, nome)
+                                if (esito.diagnosi == null) esito.diagnosi = PdfTesto.diagnostica(lette, nome)
                             }
                         }
                     }
@@ -450,6 +457,9 @@ class CedoliniActivity : Activity() {
             if (e.dubbi.isNotEmpty()) appendLine("\nDa controllare:\n" + e.dubbi.joinToString("\n") { "• $it" })
             if (e.errori.isNotEmpty()) appendLine("\nNon letti:\n" + e.errori.joinToString("\n") { "• $it" })
         }
+        // il risultato resta anche scritto sullo schermo, sotto la barra
+        stato.text = m.trim()
+        if (isFinishing || isDestroyed) return
         val dialogo = AlertDialog.Builder(this)
             .setTitle("Importazione finita")
             .setMessage(m)
