@@ -63,6 +63,11 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".ScaricaCedoliniActivity"
+            android:exported="false"
+            android:parentActivityName=".CedoliniActivity" />
+
         <receiver
             android:name=".InstallazioneReceiver"
             android:exported="false" />

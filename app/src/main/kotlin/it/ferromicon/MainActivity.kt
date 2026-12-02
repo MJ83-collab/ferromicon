@@ -521,6 +521,16 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 0, 0, dp(12)) })
         }
+        // Versione installata e ricerca aggiornamenti, sempre a portata di mano
+        contenuto.addView(TextView(this).apply {
+            text = "Ferromicon ${Aggiornamenti.versioneAttuale(this@MainActivity).first} · Cerca aggiornamenti"
+            setTextColor(Stile.secondario)
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setOnClickListener { Aggiornamenti.controllaSubito(this@MainActivity) }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 0, 0, dp(8)) })
         try {
             when (scheda) {
                 Scheda.STRUMENTI -> strumenti()
