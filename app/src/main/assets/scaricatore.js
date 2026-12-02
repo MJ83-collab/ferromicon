@@ -129,6 +129,13 @@
     if (opz.cedolini) tipi.push("Cedolino");
     if (opz.cu) tipi.push("CU");
     if (!tipi.length) { stato("Scegli almeno Cedolini o CU."); A.finito(0, 0, 0, false); return; }
+    // Periodo scelto: anno e mese di inizio e di fine (tredicesima e quattordicesima seguono l'anno)
+    const dentro = (anno, mese) => {
+      if (opz.tutto) return true;
+      const k = anno * 100 + mese;
+      return k >= opz.daAnno * 100 + opz.daMese && k <= opz.aAnno * 100 + opz.aMese;
+    };
+    const annoDentro = anno => opz.tutto || (anno >= opz.daAnno && anno <= opz.aAnno);
     if (!trova("Apri documento") && !trova(tipi[0])) {
       stato("Non trovo i pulsanti dei documenti. Apri la pagina Documenti Retributivi e riprova.");
       A.finito(0, 0, 0, false); return;
@@ -138,7 +145,7 @@
       for (const tipo of tipi) {
         if (fermato) break;
         if (!(await clicca(tipo))) continue;
-        const anni = (await aspettaChe(anniVisibili, 10000) || []);
+        const anni = (await aspettaChe(anniVisibili, 10000) || []).filter(a => annoDentro(+a));
         log(`${tipo}: ${anni.length ? anni.join(", ") : "nessun anno trovato"}`);
         for (const anno of anni) {
           if (fermato) break;
@@ -148,6 +155,7 @@
             for (const mese of MESI.filter(m => trova(m))) {
               if (fermato) break;
               const n = String(MESI.indexOf(mese) + 1).padStart(2, "0");
+              if (MESI.indexOf(mese) < 12 ? !dentro(+anno, +n) : !annoDentro(+anno)) continue;
               const perc = [anno, `${n} ${mese}`], nome = `Cedolino_${anno}_${n}_${mese}.pdf`;
               if (esiste(perc, nome)) { conti.gia++; aggiorna(); continue; }
               await clicca(mese);
