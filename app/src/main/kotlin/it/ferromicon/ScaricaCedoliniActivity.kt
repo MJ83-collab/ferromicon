@@ -125,7 +125,17 @@ class ScaricaCedoliniActivity : Activity() {
         registro = TextView(this).apply { textSize = 11f; typeface = android.graphics.Typeface.MONOSPACE }
         scorri = ScrollView(this).apply { addView(registro) }
         pannello.addView(scorri, LinearLayout.LayoutParams(-1, dp(80)))
-        radice.addView(pannello, LinearLayout.LayoutParams(-1, -2))
+        // I comandi stanno in un riquadro che si può nascondere: così resta spazio per la pagina del portale
+        val comandiScorrevoli = ScrollView(this).apply { addView(pannello) }
+        val altezzaComandi = (resources.displayMetrics.heightPixels * 0.4).toInt()
+        val nascondi = Button(this).apply { text = "Nascondi comandi" }
+        nascondi.setOnClickListener {
+            val visibili = comandiScorrevoli.visibility == View.VISIBLE
+            comandiScorrevoli.visibility = if (visibili) View.GONE else View.VISIBLE
+            nascondi.text = if (visibili) "Mostra comandi" else "Nascondi comandi"
+        }
+        radice.addView(nascondi, LinearLayout.LayoutParams(-1, -2))
+        radice.addView(comandiScorrevoli, LinearLayout.LayoutParams(-1, altezzaComandi))
 
         web = WebView(this)
         radice.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
