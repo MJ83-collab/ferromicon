@@ -1,0 +1,6 @@
+• Welfare ALMA FNM: circolari sempre aggiornate, guida alle prestazioni e richieste con scadenza dei 120 giorni (avvisi 30 e 7 giorni prima).
+• Cedolini: confronto tra due mesi, variazioni strane, grafico del netto, esporta in Excel (CSV), blocco con PIN o impronta, riepilogo dell'anno da condividere.
+• Cedolini scaricati dal portale ora letti correttamente; "Carica da cartella" legge solo i nuovi.
+• Avvisi: la sera prima del servizio e promemoria mensile del cedolino (da Impostazioni).
+• Testo più grande (Impostazioni) e messaggio pronto per proporre uno scambio turno.
+• Nella home: ferie residue e quanti colleghi usano l'app.

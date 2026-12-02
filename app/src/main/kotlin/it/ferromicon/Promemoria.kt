@@ -105,6 +105,7 @@ object Promemoria {
     /** Cancella e riprogramma l'allarme per il prossimo servizio. */
     fun programma(ctx: Context) {
         programmaRecupero(ctx)
+        Avvisi.riprogramma(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         am.cancel(intentAllarme(ctx, null))
 
@@ -161,6 +162,10 @@ class PromemoriaReceiver : BroadcastReceiver() {
         if (intent.action == Promemoria.ACTION_RECUPERO) {
             Promemoria.mostraRecupero(context)
             Promemoria.programmaRecupero(context)
+            return
+        }
+        if (intent.action == Avvisi.ACTION) {
+            Avvisi.daIntento(context, intent)
             return
         }
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) {

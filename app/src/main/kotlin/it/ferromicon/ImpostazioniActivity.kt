@@ -87,6 +87,7 @@ class ImpostazioniActivity : Activity() {
                 }, "Condividi Ferromicon"))
             }
         })
+        ImpostazioniExtra.aggiungi(this, col)
         col.addView(etichetta("Il mio profilo"))
         col.addView(nota("Macchinista o capo treno: decide limiti di prestazione, condotta o scorta e indennità."))
         col.addView(profiloScelto)

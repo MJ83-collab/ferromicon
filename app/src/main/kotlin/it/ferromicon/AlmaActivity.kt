@@ -13,8 +13,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
  * ALMA FNM, il welfare del Gruppo FNM: link utili e circolari delle prestazioni.
@@ -22,8 +20,6 @@ import java.net.URL
  * l'ultimo elenco salvato, e in mancanza di quello un elenco di riserva scritto qui.
  */
 class AlmaActivity : Activity() {
-
-    class Circolare(val etichetta: String, val url: String)
 
     private lateinit var contenuto: LinearLayout
     private lateinit var schedaCircolari: LinearLayout
@@ -70,7 +66,11 @@ class AlmaActivity : Activity() {
         contenuto.addView(schedaCircolari)
         nota = testo("", 12f, Stile.secondario)
         contenuto.addView(nota)
-        contenuto.addView(pulsante("Apri la pagina delle circolari") { apri(PAGINA_CIRCOLARI) })
+        contenuto.addView(pulsante("Apri la pagina delle circolari") { apri(AlmaSito.PAGINA) })
+
+        contenuto.addView(titolo("Le mie richieste"))
+        contenuto.addView(testo("Segna le spese da rimborsare: ti avviso prima della scadenza dei 120 giorni.", 13f, Stile.secondario))
+        contenuto.addView(pulsante("Richieste e scadenze") { startActivity(Intent(this, AlmaRichiesteActivity::class.java)) })
 
         contenuto.addView(titolo("Servizi e moduli"))
         contenuto.addView(pulsante("Sito ALMA FNM") { apri("https://www.almafnm.it/") })
@@ -107,11 +107,12 @@ class AlmaActivity : Activity() {
     private fun caricaCircolari() {
         mostraCircolari(letteSalvate() ?: RISERVA, "Sto cercando le circolari più recenti…")
         Thread {
-            val trovate = try { leggiDalSito() } catch (e: Exception) { emptyList() }
+            val trovate = try { AlmaSito.leggi() } catch (e: Exception) { emptyList() }
             runOnUiThread {
                 if (!vivo()) return@runOnUiThread
                 if (trovate.isNotEmpty()) {
                     salva(trovate)
+                    AlmaSito.segnaVista(this, trovate.first().url)
                     mostraCircolari(trovate, "Elenco letto ora dal sito ALMA.")
                 } else {
                     nota.text = "Il sito non risponde: sono mostrate le ultime circolari salvate nell'app."
@@ -120,7 +121,7 @@ class AlmaActivity : Activity() {
         }.start()
     }
 
-    private fun mostraCircolari(lista: List<Circolare>, testoNota: String) {
+    private fun mostraCircolari(lista: List<CircolareAlma>, testoNota: String) {
         schedaCircolari.removeAllViews()
         lista.forEachIndexed { i, c ->
             if (i > 0) schedaCircolari.addView(riga())
@@ -137,32 +138,14 @@ class AlmaActivity : Activity() {
         nota.text = testoNota
     }
 
-    private fun leggiDalSito(): List<Circolare> {
-        val conn = URL(PAGINA_CIRCOLARI).openConnection() as HttpURLConnection
-        conn.connectTimeout = 8000
-        conn.readTimeout = 8000
-        conn.setRequestProperty("User-Agent", "Ferromicon")
-        val html = try { conn.inputStream.bufferedReader().use { it.readText() } } finally { conn.disconnect() }
-        val trovate = linkedMapOf<String, String>()
-        val re = Regex("<a\\s[^>]*href=[\"']([^\"']+\\.pdf)[\"'][^>]*>(.*?)</a>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        for (m in re.findAll(html)) {
-            val url = m.groupValues[1]
-            if (!url.contains("circolare", ignoreCase = true)) continue
-            val testoLink = m.groupValues[2].replace(Regex("<[^>]*>"), " ").replace(Regex("\\s+"), " ").trim()
-            val nome = url.substringAfterLast('/').removeSuffix(".pdf").replace('-', ' ')
-            if (url !in trovate) trovate[url] = if (testoLink.length in 4..80) testoLink else nome
-        }
-        return trovate.map { (u, e) -> Circolare(e, u) }.take(8)
-    }
-
-    private fun salva(lista: List<Circolare>) {
+    private fun salva(lista: List<CircolareAlma>) {
         getSharedPreferences("alma", Context.MODE_PRIVATE).edit()
             .putString("circolari", lista.joinToString("\n") { it.etichetta.replace("|", " ") + "|" + it.url }).apply()
     }
 
-    private fun letteSalvate(): List<Circolare>? {
+    private fun letteSalvate(): List<CircolareAlma>? {
         val t = getSharedPreferences("alma", Context.MODE_PRIVATE).getString("circolari", null) ?: return null
-        val l = t.lines().mapNotNull { r -> r.split("|").takeIf { it.size == 2 }?.let { Circolare(it[0], it[1]) } }
+        val l = t.lines().mapNotNull { r -> r.split("|").takeIf { it.size == 2 }?.let { CircolareAlma(it[0], it[1]) } }
         return l.ifEmpty { null }
     }
 
@@ -206,11 +189,10 @@ class AlmaActivity : Activity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
-        private const val PAGINA_CIRCOLARI = "https://www.almafnm.it/circolare-delle-prestazioni/"
         private val RISERVA = listOf(
-            Circolare("Decorrenza 17 novembre 2026", "https://www.almafnm.it/wp-content/uploads/2026/12/ALMA-FNM-Circolare-2026-11.pdf"),
-            Circolare("Decorrenza 1 ottobre 2026", "https://www.almafnm.it/wp-content/uploads/2026/10/ALMA-FNM-Circolare-2026-10.pdf"),
-            Circolare("Decorrenza 1 maggio 2026", "https://www.almafnm.it/wp-content/uploads/2025/01/ALMA-FNM-Circolare-2026-1.pdf")
+            CircolareAlma("Decorrenza 17 novembre 2026", "https://www.almafnm.it/wp-content/uploads/2026/12/ALMA-FNM-Circolare-2026-11.pdf"),
+            CircolareAlma("Decorrenza 1 ottobre 2026", "https://www.almafnm.it/wp-content/uploads/2026/10/ALMA-FNM-Circolare-2026-10.pdf"),
+            CircolareAlma("Decorrenza 1 maggio 2026", "https://www.almafnm.it/wp-content/uploads/2025/01/ALMA-FNM-Circolare-2026-1.pdf")
         )
     }
 }

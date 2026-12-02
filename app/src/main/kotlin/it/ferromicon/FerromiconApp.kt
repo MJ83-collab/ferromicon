@@ -1,6 +1,8 @@
 package it.ferromicon
 
+import android.app.Activity
 import android.app.Application
+import android.os.Bundle
 import android.content.Context
 import android.os.Build
 import java.io.File
@@ -10,6 +12,16 @@ class FerromiconApp : Application() {
         super.onCreate()
         Stile.inizializza(this)
         Errori.installa(this)
+        try { Avvisi.riprogramma(this) } catch (e: Exception) { }
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) { Extra.applicaScala(activity) }
+            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
     }
 }
 
@@ -23,7 +35,7 @@ object Errori {
         Thread.setDefaultUncaughtExceptionHandler { filo, errore ->
             try {
                 File(app.filesDir, FILE).writeText(
-                    "Ferromicon 0.0.4\n${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.SDK_INT}\n\n" +
+                    "Ferromicon ${Aggiornamenti.versioneAttuale(app).first}\n${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.SDK_INT}\n\n" +
                         errore.stackTraceToString()
                 )
             } catch (x: Throwable) {

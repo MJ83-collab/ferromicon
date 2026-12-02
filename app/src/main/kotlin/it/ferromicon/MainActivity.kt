@@ -483,6 +483,9 @@ class MainActivity : Activity() {
         super.onResume()
         Aggiornamenti.controllaInSilenzio(this)
         aggiorna()
+        Contatore.aggiorna(this) { }
+        AlmaSito.controllaNovita(this)
+        Novita.mostraSeNuova(this)
     }
 
     private fun aggiorna() {
@@ -533,6 +536,20 @@ class MainActivity : Activity() {
             setOnClickListener { Aggiornamenti.controllaSubito(this@MainActivity) }
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 0, 0, dp(8)) })
+        val colleghi = Contatore.testo(this)
+        if (colleghi != null) contenuto.addView(TextView(this).apply {
+            text = colleghi; setTextColor(Stile.secondario); textSize = 12f
+            gravity = android.view.Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(8)) })
+        try {
+            val oggi = java.time.LocalDate.now()
+            val sf = Ferie.saldo(Archivio.caricaTutto(this), oggi.year, oggi)
+            contenuto.addView(TextView(this).apply {
+                text = "Ferie residue ${oggi.year}: ${sf.ferieResidue} · permessi ex festività: ${sf.permessiExFestivitaSpettanti - sf.permessiExFestivitaGoduti}"
+                setTextColor(Stile.secondario); textSize = 12f
+                gravity = android.view.Gravity.CENTER
+            }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(8)) })
+        } catch (e: Exception) { }
         try {
             when (scheda) {
                 Scheda.STRUMENTI -> strumenti()
