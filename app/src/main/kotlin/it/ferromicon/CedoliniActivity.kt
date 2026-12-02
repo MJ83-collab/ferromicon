@@ -62,12 +62,27 @@ class CedoliniActivity : Activity() {
         mostra()
     }
 
+    /** Apre nel browser del telefono la pagina Trenord da cui si scaricano i cedolini. */
+    private fun apriSitoTrenord() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITO_TRENORD)))
+        } catch (e: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, "Nessun browser trovato sul telefono", Toast.LENGTH_LONG).show()
+        }
+    }
+
     // ---------- schermata ----------
 
     private fun mostra() {
         contenuto.removeAllViews()
         val dati = Archivio.caricaTutto(this)
 
+        contenuto.addView(testo("Per scaricare i cedolini: tocca il pulsante, si apre il sito Trenord nel browser. " +
+            "Accedi con il tuo account, scarica il PDF e poi caricalo qui sotto.", 13f, Stile.secondario))
+        contenuto.addView(Button(this).apply {
+            text = "Scarica cedolini dal sito Trenord"
+            setOnClickListener { apriSitoTrenord() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         contenuto.addView(testo("I PDF restano sul telefono: l'app li legge qui, senza inviarli da nessuna parte. " +
             "Puoi scegliere più file insieme (cedolini e CU).", 13f, Stile.secondario))
         btnImporta = Button(this).apply {
@@ -425,5 +440,6 @@ class CedoliniActivity : Activity() {
     companion object {
         const val EXTRA_PRIMO = "primo_cedolino"
         private const val RICHIESTA_PDF = 31
+        private const val SITO_TRENORD = "https://trenord.sharepoint.com/"
     }
 }

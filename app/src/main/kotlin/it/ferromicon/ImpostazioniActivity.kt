@@ -76,6 +76,17 @@ class ImpostazioniActivity : Activity() {
                     .putExtra(BenvenutoActivity.EXTRA_INFO, true))
             }
         })
+        col.addView(android.widget.Button(this).apply {
+            text = "Condividi Ferromicon"
+            setOnClickListener {
+                val (nome, codice) = Aggiornamenti.versioneAttuale(this@ImpostazioniActivity)
+                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, "Ferromicon, versione $nome (build $codice)\n" +
+                        "Scarica l'app: https://github.com/${Aggiornamenti.REPO}/releases/latest")
+                }, "Condividi Ferromicon"))
+            }
+        })
         col.addView(etichetta("Il mio profilo"))
         col.addView(nota("Macchinista o capo treno: decide limiti di prestazione, condotta o scorta e indennità."))
         col.addView(profiloScelto)
