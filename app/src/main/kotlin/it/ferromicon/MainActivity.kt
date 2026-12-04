@@ -1544,15 +1544,41 @@ class MainActivity : Activity() {
             nome.endsWith(".zip") -> importaOrario(uri)
             nome.endsWith(".ics") -> importaIcs(uri)
             nome.endsWith(".json") -> importaRipristino(uri)
-            nome.endsWith(".pdf") -> AlertDialog.Builder(this)
-                .setTitle("Che PDF è?")
-                .setMessage("Dal nome non si capisce il tipo. Scegli dove importarlo: nella schermata " +
-                    "tocca «Importa» e scegli di nuovo il file.")
-                .setPositiveButton("Cedolino") { _, _ -> startActivity(Intent(this, CedoliniActivity::class.java)) }
-                .setNeutralButton("Diario") { _, _ -> startActivity(Intent(this, DiarioActivity::class.java)) }
-                .setNegativeButton("Calendario agente") { _, _ -> startActivity(Intent(this, AgenteActivity::class.java)) }
-                .show()
+            nome.endsWith(".pdf") -> riconosciEApri(uri)
             else -> Toast.makeText(this, "Formato non riconosciuto: usa .zip, .ics, .json o .pdf", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Legge l'inizio del PDF, capisce che tipo è e lo importa nella schermata giusta. */
+    private fun riconosciEApri(uri: Uri) {
+        val attesa = AlertDialog.Builder(this).setTitle("Riconosco il PDF").setMessage("Un attimo…").setCancelable(false).show()
+        Thread {
+            val tipo = runCatching { RiconosciPdf.tipo(applicationContext, uri) }.getOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runCatching { attesa.dismiss() }
+                if (tipo != null) apriPdf(tipo, uri)
+                else {
+                    val voci = RiconosciPdf.Tipo.values()
+                    AlertDialog.Builder(this).setTitle("Che PDF è?")
+                        .setItems(voci.map { it.etichetta }.toTypedArray()) { _, i -> apriPdf(voci[i], uri) }
+                        .setNegativeButton("Annulla", null).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun apriPdf(tipo: RiconosciPdf.Tipo, uri: Uri) {
+        when (tipo) {
+            RiconosciPdf.Tipo.CEDOLINO, RiconosciPdf.Tipo.CU ->
+                startActivity(Intent(this, CedoliniActivity::class.java).putExtra(CedoliniActivity.EXTRA_FILE, uri.toString()))
+            else -> startActivity(Intent(this, AgenteActivity::class.java)
+                .putExtra(AgenteActivity.EXTRA_FILE, uri.toString())
+                .putExtra(AgenteActivity.EXTRA_TIPO, when (tipo) {
+                    RiconosciPdf.Tipo.CALENDARIO -> AgenteActivity.RICHIESTA_CALENDARIO
+                    RiconosciPdf.Tipo.TURNI -> AgenteActivity.RICHIESTA_TURNI
+                    else -> AgenteActivity.RICHIESTA_ROTATIVO
+                }))
         }
     }
 

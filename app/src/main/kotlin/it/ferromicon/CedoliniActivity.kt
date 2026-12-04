@@ -61,6 +61,10 @@ class CedoliniActivity : Activity() {
             azioneIniziale { scegliFile() }
         }
         // Dallo scaricatore: si leggono subito i PDF appena salvati
+        if (savedInstanceState == null) intent.getStringExtra(EXTRA_FILE)?.let { u ->
+            intent.removeExtra(EXTRA_FILE)
+            azioneIniziale { importa(listOf(Uri.parse(u))) }
+        }
         val cartellaScaricata = intent.getStringExtra(EXTRA_CARTELLA)
         if (savedInstanceState == null && cartellaScaricata != null) {
             intent.removeExtra(EXTRA_CARTELLA)
@@ -679,6 +683,7 @@ class CedoliniActivity : Activity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
+        const val EXTRA_FILE = "file_pdf"
         const val EXTRA_PRIMO = "primo_cedolino"
         const val EXTRA_CARTELLA = "cartella_scaricata"
         private const val RICHIESTA_PDF = 31

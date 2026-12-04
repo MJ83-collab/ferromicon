@@ -112,6 +112,28 @@ object PdfTesto {
         }
     }
 
+    /** Solo le prime [quante] pagine: basta per riconoscere di che PDF si tratta. */
+    fun prime(ctx: Context, uri: Uri, quante: Int): List<List<Pezzo>> {
+        if (!pronto) {
+            PDFBoxResourceLoader.init(ctx.applicationContext)
+            pronto = true
+        }
+        val flusso = ctx.contentResolver.openInputStream(uri) ?: throw IllegalArgumentException("File non leggibile")
+        val out = ArrayList<List<Pezzo>>()
+        flusso.use { dati ->
+            PDDocument.load(dati).use { doc ->
+                for (numero in 1..minOf(quante, doc.numberOfPages)) {
+                    val lettore = Raccogli()
+                    lettore.startPage = numero
+                    lettore.endPage = numero
+                    lettore.getText(doc)
+                    out += lettore.pezzi
+                }
+            }
+        }
+        return out
+    }
+
     /** Una lista di pezzi per ogni pagina del PDF. */
     fun pagine(ctx: Context, uri: Uri, dividi: Boolean = false): List<List<Pezzo>> {
         if (!pronto) {

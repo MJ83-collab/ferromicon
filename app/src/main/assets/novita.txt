@@ -1,4 +1,4 @@
-Novità della versione 0.0.38
-• Registro cedolini: grafici, tabelle, voci, TFR e fondo pensione, CU, straordinario e confronto anno su anno.
-• Si apre dalla pagina Cedolini e CU.
-• Nuovo widget "Ultimo netto".
+Novità della versione 0.0.39
+• Calendario agenti: legge tutti i giorni del PDF (Scorta e Condotta) e ti avvisa se una striscia di lavoro supera i 6 giorni di fila.
+• Importa PDF: riconosce da solo il tipo di file e lo importa.
+• Fondo delle schermate non coperto dalla barra di sistema.
