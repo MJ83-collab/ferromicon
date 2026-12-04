@@ -41,6 +41,7 @@ class AgenteActivity : Activity() {
     private var invAl: LocalDate? = null
     private var occupato = false
     private var fuoriNorma: List<StrisciaFuoriNorma> = emptyList()
+    private var turniFuoriNorma: List<GiornataFuoriNorma> = emptyList()
     private var daEsportare = ""
     private var nomeEsportazione = "calendario.ics"
 
@@ -145,6 +146,10 @@ class AgenteActivity : Activity() {
             setOnClickListener { invDal = null; invAl = null; aggiornaTesti() }
         })
 
+        contenuto.addView(Button(this).apply {
+            text = "Controlla i turni con il contratto"
+            setOnClickListener { controllaTurni() }
+        })
         contenuto.addView(Button(this).apply {
             text = "Controlla le strisce lavorative"
             setOnClickListener { controllaNorme() }
@@ -251,13 +256,17 @@ class AgenteActivity : Activity() {
                     }
                     if (giornate.isEmpty()) "Non ho riconosciuto giornate di turno in questo PDF." else {
                         AgentiArchivio.salvaGiornate(this, giornate)
-                        "Turni letti: ${giornate.size} giornate di ${giornate.map { it.turno }.distinct().size} turni."
+                        turniFuoriNorma = NormeTurni.controllaTutte(giornate, impiantoProprio())
+                        "Turni letti: ${giornate.size} giornate di ${giornate.map { it.turno }.distinct().size} turni." +
+                            (if (turniFuoriNorma.isEmpty()) "\nGiornate: tutte nella norma." else "\nGiornate da controllare: ${turniFuoriNorma.size}.")
                     }
                 }
             }.getOrElse { "Errore nella lettura: ${it.message ?: it.javaClass.simpleName}" }
             runOnUiThread {
                 occupato = false; aggiornaTesti(); Toast.makeText(this, esito, Toast.LENGTH_LONG).show()
                 if (fuoriNorma.isNotEmpty() && !isFinishing) mostraFuoriNorma(fuoriNorma, 0)
+                else if (turniFuoriNorma.isNotEmpty() && !isFinishing) mostraTurniFuoriNorma(turniFuoriNorma, 0)
+                fuoriNorma = emptyList(); turniFuoriNorma = emptyList()
             }
         }.start()
     }
@@ -275,6 +284,29 @@ class AgenteActivity : Activity() {
         if (i + 1 < l.size) b.setPositiveButton("Passa al prossimo") { _, _ -> mostraFuoriNorma(l, i + 1) }
         else b.setPositiveButton("Fine", null)
         b.show()
+    }
+
+    private fun impiantoProprio(): String? =
+        Archivio.caricaTutto(this).impostazioni.impianto.uppercase().take(2).ifBlank { null }
+
+    /** Una finestra per ogni giornata di turno fuori norma: "Passa al prossimo" o "Chiudi finestra". */
+    private fun mostraTurniFuoriNorma(l: List<GiornataFuoriNorma>, i: Int) {
+        val g = l[i]
+        val b = AlertDialog.Builder(this)
+            .setTitle((if (g.gravita == Gravita.VIOLAZIONE) "Fuori norma " else "Da controllare ") + "${i + 1} di ${l.size}")
+            .setMessage("${g.titolo}\n\n${g.spiegazione()}")
+            .setNegativeButton("Chiudi finestra", null)
+        if (i + 1 < l.size) b.setPositiveButton("Passa al prossimo") { _, _ -> mostraTurniFuoriNorma(l, i + 1) }
+        else b.setPositiveButton("Fine", null)
+        b.show()
+    }
+
+    private fun controllaTurni() {
+        val giornate = AgentiArchivio.caricaGiornate(this)
+        if (giornate.isEmpty()) { Toast.makeText(this, "Carica prima il PDF dei turni del personale.", Toast.LENGTH_LONG).show(); return }
+        val l = NormeTurni.controllaTutte(giornate, impiantoProprio())
+        if (l.isEmpty()) Toast.makeText(this, "Tutte le giornate di turno rispettano le regole del contratto.", Toast.LENGTH_LONG).show()
+        else mostraTurniFuoriNorma(l, 0)
     }
 
     private fun controllaNorme() {

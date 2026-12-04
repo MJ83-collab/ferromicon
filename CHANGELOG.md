@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.41 (versionCode 41)
+- Home: pulsante "Verifica e aggiorna" (diventa "Aggiorna all'ultima versione" quando ce n'è una nuova).
+- Turni del personale: dopo il caricamento ogni giornata è controllata con le regole del contratto (durata, notturno, condotta, pausa, riposo dopo). Una finestra per ogni caso con il perché, "Passa al prossimo" e "Chiudi finestra". Pulsante "Controlla i turni con il contratto".
+
 ## 0.0.40 (versionCode 40)
 - Home: la riga della versione dice se hai l'ultima ("è l'ultima versione ✓") o se ne è uscita una nuova.
 - Se c'è una nuova versione, l'app lo controlla all'apertura e chiede se vuoi scaricarla e installarla.

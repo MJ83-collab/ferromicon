@@ -526,6 +526,11 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 0, 0, dp(12)) })
         }
+        contenuto.addView(Button(this).apply {
+            text = if (Aggiornamenti.novitaDisponibile(this@MainActivity) != null) "Aggiorna all'ultima versione" else "Verifica e aggiorna"
+            setOnClickListener { Aggiornamenti.controllaSubito(this@MainActivity) }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { setMargins(dp(24), dp(4), dp(24), 0) })
         // Versione installata e ricerca aggiornamenti, sempre a portata di mano
         contenuto.addView(TextView(this).apply {
             val (riga, nuova) = Aggiornamenti.statoHome(this@MainActivity)
