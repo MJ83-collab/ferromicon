@@ -61,6 +61,20 @@ object Aggiornamenti {
         return (pi.versionName ?: "") to codice
     }
 
+    /** Riga della home: versione installata e se è l'ultima. [vera] = true se la versione nuova va evidenziata. */
+    fun statoHome(ctx: Context): Pair<String, Boolean> {
+        val (nome, _) = versioneAttuale(ctx)
+        val p = prefs(ctx)
+        val nuova = p.getString("nuova", null)
+        val quando = p.getLong("ultimo", 0L)
+        return when {
+            nuova != null -> "Ferromicon $nome · disponibile la $nuova: tocca per scaricarla" to true
+            quando > 0 -> "Ferromicon $nome · è l'ultima versione ✓ (controllata alle " +
+                java.text.SimpleDateFormat("HH:mm", java.util.Locale.ITALIAN).format(java.util.Date(quando)) + "). Tocca per ricontrollare" to false
+            else -> "Ferromicon $nome · tocca per cercare aggiornamenti" to false
+        }
+    }
+
     /** Testo per la voce Strumenti: versione installata e, se già trovata, quella nuova da installare. */
     fun riga(ctx: Context): String {
         val (nome, codice) = versioneAttuale(ctx)
@@ -176,8 +190,8 @@ object Aggiornamenti {
         if (a.isFinishing) return
         AlertDialog.Builder(a)
             .setTitle("Nuova versione ${nuova.nome}")
-            .setMessage("È disponibile un aggiornamento di Ferromicon. I tuoi dati restano nell'app. " +
-                "Android ti chiederà di confermare l'installazione.")
+            .setMessage("Hai la versione ${versioneAttuale(a).first}: è disponibile la ${nuova.nome}. Vuoi scaricarla e installarla? " +
+                "I tuoi dati restano nell'app. Android ti chiederà di confermare l'installazione.")
             .setPositiveButton("Scarica e installa") { _, _ ->
                 Toast.makeText(a, "Scarico l'aggiornamento…", Toast.LENGTH_SHORT).show()
                 scaricaEInstalla(a) { errore -> if (errore != null) Toast.makeText(a, errore, Toast.LENGTH_LONG).show() }
@@ -215,15 +229,15 @@ object Aggiornamenti {
         p.edit().putString("notificata", nome).apply()
     }
 
-    fun controllaInSilenzio(a: Activity) {
+    fun controllaInSilenzio(a: Activity, dopo: () -> Unit = {}) {
         if (!automatico(a)) return
-        controlla(a, false) { if (it is Esito.Nuova) proponi(a, it) }
+        controlla(a, false) { if (!a.isFinishing) { if (it is Esito.Nuova) proponi(a, it); dopo() } }
     }
 
     /** All'apertura dell'app: controllo sempre, senza attendere le 12 ore; propone solo se c'è una versione nuova. */
-    fun controllaAllAvvio(a: Activity) {
+    fun controllaAllAvvio(a: Activity, dopo: () -> Unit = {}) {
         if (!automatico(a)) return
-        controlla(a, true) { if (it is Esito.Nuova) proponi(a, it) }
+        controlla(a, true) { if (!a.isFinishing) { if (it is Esito.Nuova) proponi(a, it); dopo() } }
     }
 
     /** Voce «Aggiornamenti» degli Strumenti: controllo subito e risposta in ogni caso. */

@@ -72,7 +72,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        if (savedInstanceState == null) Aggiornamenti.controllaAllAvvio(this)
+        if (savedInstanceState == null) Aggiornamenti.controllaAllAvvio(this) { aggiorna() }
         if (savedInstanceState == null) CopiaSicurezza.alAvvio(this)
         if (savedInstanceState == null) CopiaSicurezza.avvisaDanneggiato(this)
         savedInstanceState?.getString("mese")?.let { mese = YearMonth.parse(it) }
@@ -481,7 +481,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        Aggiornamenti.controllaInSilenzio(this)
+        Aggiornamenti.controllaInSilenzio(this) { aggiorna() }
         aggiorna()
         Contatore.aggiorna(this) { }
         AlmaSito.controllaNovita(this)
@@ -528,8 +528,10 @@ class MainActivity : Activity() {
         }
         // Versione installata e ricerca aggiornamenti, sempre a portata di mano
         contenuto.addView(TextView(this).apply {
-            text = "Ferromicon ${Aggiornamenti.versioneAttuale(this@MainActivity).first} · Cerca aggiornamenti"
-            setTextColor(Stile.secondario)
+            val (riga, nuova) = Aggiornamenti.statoHome(this@MainActivity)
+            text = riga
+            setTextColor(if (nuova) Stile.primario else Stile.secondario)
+            if (nuova) setTypeface(typeface, Typeface.BOLD)
             textSize = 13f
             gravity = android.view.Gravity.CENTER
             setPadding(dp(8), dp(8), dp(8), dp(8))

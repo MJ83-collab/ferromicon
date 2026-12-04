@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.40 (versionCode 40)
+- Home: la riga della versione dice se hai l'ultima ("è l'ultima versione ✓") o se ne è uscita una nuova.
+- Se c'è una nuova versione, l'app lo controlla all'apertura e chiede se vuoi scaricarla e installarla.
+
 ## 0.0.39 (versionCode 39)
 - Calendario degli agenti: ora legge tutti i giorni del PDF (prima solo i primi 7), anche per Scorta e Condotta.
 - Avviso sulle strisce lavorative fuori norma (oltre 6 giornate di lavoro di fila): una finestra per ogni caso, con il perché, "Passa al prossimo" e "Chiudi finestra". Pulsante "Controlla le strisce lavorative".
