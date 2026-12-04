@@ -1,3 +1,2 @@
-Novità della versione 0.0.41
-• Pulsante "Verifica e aggiorna" nella home.
-• I turni del personale vengono controllati con le regole del contratto.
+Novità della versione 0.0.42
+• Calendario agente: scarica in Excel l'elenco completo dei fuori norma.

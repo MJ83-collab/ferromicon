@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.42 (versionCode 42)
+- Calendario agente: pulsante "Scarica l'elenco completo dei fuori norma (Excel)" con tutte le giornate di turno e le strisce lavorative fuori norma, con motivo e norma.
+
 ## 0.0.41 (versionCode 41)
 - Home: pulsante "Verifica e aggiorna" (diventa "Aggiorna all'ultima versione" quando ce n'è una nuova).
 - Turni del personale: dopo il caricamento ogni giornata è controllata con le regole del contratto (durata, notturno, condotta, pausa, riposo dopo). Una finestra per ogni caso con il perché, "Passa al prossimo" e "Chiudi finestra". Pulsante "Controlla i turni con il contratto".

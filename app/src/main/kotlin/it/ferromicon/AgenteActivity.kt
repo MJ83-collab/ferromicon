@@ -147,6 +147,15 @@ class AgenteActivity : Activity() {
         })
 
         contenuto.addView(Button(this).apply {
+            text = "Scarica l'elenco completo dei fuori norma (Excel)"
+            setOnClickListener {
+                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE); type = "text/csv"
+                    putExtra(Intent.EXTRA_TITLE, "fuori_norma_turni.csv")
+                }, RICHIESTA_ELENCO)
+            }
+        })
+        contenuto.addView(Button(this).apply {
             text = "Controlla i turni con il contratto"
             setOnClickListener { controllaTurni() }
         })
@@ -208,6 +217,9 @@ class AgenteActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
+        if (requestCode == RICHIESTA_ELENCO) {
+            scriviElenco(uri); return
+        }
         if (requestCode == RICHIESTA_ICS) {
             try {
                 contentResolver.openOutputStream(uri)?.use { it.write(daEsportare.toByteArray()) }
@@ -299,6 +311,23 @@ class AgenteActivity : Activity() {
         if (i + 1 < l.size) b.setPositiveButton("Passa al prossimo") { _, _ -> mostraTurniFuoriNorma(l, i + 1) }
         else b.setPositiveButton("Fine", null)
         b.show()
+    }
+
+    private fun scriviElenco(uri: Uri) {
+        val cal = AgentiArchivio.caricaCalendari(this)
+        val giornate = AgentiArchivio.caricaGiornate(this)
+        if (cal.isEmpty() && giornate.isEmpty()) { Toast.makeText(this, "Carica prima i PDF del calendario e dei turni.", Toast.LENGTH_LONG).show(); return }
+        try {
+            val strisce = NormeCalendario.controllaTutti(cal, Archivio.caricaTutto(this).impostazioni.cid.ifBlank { null })
+            val gg = NormeTurni.controllaTutte(giornate, impiantoProprio())
+            contentResolver.openOutputStream(uri)?.use { o ->
+                o.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
+                o.write(ElencoFuoriNorma.csv(strisce, gg).toByteArray(Charsets.UTF_8))
+            }
+            Toast.makeText(this, "Elenco salvato: ${gg.size} giornate e ${strisce.size} strisce. Aprilo con Excel.", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Salvataggio non riuscito: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun controllaTurni() {
@@ -461,6 +490,7 @@ class AgenteActivity : Activity() {
         const val RICHIESTA_TURNI = 42
         private const val RICHIESTA_ICS = 43
         const val RICHIESTA_ROTATIVO = 44
+        private const val RICHIESTA_ELENCO = 45
         const val EXTRA_FILE = "file_pdf"
         const val EXTRA_TIPO = "tipo_pdf"
     }
