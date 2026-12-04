@@ -32,4 +32,22 @@ object Extra {
         cfg.fontScale = s
         a.resources.updateConfiguration(cfg, a.resources.displayMetrics)
     }
+
+    private val CON_MARGINI_PROPRI = setOf("MainActivity", "CedoliniActivity", "DiarioActivity", "AlmaActivity", "AlmaRichiesteActivity",
+        "BenvenutoActivity", "ScaricaCedoliniActivity", "RegistroActivity")
+
+    /** Lascia sotto la barra di navigazione e la tastiera il fondo delle schermate che non gestiscono i margini da sole. */
+    @Suppress("DEPRECATION")
+    fun margini(a: Activity) {
+        if (a.javaClass.simpleName in CON_MARGINI_PROPRI) return
+        val c = a.findViewById<android.view.View>(android.R.id.content) ?: return
+        c.setOnApplyWindowInsetsListener { v, ins ->
+            val basso = if (android.os.Build.VERSION.SDK_INT >= 30)
+                maxOf(ins.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom, ins.getInsets(android.view.WindowInsets.Type.ime()).bottom)
+            else ins.systemWindowInsetBottom
+            v.setPadding(0, 0, 0, basso)
+            ins
+        }
+        c.requestApplyInsets()
+    }
 }

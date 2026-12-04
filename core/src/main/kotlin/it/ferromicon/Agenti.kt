@@ -130,7 +130,8 @@ object CalendarioAgenti {
                         val giorni = r.groupValues[4].trim().split(Regex("""\s+"""))
                         if (giorni.size < 7) continue
                         if (n <= c.ultimo) c.tabella++
-                        agente = RigaAgente(n, r.groupValues[2].trim(), r.groupValues[3], giorni.take(7), c.tabella)
+                        val durata = (java.time.temporal.ChronoUnit.DAYS.between(c.dal, c.al) + 1).toInt().coerceAtLeast(7)
+                        agente = RigaAgente(n, r.groupValues[2].trim(), r.groupValues[3], giorni.take(durata), c.tabella)
                     }
                     v != null -> { n = v.groupValues[1].toInt(); if (n <= c.ultimo) c.tabella++ }
                     s != null -> { n = s.groupValues[1].toInt(); if (n <= c.ultimo) c.tabella++ }

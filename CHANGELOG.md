@@ -1,5 +1,11 @@
 # Novità
 
+## 0.0.39 (versionCode 39)
+- Calendario degli agenti: ora legge tutti i giorni del PDF (prima solo i primi 7), anche per Scorta e Condotta.
+- Avviso sulle strisce lavorative fuori norma (oltre 6 giornate di lavoro di fila): una finestra per ogni caso, con il perché, "Passa al prossimo" e "Chiudi finestra". Pulsante "Controlla le strisce lavorative".
+- Importa PDF: l'app riconosce da sola il tipo (calendario agenti, turni, rotativo, cedolino, CU) e lo importa subito; se non lo riconosce elenca tutti i tipi.
+- Margini: il fondo delle schermate non finisce più sotto la barra di sistema.
+
 ## 0.0.38 (versionCode 38)
 - Nuovo Registro cedolini (pulsante nella pagina Cedolini e CU): 8 schede con grafici che si toccano e tabelle.
 - Panoramica: totali, lordo e netto mese per mese, dove va il lordo anno per anno, andamento di una voce a scelta.

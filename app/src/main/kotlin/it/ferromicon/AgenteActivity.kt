@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -39,6 +40,7 @@ class AgenteActivity : Activity() {
     private var invDal: LocalDate? = null
     private var invAl: LocalDate? = null
     private var occupato = false
+    private var fuoriNorma: List<StrisciaFuoriNorma> = emptyList()
     private var daEsportare = ""
     private var nomeEsportazione = "calendario.ics"
 
@@ -144,6 +146,10 @@ class AgenteActivity : Activity() {
         })
 
         contenuto.addView(Button(this).apply {
+            text = "Controlla le strisce lavorative"
+            setOnClickListener { controllaNorme() }
+        })
+        contenuto.addView(Button(this).apply {
             text = "Cancella i PDF importati"
             setOnClickListener {
                 AlertDialog.Builder(this@AgenteActivity)
@@ -153,6 +159,11 @@ class AgenteActivity : Activity() {
             }
         })
         aggiornaTesti()
+        val uriEsterno = intent.getStringExtra(EXTRA_FILE)
+        if (savedInstanceState == null && uriEsterno != null) {
+            val tipo = intent.getIntExtra(EXTRA_TIPO, RICHIESTA_CALENDARIO)
+            window.decorView.post { importaPdf(tipo, Uri.parse(uriEsterno)) }
+        }
     }
 
     override fun onResume() {
@@ -174,7 +185,7 @@ class AgenteActivity : Activity() {
             append(if (giornate.isEmpty()) "Turni: non caricati (senza, i giorni di servizio non hanno orari)." else
                 "Turni: ${giornate.size} giornate di ${giornate.map { it.turno }.distinct().size} turni.")
             append("\n")
-            append(if (rot == null) "Rotativo riposi: non caricato (dopo la settimana del PDF i riposi non sono noti)." else
+            append(if (rot == null) "Rotativo riposi: non caricato (dopo i giorni del PDF i riposi non sono noti)." else
                 "Rotativo riposi: ${rot.primo?.let { p -> rot.ultimo?.let { u -> "dal ${fmt.format(p)} al ${fmt.format(u)}" } } ?: "date non leggibili"}.")
         }
     }
@@ -205,6 +216,12 @@ class AgenteActivity : Activity() {
             return
         }
         if (requestCode != RICHIESTA_CALENDARIO && requestCode != RICHIESTA_TURNI && requestCode != RICHIESTA_ROTATIVO) return
+        importaPdf(requestCode, uri)
+    }
+
+    /** Legge un PDF già scelto: [richiesta] dice se è calendario agenti, turni o rotativo. */
+    private fun importaPdf(requestCode: Int, uri: Uri) {
+        if (occupato) return
         occupato = true
         stato.text = "Lettura del PDF in corso…"
         Thread {
@@ -223,7 +240,9 @@ class AgenteActivity : Activity() {
                     val cal = CalendarioAgenti.leggi(pagine)
                     if (cal.isEmpty()) "Non ho riconosciuto un calendario degli agenti in questo PDF." else {
                         AgentiArchivio.salvaCalendari(this, cal)
-                        "Calendario letto: ${cal.size} turni, ${cal.sumOf { it.righe.size }} agenti."
+                        fuoriNorma = NormeCalendario.controllaTutti(cal, Archivio.caricaTutto(this).impostazioni.cid.ifBlank { null })
+                        "Calendario letto: ${cal.size} turni, ${cal.sumOf { it.righe.size }} agenti." +
+                            (if (fuoriNorma.isEmpty()) "\nStrisce lavorative: tutte nella norma." else "\nStrisce lavorative fuori norma: ${fuoriNorma.size}.")
                     }
                 } else {
                     val giornate = ArrayList<GiornataDefinita>()
@@ -236,8 +255,34 @@ class AgenteActivity : Activity() {
                     }
                 }
             }.getOrElse { "Errore nella lettura: ${it.message ?: it.javaClass.simpleName}" }
-            runOnUiThread { occupato = false; aggiornaTesti(); Toast.makeText(this, esito, Toast.LENGTH_LONG).show() }
+            runOnUiThread {
+                occupato = false; aggiornaTesti(); Toast.makeText(this, esito, Toast.LENGTH_LONG).show()
+                if (fuoriNorma.isNotEmpty() && !isFinishing) mostraFuoriNorma(fuoriNorma, 0)
+            }
         }.start()
+    }
+
+    // ---------- strisce lavorative fuori norma ----------
+
+    /** Una finestra per ogni striscia fuori norma: "Passa al prossimo" o "Chiudi finestra". */
+    private fun mostraFuoriNorma(l: List<StrisciaFuoriNorma>, i: Int) {
+        val s = l[i]
+        val mio = s.agente.cid == Archivio.caricaTutto(this).impostazioni.cid
+        val b = AlertDialog.Builder(this)
+            .setTitle("Fuori norma ${i + 1} di ${l.size}")
+            .setMessage("${if (mio) "È la TUA riga. " else ""}${s.agente.nome} (CID ${s.agente.cid}), turno ${s.turno}, ${s.profilo}.\n\n${s.spiegazione()}")
+            .setNegativeButton("Chiudi finestra", null)
+        if (i + 1 < l.size) b.setPositiveButton("Passa al prossimo") { _, _ -> mostraFuoriNorma(l, i + 1) }
+        else b.setPositiveButton("Fine", null)
+        b.show()
+    }
+
+    private fun controllaNorme() {
+        val cal = AgentiArchivio.caricaCalendari(this)
+        if (cal.isEmpty()) { Toast.makeText(this, "Carica prima il calendario degli agenti.", Toast.LENGTH_LONG).show(); return }
+        val l = NormeCalendario.controllaTutti(cal, Archivio.caricaTutto(this).impostazioni.cid.ifBlank { null })
+        if (l.isEmpty()) Toast.makeText(this, "Tutte le strisce lavorative sono nella norma (al massimo ${NormeCalendario.MAX_LAVORO} giornate di fila).", Toast.LENGTH_LONG).show()
+        else mostraFuoriNorma(l, 0)
     }
 
     // ---------- ricerca e generazione ----------
@@ -307,9 +352,9 @@ class AgenteActivity : Activity() {
                 append("• Nessun giorno di ferie: nel periodo scelto non trovo un riposo.\n")
             if (gen.finoA.isBefore(fino))
                 append("\n⚠ Arrivo solo fino al ${fmt.format(gen.finoA)}: " +
-                    if (cal.estendibile) "il ciclo non copre oltre." else "il ciclo di questo turno non è ricostruibile, ho solo la settimana del PDF.")
+                    if (cal.estendibile) "il ciclo non copre oltre." else "il ciclo di questo turno non è ricostruibile, ho solo i giorni del PDF.")
             else if (gen.estesoOltreLaSettimana)
-                append("\nOltre la settimana del PDF è una previsione dal ciclo del turno: se un giorno cambia, correggilo in agenda.")
+                append("\nOltre i giorni del PDF è una previsione dal ciclo del turno: se un giorno cambia, correggilo in agenda.")
             val finoTurno = CambioOrario.ultimoGiornoDelTurno(da)
             if (gen.finoA.isAfter(finoTurno))
                 append("\n⚠ Il turno attuale finisce il ${fmt.format(finoTurno)} (cambio orario): dopo quella data " +
@@ -380,9 +425,11 @@ class AgenteActivity : Activity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
-        private const val RICHIESTA_CALENDARIO = 41
-        private const val RICHIESTA_TURNI = 42
+        const val RICHIESTA_CALENDARIO = 41
+        const val RICHIESTA_TURNI = 42
         private const val RICHIESTA_ICS = 43
-        private const val RICHIESTA_ROTATIVO = 44
+        const val RICHIESTA_ROTATIVO = 44
+        const val EXTRA_FILE = "file_pdf"
+        const val EXTRA_TIPO = "tipo_pdf"
     }
 }
