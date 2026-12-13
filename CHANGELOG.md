@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.43 (versionCode 43)
+- Calendario agente: nuovo pulsante "Genera riposi dell'anno" (per sequenza A–G o da un giorno di lavoro noto).
+- Corretto: inserendo un nuovo calendario non restano più i vecchi riposi; le assenze inserite a mano non vengono cancellate.
+
 ## 0.0.42 (versionCode 42)
 - Calendario agente: pulsante "Scarica l'elenco completo dei fuori norma (Excel)" con tutte le giornate di turno e le strisce lavorative fuori norma, con motivo e norma.
 
