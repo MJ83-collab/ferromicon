@@ -98,6 +98,11 @@ class AgenteActivity : Activity() {
         risultati = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         contenuto.addView(risultati)
 
+        contenuto.addView(Button(this).apply {
+            text = "Genera riposi dell'anno"
+            setOnClickListener { sceltaAnnoRiposi() }
+        })
+
         contenuto.addView(titolo("Periodo e ferie"))
         contenuto.addView(testo("Le ferie vanno da riposo a riposo: iniziano dal primo riposo del periodo assegnato " +
             "e finiscono al riposo successivo. Le giornate di lavoro in mezzo diventano ferie.", 13f))
@@ -439,26 +444,21 @@ class AgenteActivity : Activity() {
 
     private fun inserisci(gen: CalendarioGenerato, cal: CalendarioTurnoAgenti, riga: RigaAgente) {
         val d = Archivio.caricaTutto(this)
-        val giorni = (gen.servizi.map { it.turno.inizio.toLocalDate() } + gen.assenze.map { it.data }).toSet()
-        // I giorni con servizi inseriti a mano restano com'erano; i servizi generati prima si rigenerano.
-        val manuali = d.servizi.filter { it.origineTurno.isEmpty() && it.turno.inizio.toLocalDate() in giorni }
-            .map { it.turno.inizio.toLocalDate() }.toSet()
-        val vecchi = d.servizi.filter { it.origineTurno.isNotEmpty() && it.turno.inizio.toLocalDate() in giorni }.toSet()
-        val nuoviS = gen.servizi.filter { it.turno.inizio.toLocalDate() !in manuali }
-        val nuoveA = gen.assenze.filter { it.data !in manuali }
         Archivio.copiaDiSicurezza(this)
         var imp = d.impostazioni
         if (imp.profilo == null)
             imp = imp.copy(profilo = if (cal.profilo.equals("Condotta", true)) Profilo.MACCHINISTA else Profilo.CAPOTRENO)
         // Se si è cercato per CID e non ce n'è uno salvato, lo ricordo come il CID dell'utente.
         if (imp.cid.isBlank() && ricerca.text.toString().trim() == riga.cid) imp = imp.copy(cid = riga.cid)
-        Archivio.salvaTutto(this, d.copy(
-            servizi = (d.servizi - vecchi + nuoviS).sortedBy { it.turno.inizio },
-            assenze = (d.assenze.filterNot { it.data in giorni && it.data !in manuali } + nuoveA).sortedBy { it.data },
-            impostazioni = imp
-        ))
-        Toast.makeText(this, "Calendario inserito: ${nuoviS.size} servizi, ${nuoveA.size} giorni" +
-            if (manuali.isNotEmpty()) " (${manuali.size} giorni tuoi lasciati com'erano)" else "", Toast.LENGTH_LONG).show()
+        val oggi = LocalDate.now()
+        val da = if (oggi.isAfter(cal.dal)) oggi else cal.dal
+        val nuovo = Rigenera.calendario(d, gen.servizi, gen.assenze, da).copy(impostazioni = imp)
+        Archivio.salvaTutto(this, nuovo)
+        val idS = gen.servizi.map { it.id }.toSet()
+        val idA = gen.assenze.map { it.id }.toSet()
+        val nS = nuovo.servizi.count { it.id in idS }
+        val nA = nuovo.assenze.count { it.id in idA }
+        Toast.makeText(this, "Calendario inserito: $nS servizi, $nA giorni. I tuoi inserimenti a mano restano.", Toast.LENGTH_LONG).show()
         AlertDialog.Builder(this).setTitle("Calendario inserito")
             .setMessage("Vuoi anche scriverlo nel calendario del telefono (Google Calendar)?")
             .setPositiveButton("Sì, sincronizza") { _, _ ->
@@ -466,6 +466,81 @@ class AgenteActivity : Activity() {
             }
             .setNegativeButton("No, grazie") { _, _ -> finish() }
             .setCancelable(false).show()
+    }
+
+    // ---------- riposi dell'anno ----------
+
+    private fun sceltaAnnoRiposi() {
+        val anni = listOf(LocalDate.now().year, LocalDate.now().year + 1)
+        AlertDialog.Builder(this).setTitle("Riposi: quale anno?")
+            .setItems(anni.map { it.toString() }.toTypedArray()) { _, i -> sceltaModoRiposi(anni[i]) }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun sceltaModoRiposi(anno: Int) {
+        AlertDialog.Builder(this).setTitle("Come trovo i tuoi riposi?")
+            .setItems(arrayOf("Scelgo la sequenza (A–G)", "Da un giorno di lavoro che conosco")) { _, i ->
+                if (i == 0) sceltaSequenza(anno) else sceltaGiornoNoto(anno)
+            }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun sceltaSequenza(anno: Int) {
+        val sequenze = "ABCDEFG".toList()
+        AlertDialog.Builder(this).setTitle("La tua sequenza di riposo")
+            .setItems(sequenze.map { "Sequenza $it" }.toTypedArray()) { _, i -> anteprimaRiposi(sequenze[i], anno) }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun sceltaGiornoNoto(anno: Int) {
+        val oggi = LocalDate.now()
+        val finestra = DatePickerDialog(this, { _, y, m, g -> numeroGiornata(LocalDate.of(y, m + 1, g), anno) },
+            oggi.year, oggi.monthValue - 1, oggi.dayOfMonth)
+        finestra.setMessage("Scegli un giorno di lavoro (no riposo, no intervallo).")
+        finestra.show()
+    }
+
+    private fun numeroGiornata(giorno: LocalDate, anno: Int) {
+        val campo = EditText(this).apply {
+            hint = "Es. 1"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        AlertDialog.Builder(this).setTitle("Numero di giornata del ${fmt.format(giorno)}")
+            .setMessage("Il numero previsto dal tuo turno, non quello cambiato dalla distribuzione.")
+            .setView(campo)
+            .setPositiveButton("Avanti") { _, _ ->
+                val s = campo.text.toString().toIntOrNull()?.let { Rigenera.sequenzaDa(giorno, it) }
+                if (s == null) Toast.makeText(this, "Numero di giornata non valido.", Toast.LENGTH_LONG).show()
+                else anteprimaRiposi(s, anno)
+            }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun anteprimaRiposi(sequenza: Char, anno: Int) {
+        val riposi = Rigenera.riposiAnno(sequenza, anno)
+        val testoAnteprima = buildString {
+            append("${riposi.size} riposi. Controlla prima di salvare.\n")
+            append("Prima di oggi riempio solo i giorni vuoti.\n")
+            if (LocalDate.of(anno, 12, 31).isAfter(CalendarioRiposi.ultimoVerificato))
+                append("⚠ Dopo il ${fmt.format(CalendarioRiposi.ultimoVerificato)} il calendario non è verificato.\n")
+            riposi.groupBy { it.first.monthValue }.forEach { (mese, l) ->
+                val nome = java.time.Month.of(mese)
+                    .getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.ITALY)
+                append("\n${nome.uppercase()}\n")
+                append(l.joinToString(" · ") {
+                    "${it.first.dayOfMonth} " + if (it.second == TipoAssenza.RIPOSO) "RIP" else "GRS"
+                })
+                append("\n")
+            }
+        }
+        AlertDialog.Builder(this).setTitle("Sequenza $sequenza · $anno").setMessage(testoAnteprima)
+            .setPositiveButton("Salva in agenda") { _, _ ->
+                Archivio.copiaDiSicurezza(this)
+                Archivio.salvaTutto(this, Rigenera.riposi(Archivio.caricaTutto(this), sequenza, anno,
+                    LocalDate.now(), System.currentTimeMillis()))
+                Toast.makeText(this, "Riposi salvati in agenda.", Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton("Annulla", null).show()
     }
 
     // ---------- piccoli aiuti ----------
