@@ -65,7 +65,7 @@ object Aggiornamenti {
     fun statoHome(ctx: Context): Pair<String, Boolean> {
         val (nome, _) = versioneAttuale(ctx)
         val p = prefs(ctx)
-        val nuova = p.getString("nuova", null)
+        val nuova = novitaDisponibile(ctx)
         val quando = p.getLong("ultimo", 0L)
         return when {
             nuova != null -> "Ferromicon $nome · disponibile la $nuova: tocca per scaricarla" to true
@@ -78,7 +78,7 @@ object Aggiornamenti {
     /** Testo per la voce Strumenti: versione installata e, se già trovata, quella nuova da installare. */
     fun riga(ctx: Context): String {
         val (nome, codice) = versioneAttuale(ctx)
-        val nuova = prefs(ctx).getString("nuova", null)
+        val nuova = novitaDisponibile(ctx)
         return if (nuova != null) "Installata $nome · DISPONIBILE $nuova: tocca per installare"
         else "Installata $nome (codice $codice) · tocca per controllare"
     }
@@ -119,11 +119,11 @@ object Aggiornamenti {
                 p.edit().putLong("ultimo", System.currentTimeMillis()).apply()
                 val installata = versioneAttuale(app).second
                 if (codice > installata) {
-                    p.edit().putString("nuova", nome).apply()
+                    p.edit().putString("nuova", nome).putLong("nuovaCodice", codice).apply()
                     notificaUnaVolta(app, nome)
                     Esito.Nuova(nome, codice)
                 } else {
-                    p.edit().remove("nuova").apply()
+                    p.edit().remove("nuova").remove("nuovaCodice").apply()
                     Esito.Aggiornato(nome, piuRecente = codice < installata)
                 }
             } catch (e: FileNotFoundException) {
@@ -205,7 +205,18 @@ object Aggiornamenti {
     }
 
     /** Versione nuova da installare, o null se l'app è aggiornata. Usata dal banner della home. */
-    fun novitaDisponibile(ctx: Context): String? = prefs(ctx).getString("nuova", null)
+    fun novitaDisponibile(ctx: Context): String? {
+        val p = prefs(ctx)
+        val nome = p.getString("nuova", null) ?: return null
+        val codice = p.getLong("nuovaCodice", 0L)
+        val (installataNome, installata) = versioneAttuale(ctx)
+        // Già installata (o più vecchia): l'avviso non serve più e si cancella.
+        if ((codice > 0 && codice <= installata) || nome == installataNome) {
+            p.edit().remove("nuova").remove("nuovaCodice").putBoolean("daProporre", false).apply()
+            return null
+        }
+        return nome
+    }
 
     private const val CANALE_AGGIORNAMENTI = "aggiornamenti"
     private const val ID_NOTIFICA_AGGIORNAMENTI = 4401
@@ -268,7 +279,7 @@ object Aggiornamenti {
         val p = prefs(a)
         if (!p.getBoolean("daProporre", false)) return false
         p.edit().putBoolean("daProporre", false).apply()
-        val nome = p.getString("nuova", null) ?: return false
+        val nome = novitaDisponibile(a) ?: return false
         proponi(a, Esito.Nuova(nome, 0L))
         return true
     }
