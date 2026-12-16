@@ -3,8 +3,12 @@ package it.ferromicon
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** Tratta (linea) con le sue stazioni principali, dalla prima all'ultima: vale andata e ritorno. */
-data class Tratta(val nome: String, val stazioni: List<String>)
+/**
+ * Tratta (linea) con le sue stazioni principali e i numeri dei treni che la percorrono.
+ * [treni]: numeri esatti ("10523"), intervalli ("24000-24999") o serie ("25xxx" o "25*").
+ * Un treno conta per la tratta solo se il suo numero è tra questi: le stazioni servono solo a orientarsi.
+ */
+data class Tratta(val nome: String, val stazioni: List<String>, val treni: List<String> = emptyList())
 
 /** Abilitazioni su tratte e patente B1: date, scadenze e soglie degli avvisi. */
 object Abilitazioni {
@@ -35,20 +39,30 @@ object Abilitazioni {
         "S19 Albairate-Milano Rogoredo", "FMV Mendrisio-Varese"
     ).map { t(it) }
 
-    private fun norma(s: String) = s.lowercase().replace("p.ta", "porta").replace(".", " ")
-        .replace(Regex("\\s+"), " ").trim()
-
-    private fun indice(stazione: String, t: Tratta): Int {
-        val s = norma(stazione)
-        if (s.isEmpty()) return -1
-        return t.stazioni.indexOfFirst { val x = norma(it); x.isNotEmpty() && (s.contains(x) || x.contains(s)) }
+    /** Vero se il numero del treno rientra in una delle voci (numero, intervallo "a-b", serie "25xxx" o "25*"). */
+    fun numeroIn(numero: String, voci: List<String>): Boolean {
+        val n = numero.filter { it.isDigit() }
+        if (n.isEmpty()) return false
+        return voci.any { v0 ->
+            val v = v0.trim().lowercase()
+            when {
+                v.isEmpty() -> false
+                v.contains('-') -> {
+                    val (x, y) = v.split('-', limit = 2).map { it.trim().toLongOrNull() }
+                    val k = n.toLongOrNull()
+                    x != null && y != null && k != null && k in minOf(x, y)..maxOf(x, y)
+                }
+                v.endsWith("*") -> n.startsWith(v.dropLast(1))
+                v.contains('x') -> v.length == n.length && v.zip(n).all { (c, d) -> c == 'x' || c == d }
+                else -> v == n
+            }
+        }
     }
 
-    /** Vero se la riga (treno in condotta o scorta) va tra due stazioni diverse della tratta, in un senso o nell'altro. */
+    /** Vero se la riga (treno in condotta o scorta) è di questa tratta: decide solo il numero del treno. */
     fun percorre(r: RigaTreno, t: Tratta): Boolean {
         if (r.tipo != TipoRiga.CONDOTTA && r.tipo != TipoRiga.SCORTA || r.vettura) return false
-        val a = indice(r.da, t); val b = indice(r.a, t)
-        return a >= 0 && b >= 0 && a != b
+        return numeroIn(r.numero, t.treni)
     }
 
     private fun giorni(servizi: List<Servizio>, t: Tratta) =
@@ -73,7 +87,7 @@ object Abilitazioni {
 
     /** Stato in parole di una tratta, confrontando il fatto (agenda) con il previsto (turno scaricato). */
     fun stato(ultima: LocalDate?, prevista: LocalDate?, oggi: LocalDate): String {
-        if (ultima == null) return "mai fatta in agenda · inserisci la data a mano" +
+        if (ultima == null) return "nessun treno di questa tratta in agenda · inserisci la data a mano o i numeri dei treni" +
             (prevista?.let { " · il turno la prevede il ${it.format(F)}" } ?: "")
         val scad = scadenzaTratta(ultima)
         val mancano = java.time.temporal.ChronoUnit.DAYS.between(oggi, scad)

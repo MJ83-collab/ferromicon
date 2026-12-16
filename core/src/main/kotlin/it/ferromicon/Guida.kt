@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.49"
+    const val VERSIONE = "0.0.50"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -39,7 +39,8 @@ object Guida {
             "badge timbratura entrata uscita cassetto flessibilità ufficio orario pausa"),
         Voce("Abilitazioni: tratte e patente B1", "Strumenti › Abilitazioni",
             "Tratte (capotreno e macchinista): l'abilitazione si perde se non fai la tratta per 365 giorni; il conteggio riparte " +
-                "ogni volta che la rifai, andata o ritorno. L'app guarda i servizi fatti in agenda e li confronta con il turno scaricato: " +
+                "ogni volta che la rifai, andata o ritorno. Un treno conta per una tratta solo dal suo numero: tocca la tratta › " +
+                "\"Numeri dei treni\" (es. 24xxx, 25000-25999, 10523). L'app guarda i servizi fatti in agenda e li confronta con il turno scaricato: " +
                 "ti dice se il turno prevede la tratta prima della scadenza. Tocca una tratta per la data a mano o per cambiare le stazioni. " +
                 "Patente B1 (macchinista): imposta la scadenza, e dopo il rinnovo la nuova data. Avvisi 2 mesi, 1 mese e 1 settimana prima.",
             "abilitazione linea tratta 365 patente b1 scadenza rinnovo avviso"),

@@ -74,7 +74,8 @@ class AbilitazioniActivity : Activity() {
         if (imp.profiloAttivo != Profilo.UFFICIO) sezione(col, "Tratte (si perde dopo 365 giorni senza farla)",
             Abilitazioni.TRATTE_TRENORD.map { it.nome }, imp.abilitazioniLinee, lineeBox, "L")
         col.addView(TextView(this).apply {
-            text = "Tratte dai quadri dell'orario Trenord. Il conteggio riparte ogni volta che fai la tratta (andata o ritorno). " +
+            text = "Tratte dai quadri dell'orario Trenord. Un treno conta per una tratta solo dal suo numero: tocca la tratta › " +
+                "\"Numeri dei treni\". Il conteggio riparte ogni volta che fai la tratta (andata o ritorno). " +
                 "Aggiungi la tua scrivendo \"Stazione X-Stazione Y\". Verifica sempre le abilitazioni sulle fonti ufficiali."
             textSize = 12f
             setPadding(0, dp(12), 0, 0)
@@ -148,7 +149,8 @@ class AbilitazioniActivity : Activity() {
             val t = tratta(nome)
             val adesso = java.time.LocalDateTime.now()
             val ultima = listOfNotNull(manuale["L:$nome"], Abilitazioni.ultimaFatta(dati.servizi, t, adesso)).maxOrNull()
-            riga.text = "${t.stazioni.joinToString(" – ")}\n" + Abilitazioni.stato(ultima, Abilitazioni.prossimaPrevista(dati.servizi, t, adesso), LocalDate.now())
+            riga.text = "${t.stazioni.joinToString(" – ")}\n" +
+                (if (t.treni.isEmpty()) "Numeri dei treni non impostati: nessun treno conta in automatico\n" else "Treni: ${t.treni.joinToString(", ")}\n") + Abilitazioni.stato(ultima, Abilitazioni.prossimaPrevista(dati.servizi, t, adesso), LocalDate.now())
             return
         }
         val d = ultimo(prefisso, nome)
@@ -177,11 +179,12 @@ class AbilitazioniActivity : Activity() {
 
     private fun menuTratta(nome: String) {
         android.app.AlertDialog.Builder(this).setTitle(nome)
-            .setItems(arrayOf("Inserisci a mano l'ultima volta fatta", "Cambia le stazioni (da, intermedie, a)", "Togli la data a mano")) { _, i ->
+            .setItems(arrayOf("Numeri dei treni di questa tratta", "Inserisci a mano l'ultima volta fatta", "Cambia le stazioni (da, intermedie, a)", "Togli la data a mano")) { _, i ->
                 when (i) {
-                    0 -> scegliData("L", nome)
-                    1 -> modificaStazioni(nome)
-                    2 -> { manuale.remove("L:$nome"); aggiorna("L", nome) }
+                    0 -> modificaTreni(nome)
+                    1 -> scegliData("L", nome)
+                    2 -> modificaStazioni(nome)
+                    3 -> { manuale.remove("L:$nome"); aggiorna("L", nome) }
                 }
             }.show()
     }
@@ -196,9 +199,24 @@ class AbilitazioniActivity : Activity() {
             .setPositiveButton("Salva") { _, _ ->
                 val st = campo.text.toString().split('-').map { it.trim() }.filter { it.isNotEmpty() }
                 if (st.size < 2) Toast.makeText(this, "Servono almeno due stazioni", Toast.LENGTH_SHORT).show()
-                else { trattePers[nome] = Tratta(nome, st); aggiorna("L", nome) }
+                else { trattePers[nome] = tratta(nome).copy(stazioni = st); aggiorna("L", nome) }
             }
             .setNeutralButton("Ripristina") { _, _ -> trattePers.remove(nome); aggiorna("L", nome) }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun modificaTreni(nome: String) {
+        val campo = EditText(this).apply {
+            setText(tratta(nome).treni.joinToString(", ")); hint = "24xxx, 25000-25999, 10523"
+        }
+        android.app.AlertDialog.Builder(this).setTitle("Numeri dei treni")
+            .setMessage("La tratta si rinnova solo con i treni di questi numeri. Separa con la virgola: numero esatto (10523), " +
+                "intervallo (24000-24999) o serie (24xxx oppure 24*). Un treno con un numero non elencato non conta.")
+            .setView(campo)
+            .setPositiveButton("Salva") { _, _ ->
+                val v = campo.text.toString().split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }
+                trattePers[nome] = tratta(nome).copy(treni = v); aggiorna("L", nome)
+            }
             .setNegativeButton("Annulla", null).show()
     }
 
