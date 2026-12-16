@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.51 (versionCode 51)
+- Tratte: la linea di un treno si riconosce dalle sue fermate reali, scaricate da ViaggiaTreno (fonte libera, come l'app Binario). Varese–Milano via Gallarate e via Saronno non si confondono più. Si invia solo il numero del treno.
+- Per i treni che ViaggiaTreno non conosce (per esempio rete FerrovieNord) valgono i numeri dei treni scritti per la tratta; in dubbio il treno non conta.
+
 ## 0.0.50 (versionCode 50)
 - Tratte: un treno conta per una tratta solo dal suo numero (non più da partenza e arrivo). Per ogni tratta si impostano i numeri dei treni: esatti, intervalli o serie (es. 24xxx). Treni con numero non elencato non contano.
 
