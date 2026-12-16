@@ -186,9 +186,13 @@ object Aggiornamenti {
     }
 
     /** Finestra «nuova versione» con il pulsante per installare. */
+    @Volatile private var finestraAperta = false
+
     fun proponi(a: Activity, nuova: Esito.Nuova) {
-        if (a.isFinishing) return
+        if (a.isFinishing || finestraAperta) return
+        finestraAperta = true
         AlertDialog.Builder(a)
+            .setOnDismissListener { finestraAperta = false }
             .setTitle("Nuova versione ${nuova.nome}")
             .setMessage("Hai la versione ${versioneAttuale(a).first}: è disponibile la ${nuova.nome}. Vuoi scaricarla e installarla? " +
                 "I tuoi dati restano nell'app. Android ti chiederà di confermare l'installazione.")
@@ -267,6 +271,30 @@ object Aggiornamenti {
         val nome = p.getString("nuova", null) ?: return false
         proponi(a, Esito.Nuova(nome, 0L))
         return true
+    }
+
+    @Volatile private var controlloAperturaInCorso = false
+
+    /**
+     * A ogni apertura dell'app (da chiusa o dallo sfondo): controlla se è l'ultima versione e, se non lo è,
+     * chiede di aggiornare. Se il controllo è stato fatto meno di 2 minuti fa, o la rete manca, usa l'ultimo esito noto.
+     */
+    fun controllaAllaApertura(a: Activity, dopo: () -> Unit = {}) {
+        if (!automatico(a) || controlloAperturaInCorso) return
+        if (proponiSeTrovataInBackground(a)) return
+        // Controllo fatto da meno di 2 minuti (es. si torna da un'altra schermata): niente rete, si riusa l'esito noto.
+        if (System.currentTimeMillis() - prefs(a).getLong("ultimo", 0L) < 2 * 60_000L) {
+            novitaDisponibile(a)?.let { proponi(a, Esito.Nuova(it, 0L)) }
+            return
+        }
+        controlloAperturaInCorso = true
+        controlla(a, true) { esito ->
+            controlloAperturaInCorso = false
+            if (a.isFinishing) return@controlla
+            val nuova = (esito as? Esito.Nuova)?.nome ?: if (esito is Esito.Errore) novitaDisponibile(a) else null
+            if (nuova != null) proponi(a, Esito.Nuova(nuova, 0L))
+            dopo()
+        }
     }
 
     fun controllaInSilenzio(a: Activity, dopo: () -> Unit = {}) {

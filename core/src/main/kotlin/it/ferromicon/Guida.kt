@@ -64,7 +64,7 @@ object Guida {
         Voce("Aggiornamenti", "Strumenti › Aggiornamenti", "Controlla se c'è una nuova versione e installala.", "versione nuova"),
         Voce("Avviso nuova versione", "Automatico (Strumenti › Aggiornamenti per spegnerlo)",
             "L'app controlla da sola ogni 12 ore, anche chiusa. Se c'è una versione nuova arriva una notifica: toccala, poi scegli " +
-                "\"Scarica e installa\". All'apertura dell'app compare la stessa finestra. Serve il permesso notifiche; " +
+                "\"Scarica e installa\". A ogni apertura dell'app (anche dallo sfondo) controlla se è l'ultima versione e, se non lo è, compare la stessa finestra: se scegli "Più tardi" ricompare alla prossima apertura. Serve il permesso notifiche; " +
                 "Android chiede sempre di confermare l'installazione.", "notifica aggiornamento versione scarica"),
         Voce("Impostazioni", "Home › Impostazioni", "Profilo (capotreno, macchinista, ufficio), CID, nome, impianto, livello, ferie e permessi spettanti.", "cid profilo impianto")
     )

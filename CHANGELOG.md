@@ -1,7 +1,7 @@
 # Novità
 
 ## 0.0.45 (versionCode 45)
-- Avviso di nuova versione anche con l'app chiusa: l'app controlla ogni 12 ore (e dopo il riavvio del telefono) e manda una notifica per scaricarla. Alla riapertura compare la finestra "Scarica e installa".
+- Avviso di nuova versione anche con l'app chiusa: l'app controlla ogni 12 ore (e dopo il riavvio del telefono) e manda una notifica per scaricarla. A ogni apertura dell'app controlla se è l'ultima versione e, se non lo è, chiede di aggiornare ("Scarica e installa").
 
 ## 0.0.44 (versionCode 44)
 - Strumenti: nuova "Guida" di tutta l'app, con campo di ricerca e tasto Cerca. Si aggiorna con ogni versione.
