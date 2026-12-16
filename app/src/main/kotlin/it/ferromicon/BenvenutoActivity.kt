@@ -206,10 +206,15 @@ class BenvenutoActivity : Activity() {
         )
 
         private const val AVVISO =
-            "Ferromicon non è un'app ufficiale e non è affiliata, approvata né collegata ad alcuna azienda " +
-                "di trasporto. È un progetto personale. Calcoli, letture di cartellini e cedolini e le " +
-                "stime possono contenere errori: verifica sempre i dati sui documenti ufficiali. " +
-                "L'autore non risponde delle decisioni prese in base ai dati mostrati dall'app."
+            "Ferromicon è un progetto personale, sperimentale e non ufficiale. Non è affiliata, approvata né " +
+                "collegata a Trenord, Altarail o ad altre aziende.\n\n" +
+                "Turni, orari, ore, ferie, permessi, paghe, widget e avvisi mostrati dall'app sono calcoli e stime " +
+                "di aiuto. Possono contenere errori, ritardi o dati non aggiornati.\n\n" +
+                "Verifica sempre le fonti ufficiali: turno assegnato, comunicazioni aziendali, cedolino, " +
+                "calendario agenti e ordini di servizio. In caso di differenza vale solo la fonte ufficiale.\n\n" +
+                "L'autore non è responsabile di disservizi lavorativi, ritardi, mancate presentazioni al servizio, " +
+                "errori di calcolo o decisioni prese in base ai dati dell'app.\n\n" +
+                "L'app non sostituisce il giudizio personale né le disposizioni dell'azienda. Usala a tuo rischio."
 
         /** Vero se la pagina di benvenuto è già stata vista, oppure se l'utente ha già un nome salvato. */
         fun visto(ctx: Context): Boolean {
