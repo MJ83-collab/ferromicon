@@ -202,3 +202,30 @@ class WidgetBadge : AppWidgetProvider() {
         const val AZIONE_USCITA = "it.ferromicon.BADGE_USCITA"
     }
 }
+
+/** Widget "Premio biglietti" (capotreno): biglietti emessi e premio del mese e dell'anno. */
+class WidgetPremio : AppWidgetProvider() {
+
+    override fun onUpdate(ctx: Context, gestore: AppWidgetManager, ids: IntArray) {
+        val v = RemoteViews(ctx.packageName, R.layout.widget_mese)
+        v.setViewVisibility(R.id.w_barra, View.GONE)
+        val oggi = LocalDate.now()
+        val dati = runCatching { Archivio.caricaTutto(ctx) }.getOrNull()
+        v.setTextViewText(R.id.w_etichetta, "Premio biglietti")
+        if (dati == null || dati.impostazioni.profiloAttivo != Profilo.CAPOTRENO) {
+            v.setTextViewText(R.id.w_titolo, "\u2014")
+            v.setTextViewText(R.id.w_dettaglio, "Per il profilo capotreno.")
+            v.setTextViewText(R.id.w_nota, "")
+        } else {
+            val m = Versamenti.totaliMese(dati.versamenti, java.time.YearMonth.from(oggi))
+            val a = Versamenti.totaliAnno(dati.versamenti, oggi.year)
+            v.setTextViewText(R.id.w_titolo, Competenze.euro(m.premio))
+            v.setTextViewText(R.id.w_dettaglio,
+                "Mese: ${m.numero} versamenti, emesso ${Competenze.euro(m.emesso)}\n" +
+                    "Anno ${oggi.year}: emesso ${Competenze.euro(a.emesso)}, premio ${Competenze.euro(a.premio)}")
+            v.setTextViewText(R.id.w_nota, "Importi inseriti da te: verifica sul cedolino.")
+        }
+        apriApp(ctx, v)
+        ids.forEach { gestore.updateAppWidget(it, v) }
+    }
+}

@@ -243,6 +243,7 @@ class MainActivity : Activity() {
             Strumento("💶", "Straordinario netto", "Quanto resta in tasca", 16),
             Strumento("🏠", "Perimetri di residenza", "Ore fuori residenza", 15),
             Strumento("❓", "Guida", "Tutte le funzioni dell'app, con ricerca", 48),
+            Strumento("🎫", "Premio biglietti", "Capotreno: versamenti, premio del mese e dell'anno", 50),
             Strumento("⏱️", "Entrata e uscita", "Badge, flessibilità e cassetto ore (ufficio)", 49),
             Strumento("📝", "Modulo M2040", "Giustificativi del mese, precompilati", 47),
             Strumento("📖", "Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi: senza connessione", 40),
@@ -429,6 +430,7 @@ class MainActivity : Activity() {
             47 -> moduloM2040()
             48 -> startActivity(Intent(this, GuidaActivity::class.java))
             49 -> startActivity(Intent(this, TimbratureActivity::class.java))
+            50 -> startActivity(Intent(this, VersamentiActivity::class.java))
         }
     }
 

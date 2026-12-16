@@ -203,6 +203,7 @@ object Archivio {
         })
         put("assenze", JSONArray().apply { dati.assenze.sortedBy { it.data }.forEach { put(assenzaAJson(it)) } })
         put("timbrature", JSONArray().apply { dati.timbrature.sortedBy { it.data }.forEach { put(timbraturaAJson(it)) } })
+        put("versamenti", JSONArray().apply { dati.versamenti.sortedBy { it.data }.forEach { put(versamentoAJson(it)) } })
         put("impostazioni", impostazioniAJson(dati.impostazioni))
         put("preferiti", JSONArray().apply { dati.preferiti.forEach { put(preferitoAJson(it)) } })
         put("stazioni", JSONArray().apply {
@@ -246,6 +247,7 @@ object Archivio {
             servizi = lista(o.optJSONArray("servizi")) { servizioDa(it) }.sortedBy { it.turno.inizio },
             assenze = lista(o.optJSONArray("assenze")) { assenzaDa(it) }.sortedBy { it.data },
             timbrature = lista(o.optJSONArray("timbrature")) { timbraturaDa(it) }.sortedBy { it.data },
+            versamenti = lista(o.optJSONArray("versamenti")) { versamentoDa(it) }.sortedBy { it.data },
             impostazioni = o.optJSONObject("impostazioni")?.let { impostazioniDa(it) } ?: Impostazioni(),
             preferiti = lista(o.optJSONArray("preferiti")) { preferitoDa(it) },
             stazioni = lista(o.optJSONArray("stazioni")) {
@@ -427,6 +429,25 @@ object Archivio {
         o.optString("entrata", "").takeIf { it.isNotBlank() }?.let { java.time.LocalTime.parse(it) },
         o.optString("uscita", "").takeIf { it.isNotBlank() }?.let { java.time.LocalTime.parse(it) }
     )
+
+    internal fun versamentoAJson(v: Versamento) = JSONObject().apply {
+        put("id", v.id); put("data", v.data.toString())
+        put("emesso", v.totaleEmesso); put("premio", v.premio)
+        if (v.note.isNotBlank()) put("note", v.note)
+    }
+
+    internal fun versamentoDa(o: JSONObject) = Versamento(
+        o.getLong("id"), LocalDate.parse(o.getString("data")),
+        o.optDouble("emesso", 0.0), o.optDouble("premio", 0.0), o.optString("note", ""))
+
+    /** Salva (nuovo o modificato) un versamento. */
+    fun salvaVersamento(ctx: Context, v: Versamento) = modifica(ctx) { d ->
+        d.copy(versamenti = (d.versamenti.filter { it.id != v.id } + v).sortedBy { it.data })
+    }
+
+    fun eliminaVersamento(ctx: Context, id: Long) = modifica(ctx) { d ->
+        d.copy(versamenti = d.versamenti.filter { it.id != id })
+    }
 
     /** Salva (o cancella, se vuota) la timbratura di un giorno. */
     fun salvaTimbratura(ctx: Context, t: Timbratura) = modifica(ctx) { d ->
