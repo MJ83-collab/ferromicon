@@ -81,6 +81,43 @@ object Avvisi {
                     "main")
             } else annulla(ctx, ID_SERA)
         } else annulla(ctx, ID_SERA)
+
+        runCatching { abilitazioni(ctx) }
+    }
+
+    private const val BASE_ABILITAZIONI = 53000
+    private const val ID_PATENTE = 52900
+
+    /** Avvisi 2 mesi, 1 mese e 1 settimana prima della scadenza di patente B1 e tratte. */
+    private fun abilitazioni(ctx: Context) {
+        val dati = Archivio.caricaTutto(ctx)
+        val imp = dati.impostazioni
+        val f = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val profilo = imp.profiloAttivo
+        // patente B1: solo macchinista
+        val patente = imp.scadenzaPatenteB1?.takeIf { profilo == Profilo.MACCHINISTA }
+        if (patente == null) (0..2).forEach { annulla(ctx, ID_PATENTE + it) }
+        else Abilitazioni.dateAvviso(patente).forEachIndexed { i, (quando, giorno) ->
+            programma(ctx, ID_PATENTE + i, ora(giorno, 9), "Patente B1: scade $quando",
+                "La patente B1 scade il ${f.format(patente)}. Quando la rinnovi, metti la nuova data in Abilitazioni.", "abilitazioni")
+        }
+        // tratte: capotreno e macchinista
+        val sp = ctx.getSharedPreferences("extra", Context.MODE_PRIVATE)
+        val prima = sp.getInt("avvisi_tratte", 0)
+        for (i in 0 until prima * 3) annulla(ctx, BASE_ABILITAZIONI + i)
+        if (profilo == Profilo.UFFICIO) { sp.edit().putInt("avvisi_tratte", 0).apply(); return }
+        val adesso = LocalDateTime.now()
+        val scelte = Abilitazioni.scelte(imp)
+        scelte.forEachIndexed { n, t ->
+            val ultima = Abilitazioni.ultima(dati, t, adesso) ?: return@forEachIndexed
+            val scad = Abilitazioni.scadenzaTratta(ultima)
+            Abilitazioni.dateAvviso(scad).forEachIndexed { i, (quando, giorno) ->
+                programma(ctx, BASE_ABILITAZIONI + n * 3 + i, ora(giorno, 9), "Tratta ${t.nome}: scade $quando",
+                    "Abilitazione sulla tratta ${t.nome}: scade il ${f.format(scad)} se non la rifai. Ultima volta: ${f.format(ultima)}.",
+                    "abilitazioni")
+            }
+        }
+        sp.edit().putInt("avvisi_tratte", scelte.size).apply()
     }
 
     /** Mostra subito una notifica (usata anche dagli allarmi). */
@@ -91,6 +128,7 @@ object Avvisi {
             "cedolini" -> CedoliniActivity::class.java
             "richieste" -> AlmaRichiesteActivity::class.java
             "alma" -> AlmaActivity::class.java
+            "abilitazioni" -> AbilitazioniActivity::class.java
             else -> MainActivity::class.java
         }
         val apri = PendingIntent.getActivity(ctx, id, Intent(ctx, classe), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
