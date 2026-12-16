@@ -185,7 +185,7 @@ object Analisi {
         tutti: List<Servizio>,
         mese: YearMonth,
         assenze: List<Assenza> = emptyList(),
-        profiloUtente: Profilo? = null
+        profiloUtente: ((LocalDate) -> Profilo)? = null
     ): RiepilogoMese {
         val ordinati = tutti.sortedBy { it.turno.inizio }
         val delMese = ordinati.filter { YearMonth.from(it.turno.inizio) == mese }
@@ -220,7 +220,7 @@ object Analisi {
         val assenzeDelMese = assenze.filter { YearMonth.from(it.data) == mese }
         val valorizzate = assenzeDelMese.filter { valorizzata(it) }
         val giorniValorizzati = valorizzate.size
-        val minutiAssenze = valorizzate.sumOf { minutiAssenza(it, profiloUtente ?: profilo) }
+        val minutiAssenze = valorizzate.sumOf { minutiAssenza(it, profiloUtente?.invoke(it.data) ?: profilo) }
         val monteOre = mese.lengthOfMonth() * 38 * 60 / 7
         val oreRiconosciute = minutiLavoro + minutiAssenze
         if (delMese.isNotEmpty()) esiti += Esito(Gravita.INFO,

@@ -51,7 +51,7 @@ object Statistiche {
     fun verificaCid(ctx: Context, cid: String): VerificaCid.Esito {
         val f = java.io.File(ctx.filesDir, "elenco_cid.csv")
         val elenco = if (f.exists()) runCatching { ElencoCid.leggi(f.readText()) }.getOrDefault(emptyList()) else emptyList()
-        return VerificaCid.verifica(cid, Archivio.caricaTutto(ctx).impostazioni.profilo, AgentiArchivio.caricaCalendari(ctx), elenco)
+        return VerificaCid.verifica(cid, Archivio.caricaTutto(ctx).impostazioni.let { if (it.profilo == null) null else it.profiloAttivo }, AgentiArchivio.caricaCalendari(ctx), elenco)
     }
 
     /** Accesso confermato: consenso, CID bloccato ed esito della verifica (chi aveva già il CID risulta verificato). */
@@ -128,7 +128,7 @@ object Statistiche {
             put("id", id)
             put("utente", VerificaCid.impronta(cid))
             put("verifica", esito.name)
-            put("profilo", Archivio.caricaTutto(app).impostazioni.profilo?.name ?: "NON_SCELTO")
+            put("profilo", Archivio.caricaTutto(app).impostazioni.let { if (it.profilo == null && it.cambiProfilo.isEmpty()) "NON_SCELTO" else it.profiloAttivo.name })
             put("versione", Aggiornamenti.versioneAttuale(app).first)
             put("android", Build.VERSION.SDK_INT)
             put("modello", "${Build.MANUFACTURER} ${Build.MODEL}".take(40))

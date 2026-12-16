@@ -202,6 +202,9 @@ data class Assenza(
 /** Livelli e posizioni retributive del CCNL 2025 (art. 68.3 e 69). */
 enum class Livello { Q1, Q2, A, B1, B2, B3, C1, C2, D1, D2, D3, E1, E2, E3, F1, F2 }
 
+/** Cambio di profilo da una data (idoneità): i giorni prima restano con il profilo di prima. */
+data class CambioProfilo(val dal: LocalDate, val profilo: Profilo, val motivo: String)
+
 /** Impostazioni personali usate per ferie e competenze. */
 data class Impostazioni(
     val dataAssunzione: LocalDate? = null,
@@ -241,6 +244,8 @@ data class Impostazioni(
     val assegnazioneTemporaneaDal: LocalDate? = null,
     /** Nota libera sull'assegnazione temporanea. */
     val assegnazioneTemporaneaNota: String = "",
+    /** Storico dell'idoneità: inidoneo temporaneo o definitivo (ufficio), di nuovo idoneo (capotreno o macchinista). */
+    val cambiProfilo: List<CambioProfilo> = emptyList(),
     /** CID (matricola) dell'utente: serve a trovare il suo calendario nei PDF dell'impianto. */
     val cid: String = "",
     /** Impianto di appartenenza, scelto da [Impianti.tutti]; vuoto = non impostato. */
@@ -260,8 +265,12 @@ data class Impostazioni(
     /** Giorni senza viaggi oltre i quali l'abilitazione va rinnovata (avviso). */
     val giorniSogliaAbilitazioni: Int = 90,
 ) {
-    /** Profilo da usare per i nuovi servizi. */
-    val profiloAttivo: Profilo get() = profilo ?: Profilo.MACCHINISTA
+    /** Profilo di oggi (tiene conto dell'idoneità): si usa per i nuovi servizi. */
+    val profiloAttivo: Profilo get() = profiloIl(LocalDate.now())
+
+    /** Profilo valido in una data: l'ultimo cambio di idoneità fino a quel giorno, altrimenti il profilo scelto. */
+    fun profiloIl(data: LocalDate, predefinito: Profilo = profilo ?: Profilo.MACCHINISTA): Profilo =
+        cambiProfilo.filter { !it.dal.isAfter(data) }.maxByOrNull { it.dal }?.profilo ?: predefinito
 
     fun parametriFisco() = Fisco.Parametri(inps = inpsPct / 100, addComunalePct = addComunalePct)
 }

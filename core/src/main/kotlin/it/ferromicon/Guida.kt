@@ -73,6 +73,11 @@ object Guida {
                 "Mai nome, CID, agenda, servizi, ore, assenze, turni, PDF o cedolini. Il CID si controlla sul calendario agenti " +
                 "e sull'elenco CID caricati; una volta confermato non si cambia (solo reinstallando). Chi non accetta può salvare un backup dei propri dati.",
             "privacy dati consenso statistica cid beta"),
+        Voce("Idoneità (inidoneo temporaneo o definitivo)", "Impostazioni › Idoneità",
+            "Tocca \"Inidoneo temporaneo dal…\" e scegli la data: da quel giorno l'app conta come ufficio (7:36). " +
+                "Quando torni idoneo tocca \"Di nuovo idoneo dal…\", scegli capotreno o macchinista e la data. " +
+                "Se diventa definitiva tocca \"Inidoneo definitivo dal…\": resti ufficio. I mesi passati restano con il profilo di allora. Poi tocca Salva.",
+            "inidoneo idoneo inidoneità idoneità ufficio profilo"),
         Voce("Impostazioni", "Home › Impostazioni", "Profilo (capotreno, macchinista, ufficio), CID, nome, impianto, livello, ferie e permessi spettanti.", "cid profilo impianto")
     )
 

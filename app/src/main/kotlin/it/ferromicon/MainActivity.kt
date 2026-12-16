@@ -639,7 +639,7 @@ class MainActivity : Activity() {
 
     /** Scheda Agenda: prossimo servizio, calendario e l'elenco di servizi e assenze del mese. */
     private fun schedaAgenda(dati: Dati) {
-        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze, dati.impostazioni.profilo)
+        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze) { dati.impostazioni.profiloIl(it) }
         contatoreOre(dati)
         pannelloFineGiornata(dati)
         riepilogoPeriodo(dati)
@@ -673,7 +673,7 @@ class MainActivity : Activity() {
 
     /** Scheda Riepilogo: ore, presenze, condotta, riposi, controlli, ferie e stima delle competenze. */
     private fun schedaRiepilogo(dati: Dati) {
-        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze, dati.impostazioni.profilo)
+        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze) { dati.impostazioni.profiloIl(it) }
         // Riepilogo del mese
         sezione("Riepilogo")
         val righe = mutableListOf(
@@ -910,7 +910,7 @@ class MainActivity : Activity() {
 
     private fun rigaAssenza(a: Assenza) {
         val festivo = Festivi.nome(a.data)?.let { " · $it" } ?: ""
-        val profilo = Archivio.caricaTutto(this).impostazioni.profiloAttivo
+        val profilo = Archivio.caricaTutto(this).impostazioni.profiloIl(a.data)
         val conOre = Analisi.valorizzata(a)
         val oreTesto = if (!conOre) "" else " · " + ore(Analisi.minutiAssenza(a, profilo)) +
             if (profilo != Profilo.UFFICIO && a.minuti <= 0) " (7:36)" else ""

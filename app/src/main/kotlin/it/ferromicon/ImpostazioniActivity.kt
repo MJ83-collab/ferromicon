@@ -92,6 +92,52 @@ class ImpostazioniActivity : Activity() {
         col.addView(nota("Macchinista o capo treno: decide limiti di prestazione, condotta o scorta e indennità."))
         col.addView(profiloScelto)
 
+        // Idoneità: ogni cambio vale da una data; i giorni prima restano con il profilo di prima.
+        val cambi = imp.cambiProfilo.toMutableList()
+        col.addView(etichetta("Idoneità"))
+        col.addView(nota("Inidoneo temporaneo o definitivo: da quella data l'app conta come ufficio (7:36). " +
+            "Di nuovo idoneo: da quella data torni capotreno o macchinista. I mesi passati restano come erano. Poi tocca Salva."))
+        val storico = TextView(this).apply { textSize = 14f }
+        fun aggiornaStorico() {
+            val oggi = imp.copy(cambiProfilo = cambi.sortedBy { it.dal }).profiloIl(LocalDate.now(),
+                Profilo.values()[profiloScelto.selectedItemPosition])
+            storico.text = (if (cambi.isEmpty()) "Nessun cambio di idoneità." else cambi.sortedBy { it.dal }
+                .joinToString("\n") { "• dal ${fmt.format(it.dal)}: ${it.motivo} → ${it.profilo.etichetta}" }) +
+                "\nOggi: ${oggi.etichetta}"
+        }
+        fun aggiungiCambio(motivo: String, profilo: Profilo) {
+            val b = LocalDate.now()
+            DatePickerDialog(this, { _, y, m, g ->
+                val dal = LocalDate.of(y, m + 1, g)
+                cambi.removeAll { it.dal == dal }
+                cambi += CambioProfilo(dal, profilo, motivo)
+                aggiornaStorico()
+            }, b.year, b.monthValue - 1, b.dayOfMonth).apply { setTitle("$motivo: da quale data?") }.show()
+        }
+        aggiornaStorico()
+        col.addView(storico)
+        col.addView(Button(this).apply {
+            text = "Inidoneo temporaneo dal…"
+            setOnClickListener { aggiungiCambio("Inidoneo temporaneo", Profilo.UFFICIO) }
+        })
+        col.addView(Button(this).apply {
+            text = "Di nuovo idoneo dal…"
+            setOnClickListener {
+                val scelte = arrayOf(Profilo.CAPOTRENO, Profilo.MACCHINISTA)
+                AlertDialog.Builder(this@ImpostazioniActivity).setTitle("Torni come…")
+                    .setItems(scelte.map { it.etichetta }.toTypedArray()) { _, i -> aggiungiCambio("Di nuovo idoneo", scelte[i]) }
+                    .setNegativeButton("Annulla", null).show()
+            }
+        })
+        col.addView(Button(this).apply {
+            text = "Inidoneo definitivo dal…"
+            setOnClickListener { aggiungiCambio("Inidoneo definitivo", Profilo.UFFICIO) }
+        })
+        col.addView(Button(this).apply {
+            text = "Togli l'ultimo cambio"
+            setOnClickListener { cambi.maxByOrNull { it.dal }?.let { cambi.remove(it) }; aggiornaStorico() }
+        })
+
         col.addView(etichetta("Figura professionale (per il salario professionale)"))
         col.addView(nota("Automatica: dipende dal profilo. Scegli la figura solo se la conosci dal cedolino o dall'ufficio del personale."))
         val figuraScelta = Spinner(this).apply {
@@ -314,6 +360,7 @@ class ImpostazioniActivity : Activity() {
                     figuraProfessionale = figuraScelta.selectedItemPosition.let { if (it == 0) "" else FigureProfessionali.tutte[it - 1].nome },
                     assegnazioneTemporaneaDal = assegnazioneDal,
                     assegnazioneTemporaneaNota = notaAssegnazione.text.toString().trim(),
+                    cambiProfilo = cambi.sortedBy { it.dal },
                     impianto = if (impiantoScelto.selectedItemPosition == 0) "" else Impianti.tutti[impiantoScelto.selectedItemPosition - 1],
                     cid = cidCampo.text.toString().trim(),
                     nome = nomeCampo.text.toString().trim(),
@@ -337,7 +384,7 @@ class ImpostazioniActivity : Activity() {
                     )
                 ))
                 Toast.makeText(this@ImpostazioniActivity,
-                    if (Profilo.values()[profiloScelto.selectedItemPosition] != imp.profiloAttivo)
+                    if (Profilo.values()[profiloScelto.selectedItemPosition] != (imp.profilo ?: Profilo.MACCHINISTA))
                         "Profilo cambiato: i servizi già in agenda restano invariati" else "Impostazioni salvate",
                     Toast.LENGTH_SHORT).show()
                 finish()
