@@ -8,10 +8,11 @@ import org.junit.Test
 import java.time.LocalDate
 
 class AbilitazioniTest {
-    private val varese = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("165") }
+    private val varese = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("165") }.copy(treni = listOf("24xxx"))
+    private val saronno = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("166") }.copy(treni = listOf("25000-25999"))
     private val g = LocalDate.of(2027, 3, 10)
-    private fun riga(da: String, a: String, tipo: TipoRiga = TipoRiga.SCORTA) =
-        RigaTreno("1", da, a, g.atTime(8, 0), g.atTime(9, 0), tipo)
+    private fun riga(da: String, a: String, tipo: TipoRiga = TipoRiga.SCORTA, n: String = "24101") =
+        RigaTreno(n, da, a, g.atTime(8, 0), g.atTime(9, 0), tipo)
     private fun serv(d: LocalDate, righe: List<RigaTreno>, origine: String = "") =
         Servizio(d.toEpochDay(), Turno(d.atTime(7, 0), d.atTime(14, 0), Profilo.CAPOTRENO), righe = righe, origineTurno = origine)
 
@@ -20,19 +21,31 @@ class AbilitazioniTest {
         assertTrue(Abilitazioni.TRATTE_TRENORD.size > 50)
     }
 
-    @Test fun percorsoInEntrambiISensi() {
-        assertTrue(Abilitazioni.percorre(riga("Varese", "Milano P.ta Garibaldi"), varese))
-        assertTrue(Abilitazioni.percorre(riga("Milano Centrale", "Gallarate"), varese))
-        assertFalse(Abilitazioni.percorre(riga("Varese", "Varese"), varese))
-        assertFalse(Abilitazioni.percorre(riga("Como", "Milano"), varese))
+    @Test fun contaLaLineaDalNumero() {
+        val viaGallarate = riga("Varese", "Milano", n = "24101")
+        val viaSaronno = riga("Varese", "Milano", n = "25101")
+        assertTrue(Abilitazioni.percorre(viaGallarate, varese))
+        assertFalse(Abilitazioni.percorre(viaGallarate, saronno))
+        assertTrue(Abilitazioni.percorre(viaSaronno, saronno))
+        assertFalse(Abilitazioni.percorre(viaSaronno, varese))
         assertFalse(Abilitazioni.percorre(riga("Varese", "Milano", TipoRiga.VETTURA), varese))
+        // senza numeri impostati nessun treno conta
+        assertFalse(Abilitazioni.percorre(viaGallarate, varese.copy(treni = emptyList())))
+    }
+
+    @Test fun formatiNumeri() {
+        assertTrue(Abilitazioni.numeroIn("10523", listOf("10523")))
+        assertTrue(Abilitazioni.numeroIn("R 25101", listOf("25*")))
+        assertTrue(Abilitazioni.numeroIn("24999", listOf("24000-24999")))
+        assertFalse(Abilitazioni.numeroIn("2410", listOf("24xxx")))
+        assertFalse(Abilitazioni.numeroIn("", listOf("*")))
     }
 
     @Test fun fattoEPrevisto() {
         val adesso = g.atTime(20, 0)
         val servizi = listOf(
             serv(g.minusDays(10), listOf(riga("Varese", "Milano"))),
-            serv(g.minusDays(3), listOf(riga("Como", "Milano"))),
+            serv(g.minusDays(3), listOf(riga("Como", "Milano", n = "27001"))),
             serv(g.plusDays(5), listOf(riga("Gallarate", "Varese")), origine = "4"),
             serv(g.plusDays(2), listOf(riga("Gallarate", "Varese")))  // inserito a mano, non dal turno
         )
@@ -56,7 +69,7 @@ class AbilitazioniTest {
     }
 
     @Test fun sceltePersonalizzateEManuali() {
-        val mia = Tratta(varese.nome, listOf("Varese", "Saronno"))
+        val mia = Tratta(varese.nome, listOf("Varese", "Saronno"), listOf("24xxx"))
         val imp = Impostazioni(abilitazioniLinee = listOf(varese.nome, "Mia linea"), tratte = listOf(mia),
             ultimoViaggio = mapOf("L:Mia linea" to g.minusDays(2)))
         val sc = Abilitazioni.scelte(imp)

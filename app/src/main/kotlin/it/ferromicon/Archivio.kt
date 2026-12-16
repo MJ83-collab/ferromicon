@@ -443,7 +443,7 @@ object Archivio {
 
     internal fun impostazioniAJson(i: Impostazioni) = JSONObject().apply {
         i.scadenzaPatenteB1?.let { put("scadenzaPatenteB1", it.toString()) }
-        put("tratte", JSONArray().apply { i.tratte.forEach { t -> put(JSONObject().apply { put("nome", t.nome); put("stazioni", JSONArray(t.stazioni)) }) } })
+        put("tratte", JSONArray().apply { i.tratte.forEach { t -> put(JSONObject().apply { put("nome", t.nome); put("stazioni", JSONArray(t.stazioni)); put("treni", JSONArray(t.treni)) }) } })
         put("ufficio", JSONObject().apply {
             put("orario", i.ufficio.orarioMinuti); put("pausa", i.ufficio.pausaMinuti); put("pausaDa", i.ufficio.pausaDaMinuti)
             put("entrataDa", i.ufficio.entrataDa.toString()); put("entrataA", i.ufficio.entrataA.toString())
@@ -491,7 +491,8 @@ object Archivio {
     internal fun impostazioniDa(o: JSONObject) = Impostazioni(
         scadenzaPatenteB1 = o.optString("scadenzaPatenteB1", "").takeIf { it.isNotBlank() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
         tratte = lista(o.optJSONArray("tratte")) { t ->
-            Tratta(t.getString("nome"), t.optJSONArray("stazioni")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList())
+            Tratta(t.getString("nome"), t.optJSONArray("stazioni")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
+                t.optJSONArray("treni")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList())
         },
         ufficio = o.optJSONObject("ufficio")?.let { u ->
             val d = ParametriUfficio()

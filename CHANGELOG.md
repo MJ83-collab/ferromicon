@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.50 (versionCode 50)
+- Tratte: un treno conta per una tratta solo dal suo numero (non più da partenza e arrivo). Per ogni tratta si impostano i numeri dei treni: esatti, intervalli o serie (es. 24xxx). Treni con numero non elencato non contano.
+
 ## 0.0.49 (versionCode 49)
 - Abilitazioni › Tratte (capotreno e macchinista): si perde dopo 365 giorni senza fare la tratta, il conteggio riparte quando la rifai. Elenco dai quadri dell'orario Trenord, stazioni modificabili, tratte personalizzate.
 - Confronto tra tratte fatte (agenda) e turno scaricato: avvisa se il turno non prevede la tratta prima della scadenza.
