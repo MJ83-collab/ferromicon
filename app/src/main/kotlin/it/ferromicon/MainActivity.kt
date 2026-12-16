@@ -573,7 +573,8 @@ class MainActivity : Activity() {
 
     /** Scheda Agenda: prossimo servizio, calendario e l'elenco di servizi e assenze del mese. */
     private fun schedaAgenda(dati: Dati) {
-        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze)
+        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze, dati.impostazioni.profilo)
+        contatoreOre(dati)
         pannelloFineGiornata(dati)
         riepilogoPeriodo(dati)
         prossimoServizio(dati)
@@ -606,7 +607,7 @@ class MainActivity : Activity() {
 
     /** Scheda Riepilogo: ore, presenze, condotta, riposi, controlli, ferie e stima delle competenze. */
     private fun schedaRiepilogo(dati: Dati) {
-        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze)
+        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze, dati.impostazioni.profilo)
         // Riepilogo del mese
         sezione("Riepilogo")
         val righe = mutableListOf(
@@ -1076,6 +1077,17 @@ class MainActivity : Activity() {
         val a = periodoInizio ?: return false
         val b = periodoFine ?: a
         return !giorno.isBefore(a) && !giorno.isAfter(b)
+    }
+
+    /** Ore di lavoro (servizi e assenze valorizzate) della settimana, del mese e dell'anno, ben visibili. */
+    private fun contatoreOre(dati: Dati) {
+        val c = Riepilogo.contatori(dati, LocalDate.now(), mese)
+        sezione("Ore")
+        testo("Settimana  ${ore(c.settimana)}", Stile.testo, 20f, true)
+        testo("Mese  ${ore(c.mese)}", Stile.testo, 20f, true)
+        testo("Anno ${mese.year}  ${ore(c.anno)}", Stile.testo, 20f, true)
+        testo("Servizi e assenze con le ore della giornata prevista, programmati compresi. Riposi esclusi.",
+            Stile.secondario, 12f)
     }
 
     private fun riepilogoPeriodo(dati: Dati) {

@@ -193,7 +193,11 @@ enum class TipoAssenza(val etichetta: String, val simbolo: String, val riposo: B
 }
 
 /** Una giornata senza servizio. */
-data class Assenza(val id: Long, val data: LocalDate, val tipo: TipoAssenza, val note: String = "")
+data class Assenza(
+    val id: Long, val data: LocalDate, val tipo: TipoAssenza, val note: String = "",
+    /** Minuti della giornata di turno prevista (capotreno e macchinista). 0 = non nota: valgono 7 h 36'. */
+    val minuti: Int = 0
+)
 
 /** Livelli e posizioni retributive del CCNL 2025 (art. 68.3 e 69). */
 enum class Livello { Q1, Q2, A, B1, B2, B3, C1, C2, D1, D2, D3, E1, E2, E3, F1, F2 }

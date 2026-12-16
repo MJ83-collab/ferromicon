@@ -151,7 +151,12 @@ object CalendarioAgente {
             when {
                 data in giorniFerie -> {
                     val p = ferie.first { data in giorniFerieDi(codici, it) }
-                    assenze += Assenza(id++, data, TipoAssenza.FERIE, p.nome)
+                    val g = TurniPdf.trova(giornate, codice, TipoGiorno.di(data))
+                    val minuti = if (g == null) 0 else {
+                        val m = java.time.Duration.between(g.inizio, g.fine).toMinutes()
+                        (if (m <= 0) m + 24 * 60 else m).toInt()
+                    }
+                    assenze += Assenza(id++, data, TipoAssenza.FERIE, p.nome, minuti)
                 }
                 codice == "GRS" -> assenze += Assenza(id++, data, TipoAssenza.RIPOSO_SETTIMANALE, "turno")
                 codice == "R" -> assenze += Assenza(id++, data, TipoAssenza.RIPOSO, "turno")

@@ -24,6 +24,16 @@ object Analisi {
     /** Valore di una giornata di assenza: 1/5 di 38 ore = 7 h 36'. */
     const val GIORNATA_CONVENZIONALE = 38L * 60 / 5
 
+    /** Assenza che vale ore: ferie, permessi, malattia, disponibilità (non riposi né "altra assenza"). */
+    fun valorizzata(a: Assenza) = !a.tipo.riposo && a.tipo != TipoAssenza.ALTRO
+
+    /**
+     * Ore di una giornata di assenza: per capotreno e macchinista quelle della giornata di turno prevista,
+     * se note; per l'ufficio, e quando la giornata non è nota, 7 h 36'.
+     */
+    fun minutiAssenza(a: Assenza, profilo: Profilo): Long =
+        if (profilo == Profilo.UFFICIO || a.minuti <= 0) GIORNATA_CONVENZIONALE else a.minuti.toLong()
+
     private fun intervallo(a: Servizio, b: Servizio): Long =
         Duration.between(a.turno.fine, b.turno.inizio).toMinutes()
 
@@ -174,7 +184,8 @@ object Analisi {
     fun riepilogoMese(
         tutti: List<Servizio>,
         mese: YearMonth,
-        assenze: List<Assenza> = emptyList()
+        assenze: List<Assenza> = emptyList(),
+        profiloUtente: Profilo? = null
     ): RiepilogoMese {
         val ordinati = tutti.sortedBy { it.turno.inizio }
         val delMese = ordinati.filter { YearMonth.from(it.turno.inizio) == mese }
@@ -207,12 +218,14 @@ object Analisi {
         // Monte ore del mese: giorni × 38 / 7 (Altarail art. 17.1.1).
         // Ferie, permessi, malattia e disponibilità valgono 1/5 dell'orario settimanale (7 h 36').
         val assenzeDelMese = assenze.filter { YearMonth.from(it.data) == mese }
-        val giorniValorizzati = assenzeDelMese.count { !it.tipo.riposo && it.tipo != TipoAssenza.ALTRO }
+        val valorizzate = assenzeDelMese.filter { valorizzata(it) }
+        val giorniValorizzati = valorizzate.size
+        val minutiAssenze = valorizzate.sumOf { minutiAssenza(it, profiloUtente ?: profilo) }
         val monteOre = mese.lengthOfMonth() * 38 * 60 / 7
-        val oreRiconosciute = minutiLavoro + giorniValorizzati * GIORNATA_CONVENZIONALE
+        val oreRiconosciute = minutiLavoro + minutiAssenze
         if (delMese.isNotEmpty()) esiti += Esito(Gravita.INFO,
             "Ore del mese: ${ore(oreRiconosciute)} (lavoro ${ore(minutiLavoro)}" +
-                (if (giorniValorizzati > 0) " + $giorniValorizzati giornate di assenza da 7 h 36'" else "") +
+                (if (giorniValorizzati > 0) " + $giorniValorizzati giornate di assenza per ${ore(minutiAssenze)}" else "") +
                 ") su un monte ore di ${ore(monteOre.toLong())} (${mese.lengthOfMonth()} giorni × 38 / 7).")
 
         // Limiti annui

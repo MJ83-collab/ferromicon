@@ -36,6 +36,26 @@ object Rigenera {
             else null
         }.toSet()
 
+    private fun minutiServizio(s: Servizio) = java.time.Duration.between(s.turno.inizio, s.turno.fine).toMinutes().toInt()
+
+    /**
+     * Assenza su uno o più giorni. Se il giorno ha un servizio assegnato dal turno e l'assenza vale ore,
+     * l'assenza prende le ore di quella giornata e il servizio va nel cestino (non si contano due volte).
+     */
+    fun assenzeSuGiorni(d: Dati, da: LocalDate, a: LocalDate, tipo: TipoAssenza, note: String, idIniziale: Long,
+                        adesso: java.time.LocalDateTime): Dati {
+        val giorni = generateSequence(da) { it.plusDays(1) }.takeWhile { !it.isAfter(a) }.toList()
+        val vale = Analisi.valorizzata(Assenza(0, da, tipo))
+        var dati = d
+        var id = idIniziale
+        val nuove = giorni.map { g ->
+            val previsti = if (vale) d.servizi.filter { it.origineTurno.isNotEmpty() && it.turno.inizio.toLocalDate() == g } else emptyList()
+            previsti.forEach { dati = dati.eliminaServizio(it.id, adesso) }
+            Assenza(id++, g, tipo, note, previsti.sumOf { minutiServizio(it) })
+        }
+        return dati.copy(assenze = dati.assenze.filterNot { it.data in giorni } + nuove)
+    }
+
     /** Riposi (GRS e RIP) di un anno per la sequenza A–G. */
     fun riposiAnno(sequenza: Char, anno: Int): List<Pair<LocalDate, TipoAssenza>> =
         generateSequence(LocalDate.of(anno, 1, 1)) { it.plusDays(1) }.takeWhile { it.year == anno }
