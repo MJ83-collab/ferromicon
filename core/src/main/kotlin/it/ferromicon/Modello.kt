@@ -264,6 +264,8 @@ data class Impostazioni(
     val ultimoViaggio: Map<String, LocalDate> = emptyMap(),
     /** Giorni senza viaggi oltre i quali l'abilitazione va rinnovata (avviso). */
     val giorniSogliaAbilitazioni: Int = 90,
+    /** Orario flessibile e cassetto ore del profilo ufficio. */
+    val ufficio: ParametriUfficio = ParametriUfficio(),
 ) {
     /** Profilo di oggi (tiene conto dell'idoneità): si usa per i nuovi servizi. */
     val profiloAttivo: Profilo get() = profiloIl(LocalDate.now())
@@ -378,7 +380,9 @@ data class Dati(
     /** Turno dell'impianto caricato dal personale viaggiante (null = nessuno). */
     val turno: TurnoImpianto? = null,
     /** Cartellini SAP letti dai PDF: uno per mese. */
-    val cartellini: List<CartellinoSap> = emptyList()
+    val cartellini: List<CartellinoSap> = emptyList(),
+    /** Entrate e uscite (badge) del profilo ufficio. */
+    val timbrature: List<Timbratura> = emptyList()
 ) {
     /** Sposta un servizio nel cestino. */
     fun eliminaServizio(id: Long, adesso: LocalDateTime): Dati {

@@ -1,5 +1,10 @@
 # Novità
 
+## 0.0.48 (versionCode 48)
+- Tema (automatico, chiaro, scuro, alto contrasto) e colore principale a scelta; la dimensione del testo vale ora anche per i widget.
+- Ufficio: Strumenti › Entrata e uscita, con badge entrata/uscita, correzione a mano, flessibilità e cassetto ore (parametri modificabili).
+- Nuovo widget "Badge" per l'ufficio: due tasti per memorizzare entrata e uscita, mostra quando si può uscire e il cassetto ore.
+
 ## 0.0.47 (versionCode 47)
 - Quattro nuovi widget per la Home: Prossimo treno (conto alla rovescia), Ore lavorate (settimana, mese, anno), Ferie e permessi (usati, programmati, da usare), Prossimi 7 giorni.
 - Avviso "Informazioni e responsabilità" completato: l'app non è ufficiale, l'autore non risponde di disservizi lavorativi e va sempre verificata la fonte ufficiale.

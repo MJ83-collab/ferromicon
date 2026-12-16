@@ -201,6 +201,7 @@ object Archivio {
             dati.servizi.sortedBy { it.turno.inizio }.forEach { put(servizioAJson(it)) }
         })
         put("assenze", JSONArray().apply { dati.assenze.sortedBy { it.data }.forEach { put(assenzaAJson(it)) } })
+        put("timbrature", JSONArray().apply { dati.timbrature.sortedBy { it.data }.forEach { put(timbraturaAJson(it)) } })
         put("impostazioni", impostazioniAJson(dati.impostazioni))
         put("preferiti", JSONArray().apply { dati.preferiti.forEach { put(preferitoAJson(it)) } })
         put("stazioni", JSONArray().apply {
@@ -243,6 +244,7 @@ object Archivio {
         return Dati(
             servizi = lista(o.optJSONArray("servizi")) { servizioDa(it) }.sortedBy { it.turno.inizio },
             assenze = lista(o.optJSONArray("assenze")) { assenzaDa(it) }.sortedBy { it.data },
+            timbrature = lista(o.optJSONArray("timbrature")) { timbraturaDa(it) }.sortedBy { it.data },
             impostazioni = o.optJSONObject("impostazioni")?.let { impostazioniDa(it) } ?: Impostazioni(),
             preferiti = lista(o.optJSONArray("preferiti")) { preferitoDa(it) },
             stazioni = lista(o.optJSONArray("stazioni")) {
@@ -413,7 +415,37 @@ object Archivio {
         giornoRiferimento = o.optString("giornoRiferimento", "").takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
     )
 
+    internal fun timbraturaAJson(t: Timbratura) = JSONObject().apply {
+        put("data", t.data.toString())
+        t.entrata?.let { put("entrata", it.toString()) }
+        t.uscita?.let { put("uscita", it.toString()) }
+    }
+
+    internal fun timbraturaDa(o: JSONObject) = Timbratura(
+        LocalDate.parse(o.getString("data")),
+        o.optString("entrata", "").takeIf { it.isNotBlank() }?.let { java.time.LocalTime.parse(it) },
+        o.optString("uscita", "").takeIf { it.isNotBlank() }?.let { java.time.LocalTime.parse(it) }
+    )
+
+    /** Salva (o cancella, se vuota) la timbratura di un giorno. */
+    fun salvaTimbratura(ctx: Context, t: Timbratura) = modifica(ctx) { d ->
+        val altre = d.timbrature.filter { it.data != t.data }
+        d.copy(timbrature = if (t.entrata == null && t.uscita == null) altre else (altre + t).sortedBy { it.data })
+    }
+
+    /** Badge: memorizza l'ora attuale come entrata o uscita di oggi. */
+    fun timbra(ctx: Context, entrata: Boolean, ora: java.time.LocalTime = java.time.LocalTime.now().withSecond(0).withNano(0)) {
+        val oggi = LocalDate.now()
+        val t = caricaTutto(ctx).timbrature.firstOrNull { it.data == oggi } ?: Timbratura(oggi)
+        salvaTimbratura(ctx, if (entrata) t.copy(entrata = ora) else t.copy(uscita = ora))
+    }
+
     internal fun impostazioniAJson(i: Impostazioni) = JSONObject().apply {
+        put("ufficio", JSONObject().apply {
+            put("orario", i.ufficio.orarioMinuti); put("pausa", i.ufficio.pausaMinuti); put("pausaDa", i.ufficio.pausaDaMinuti)
+            put("entrataDa", i.ufficio.entrataDa.toString()); put("entrataA", i.ufficio.entrataA.toString())
+            put("limite", i.ufficio.limiteCassettoMinuti)
+        })
         put("dataAssunzione", i.dataAssunzione?.toString() ?: "")
         i.livello?.let { put("livello", it.name) }
         put("adPersonam", i.adPersonam)
@@ -454,6 +486,16 @@ object Archivio {
     }
 
     internal fun impostazioniDa(o: JSONObject) = Impostazioni(
+        ufficio = o.optJSONObject("ufficio")?.let { u ->
+            val d = ParametriUfficio()
+            ParametriUfficio(
+                orarioMinuti = u.optInt("orario", d.orarioMinuti), pausaMinuti = u.optInt("pausa", d.pausaMinuti),
+                pausaDaMinuti = u.optInt("pausaDa", d.pausaDaMinuti),
+                entrataDa = runCatching { java.time.LocalTime.parse(u.getString("entrataDa")) }.getOrDefault(d.entrataDa),
+                entrataA = runCatching { java.time.LocalTime.parse(u.getString("entrataA")) }.getOrDefault(d.entrataA),
+                limiteCassettoMinuti = u.optInt("limite", d.limiteCassettoMinuti)
+            )
+        } ?: ParametriUfficio(),
         dataAssunzione = o.optString("dataAssunzione", "").takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) },
         livello = runCatching { Livello.valueOf(o.getString("livello")) }.getOrNull(),
         adPersonam = o.optDouble("adPersonam", 0.0),

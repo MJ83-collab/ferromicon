@@ -23,14 +23,28 @@ object Extra {
     fun scalaTesto(ctx: Context) = p(ctx).getFloat("scala_testo", 1f)
     fun impostaScalaTesto(ctx: Context, v: Float) = p(ctx).edit().putFloat("scala_testo", v).apply()
 
+    /** Tema: 0 automatico, 1 chiaro, 2 scuro, 3 alto contrasto. */
+    fun tema(ctx: Context) = p(ctx).getInt("tema", 0)
+    fun impostaTema(ctx: Context, v: Int) = p(ctx).edit().putInt("tema", v).apply()
+
+    /** Colore principale: 0 verde (predefinito), 1 blu, 2 rosso, 3 arancione, 4 viola. */
+    fun accento(ctx: Context) = p(ctx).getInt("accento", 0)
+    fun impostaAccento(ctx: Context, v: Int) = p(ctx).edit().putInt("accento", v).apply()
+
     /** Applica la dimensione del testo scelta a una schermata (da chiamare appena creata). */
     @Suppress("DEPRECATION")
     fun applicaScala(a: Activity) {
         val s = scalaTesto(a)
-        if (s == 1f) return
+        val tema = tema(a)
+        if (s == 1f && tema == 0) return
         val cfg = android.content.res.Configuration(a.resources.configuration)
         cfg.fontScale = s
+        if (tema != 0) {
+            val notte = if (tema == 1) android.content.res.Configuration.UI_MODE_NIGHT_NO else android.content.res.Configuration.UI_MODE_NIGHT_YES
+            cfg.uiMode = (cfg.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or notte
+        }
         a.resources.updateConfiguration(cfg, a.resources.displayMetrics)
+        if (tema != 0) a.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Stile.sfondo))
     }
 
     private val CON_MARGINI_PROPRI = setOf("MainActivity", "CedoliniActivity", "DiarioActivity", "AlmaActivity", "AlmaRichiesteActivity",
