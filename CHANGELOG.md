@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.53 (versionCode 53)
+- Scarica cedolini e CU: i menu del periodo includono 13esima e 14esima (dopo dicembre) e si possono toccare anche con "Tutto il periodo" attivo, che si spegne da solo. "Solo quest'anno" comprende 13esima e 14esima.
+
 ## 0.0.52 (versionCode 52)
 - Corretto: dopo l'aggiornamento l'app mostrava ancora "disponibile" la versione appena installata. Ora l'avviso compare solo se la versione installata è più vecchia.
 

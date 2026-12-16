@@ -94,12 +94,12 @@ class ScaricaCedoliniActivity : Activity() {
         pannello.addView(chkTutto)
         val anni = (2015..Year.now().value).map { it.toString() }
         val mesi = listOf("Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio",
-            "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre")
+            "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre", "13esima", "14esima")
         fun menu(voci: List<String>) = Spinner(this).apply {
             adapter = ArrayAdapter(this@ScaricaCedoliniActivity, android.R.layout.simple_spinner_dropdown_item, voci)
         }
         daMese = menu(mesi); daAnno = menu(anni); aMese = menu(mesi); aAnno = menu(anni)
-        aAnno.setSelection(anni.size - 1); aMese.setSelection(11)
+        aAnno.setSelection(anni.size - 1); aMese.setSelection(mesi.size - 1)
         fun riga(etichetta: String, mese: Spinner, anno: Spinner) = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             addView(TextView(this@ScaricaCedoliniActivity).apply { text = etichetta; textSize = 13f })
@@ -109,14 +109,21 @@ class ScaricaCedoliniActivity : Activity() {
         pannello.addView(riga("Dal ", daMese, daAnno))
         pannello.addView(riga("Al   ", aMese, aAnno))
         val periodo = listOf(daMese, daAnno, aMese, aAnno)
-        periodo.forEach { it.isEnabled = false }
-        chkTutto.setOnCheckedChangeListener { _, tutto -> periodo.forEach { it.isEnabled = !tutto } }
+        // I menu restano sempre toccabili: se si sceglie un mese o un anno, "Tutto il periodo" si spegne da solo.
+        periodo.forEach { m ->
+            m.alpha = 0.5f
+            m.setOnTouchListener { _, ev ->
+                if (ev.action == android.view.MotionEvent.ACTION_DOWN && chkTutto.isChecked) chkTutto.isChecked = false
+                false
+            }
+        }
+        chkTutto.setOnCheckedChangeListener { _, tutto -> periodo.forEach { it.alpha = if (tutto) 0.5f else 1f } }
         pannello.addView(Button(this).apply {
             text = "Solo quest'anno"
             setOnClickListener {
                 chkTutto.isChecked = false
                 daAnno.setSelection(anni.size - 1); aAnno.setSelection(anni.size - 1)
-                daMese.setSelection(0); aMese.setSelection(11)
+                daMese.setSelection(0); aMese.setSelection(mesi.size - 1)
             }
         })
         val comandi = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
