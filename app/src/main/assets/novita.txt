@@ -1,4 +1,7 @@
-Novità della versione 0.0.51
+Novità della versione 0.0.52
+## 0.0.52 (versionCode 52)
+• Corretto: dopo l'aggiornamento l'app mostrava ancora "disponibile" la versione appena installata. Ora l'avviso compare solo se la versione installata è più vecchia.
+
 ## 0.0.51 (versionCode 51)
 • Tratte: la linea di un treno si riconosce dalle sue fermate reali, scaricate da ViaggiaTreno (fonte libera, come l'app Binario). Varese–Milano via Gallarate e via Saronno non si confondono più. Si invia solo il numero del treno.
 • Per i treni che ViaggiaTreno non conosce (per esempio rete FerrovieNord) valgono i numeri dei treni scritti per la tratta; in dubbio il treno non conta.
