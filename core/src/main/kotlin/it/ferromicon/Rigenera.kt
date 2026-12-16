@@ -5,10 +5,13 @@ import java.time.LocalDate
 /** Sostituzione in agenda dei dati generati in automatico, senza toccare quelli inseriti a mano. */
 object Rigenera {
 
+    /** Nota aggiunta quando l'utente cambia a mano le ore di un'assenza: da lì in poi resta sua. */
+    const val ORE_A_MANO = "ore modificate a mano"
+
     /** Vero se l'assenza è stata creata da un calendario o da un turno, non dall'utente. */
-    fun generata(a: Assenza): Boolean =
+    fun generata(a: Assenza): Boolean = !a.note.contains(ORE_A_MANO) && (
         a.note == "turno" || a.note.startsWith("turno ") ||
-            a.note.startsWith("Estivo ") || a.note.startsWith("Invernale")
+            a.note.startsWith("Estivo ") || a.note.startsWith("Invernale"))
 
     /**
      * Nuovo calendario agenti: da [da] in poi toglie tutto ciò che era stato generato
@@ -35,6 +38,46 @@ object Rigenera {
                 runCatching { LocalDate.parse(a.note.removePrefix("spostato dal ")) }.getOrNull()
             else null
         }.toSet()
+
+    private fun minutiServizio(s: Servizio) = java.time.Duration.between(s.turno.inizio, s.turno.fine).toMinutes().toInt()
+
+    /**
+     * Assenza su uno o più giorni. Se il giorno ha un servizio assegnato dal turno e l'assenza vale ore,
+     * l'assenza prende le ore di quella giornata e il servizio va nel cestino (non si contano due volte).
+     */
+    fun assenzeSuGiorni(d: Dati, da: LocalDate, a: LocalDate, tipo: TipoAssenza, note: String, idIniziale: Long,
+                        adesso: java.time.LocalDateTime): Dati {
+        val giorni = generateSequence(da) { it.plusDays(1) }.takeWhile { !it.isAfter(a) }.toList()
+        val vale = Analisi.valorizzata(Assenza(0, da, tipo))
+        var dati = d
+        var id = idIniziale
+        val nuove = giorni.map { g ->
+            val previsti = if (vale) d.servizi.filter { it.origineTurno.isNotEmpty() && it.turno.inizio.toLocalDate() == g } else emptyList()
+            previsti.forEach { dati = dati.eliminaServizio(it.id, adesso) }
+            Assenza(id++, g, tipo, note, previsti.sumOf { minutiServizio(it) })
+        }
+        return dati.copy(assenze = dati.assenze.filterNot { it.data in giorni } + nuove)
+    }
+
+    /** Legge ore scritte come "6:12", "6.12" o "612". Null se non valide. */
+    fun leggiOre(t: String): Int? {
+        val s = t.trim().replace('.', ':').replace(',', ':')
+        val (h, m) = when {
+            ':' in s -> s.substringBefore(':') to s.substringAfter(':')
+            s.length in 3..4 -> s.dropLast(2) to s.takeLast(2)
+            else -> s to "0"
+        }
+        val ore = h.toIntOrNull() ?: return null
+        val min = m.toIntOrNull() ?: return null
+        if (ore !in 0..23 || min !in 0..59 || ore * 60 + min == 0) return null
+        return ore * 60 + min
+    }
+
+    /** Cambia a mano le ore di un'assenza: un nuovo calendario non la sovrascrive più. */
+    fun oreAMano(d: Dati, id: Long, minuti: Int): Dati = d.copy(assenze = d.assenze.map { a ->
+        if (a.id != id) a else a.copy(minuti = minuti,
+            note = if (a.note.contains(ORE_A_MANO)) a.note else listOf(a.note, ORE_A_MANO).filter { it.isNotBlank() }.joinToString(" · "))
+    })
 
     /** Riposi (GRS e RIP) di un anno per la sequenza A–G. */
     fun riposiAnno(sequenza: Char, anno: Int): List<Pair<LocalDate, TipoAssenza>> =

@@ -1,0 +1,75 @@
+package it.ferromicon
+
+/**
+ * Guida dell'app: una voce per funzione, cercabile. Va aggiornata a ogni versione:
+ * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
+ */
+object Guida {
+    const val VERSIONE = "0.0.44"
+
+    data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
+
+    val VOCI = listOf(
+        Voce("Agenda", "Home › scheda Agenda",
+            "Calendario del mese e elenco di servizi e assenze. Tocca un giorno per vederlo o aggiungere. " +
+                "Tocca un servizio per i controlli, tienilo premuto per duplicarlo o salvarlo come preferito.", "calendario mese giorno"),
+        Voce("Contatore ore", "Home › Agenda › riquadro Ore",
+            "Ore della settimana (lunedì-domenica), del mese e dell'anno. Contano i servizi e le assenze che valgono ore " +
+                "(ferie, permessi, malattia, disponibilità). I riposi non contano.", "ore lavorate settimana mese anno monte"),
+        Voce("Ore delle assenze", "Agenda › tocca un'assenza › Modifica ore",
+            "Capotreno e macchinista: un'assenza su una giornata di turno vale le ore di quella giornata. " +
+                "Disponibilità e giorni senza turno: 7:36. Ufficio: sempre 7:36. " +
+                "Con \"Modifica ore\" le cambi a mano; un nuovo calendario non le cambia più.", "7:36 ferie permesso disponibilità"),
+        Voce("Nuovo servizio", "Agenda › + Servizio", "Inserisci inizio, fine, condotta o scorta, treni. L'app controlla i limiti del contratto."),
+        Voce("Nuova assenza o riposo", "Agenda › + Assenza",
+            "Scegli il tipo e le date dal-al. Se il giorno ha un servizio da turno, il servizio va nel cestino e l'assenza ne prende le ore.", "ferie malattia permesso riposo"),
+        Voce("Sposta un riposo", "Agenda › tocca un riposo", "Sposta il riposo in un altro giorno libero, ad esempio se lavori in straordinario."),
+        Voce("Calendario agente", "Strumenti › Calendario agente",
+            "Carica i PDF: calendario agenti, turni del personale e rotativo riposi. Cerca il tuo CID e tocca \"Inserisci in agenda\". " +
+                "Un nuovo calendario sostituisce i dati generati prima; quelli inseriti a mano restano.", "pdf cid turno scarrucolamento"),
+        Voce("Genera riposi dell'anno", "Strumenti › Calendario agente › Genera riposi dell'anno",
+            "Scegli l'anno, poi la sequenza A-G oppure un giorno di lavoro e il numero di giornata. Controlli l'anteprima e salvi.", "riposi sequenza rotativo GRS RIP"),
+        Voce("Ferie estive e invernali", "Strumenti › Calendario agente › Periodo e ferie",
+            "Scegli la lettera estiva: le ferie vanno da riposo a riposo. Ogni giorno di ferie vale le ore della giornata di turno.", "ferie lettera periodo estivo invernale"),
+        Voce("Il mio turno", "Strumenti › Il mio turno", "Compila il calendario fino al cambio turno dalle giornate del tuo turno."),
+        Voce("Pianifica ferie", "Strumenti › Pianifica ferie", "Trova i periodi più lunghi a casa con meno giorni di ferie."),
+        Voce("Servizi preferiti", "Strumenti › Servizi preferiti", "Modelli di servizio da inserire con un tocco."),
+        Voce("Turno ciclico", "Strumenti › Turno ciclico", "Scrivi la sequenza (es. Mattina, Notte, R, RS) e genera più settimane."),
+        Voce("Importa file", "Strumenti › Importa file", "Zip, .ics, backup o PDF: l'app riconosce il tipo da sola.", "importa pdf ics zip"),
+        Voce("Riepilogo", "Home › scheda Riepilogo",
+            "Ore riconosciute e monte ore, presenze, condotta o scorta, straordinario, diaria, ferie e permessi residui, stima delle competenze.", "monte ore straordinario competenze"),
+        Voce("Riepilogo dell'anno", "Strumenti › Riepilogo dell'anno", "I dati mese per mese."),
+        Voce("Recupero festivi", "Strumenti › Recupero festivi", "Festività lavorate da recuperare entro 90 giorni, con avviso."),
+        Voce("Modulo M2040", "Strumenti › Modulo M2040",
+            "Giustificativi di assenza. Scegli il mese: l'app compila CID, nome, impianto e le righe dalle assenze " +
+                "(ferie A003, permesso giornata A204, festività soppresse A018, chiusura aziendale A004, recupero festivo A813). " +
+                "Poi condividi il PDF o aprilo per completarlo e firmarlo. CID, nome e impianto si impostano nelle Impostazioni.",
+            "giustificativi modulo m2040 assenze permesso a ore"),
+        Voce("Cedolini e CU", "Strumenti › Cedolini e CU", "Importa i PDF dei cedolini e delle CU, confrontali e scaricali.", "busta paga cedolino"),
+        Voce("Straordinario netto", "Strumenti › Straordinario netto", "Quanto resta in tasca di un'ora di straordinario."),
+        Voce("Diario di bordo", "Strumenti › Diario di bordo", "Controlla diario, turno e cedolino."),
+        Voce("Cartellino SAP", "Strumenti › Cartellino SAP", "Importa il PDF: timbrature e flessibilità."),
+        Voce("Perimetri di residenza", "Strumenti › Perimetri di residenza", "Ore fuori residenza per la diaria."),
+        Voce("Welfare ALMA FNM", "Strumenti › Welfare ALMA FNM", "Prestazioni, sussidi e contatti."),
+        Voce("Wiki Ferrovia", "Strumenti › Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi, regole del vademecum. Funziona senza connessione."),
+        Voce("Abilitazioni", "Strumenti › Abilitazioni", "Linee e tipi di treno per cui sei abilitato, con avviso di scadenza."),
+        Voce("Cerca treno e Cerca CID", "Strumenti › Cerca treno / Cerca CID", "Cronologia di un treno; nome e impianto da un CID."),
+        Voce("Orario e Rubrica stazioni", "Strumenti › Orario Azienda / Rubrica stazioni", "Treni e fermate; numeri utili."),
+        Voce("Calendario del telefono", "Strumenti › Calendario del telefono", "Sincronizza l'agenda con Google Calendar.", "google calendar"),
+        Voce("Esporta e importa", "Strumenti › Esporta calendario / Importa calendario / Esporta in CSV / Report e dati",
+            "File .ics, CSV, PDF mensile o annuale.", "ics csv excel report"),
+        Voce("Backup", "Strumenti › Backup su file / Ripristina / Backup automatici",
+            "Salva una copia dei dati, ripristinala, o lascia fare una copia al giorno. Fai un backup prima di ogni aggiornamento.", "copia sicurezza"),
+        Voce("Cestino", "Strumenti › Cestino", "Servizi e assenze eliminati di recente: puoi ripristinarli."),
+        Voce("Aggiornamenti", "Strumenti › Aggiornamenti", "Controlla se c'è una nuova versione e installala.", "versione nuova"),
+        Voce("Impostazioni", "Home › Impostazioni", "Profilo (capotreno, macchinista, ufficio), CID, nome, impianto, livello, ferie e permessi spettanti.", "cid profilo impianto")
+    )
+
+    /** Voci che contengono tutte le parole cercate (titolo, posizione, testo e parole chiave). */
+    fun cerca(testo: String): List<Voce> {
+        fun n(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+        val parole = n(testo).split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (parole.isEmpty()) return VOCI
+        return VOCI.filter { v -> val t = n(v.titolo + " " + v.dove + " " + v.testo + " " + v.parole); parole.all { it in t } }
+    }
+}

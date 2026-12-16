@@ -13,7 +13,7 @@ data class RiepilogoCompleto(
     /** Monte ore del mese: giorni × 38 / 7 (Altarail art. 17.1.1). */
     val monteOreMinuti: Long,
     val lavoroMinuti: Long,
-    /** Lavoro più le giornate di assenza valorizzate (7 h 36' ciascuna). */
+    /** Lavoro più le giornate di assenza valorizzate (ore della giornata di turno prevista, o 7 h 36'). */
     val oreRiconosciuteMinuti: Long,
     val presenzeEffettive: Int,
     /** Presenze effettive più le assenze retribuite che danno l'indennità di turno. */
@@ -87,7 +87,8 @@ object Riepilogo {
         val profilo = servizi.firstOrNull()?.turno?.profilo ?: ordinati.lastOrNull()?.turno?.profilo ?: Profilo.MACCHINISTA
 
         val lavoro = servizi.sumOf { durata(it) }
-        val valorizzate = assenzeMese.count { !it.tipo.riposo && it.tipo != TipoAssenza.ALTRO }
+        val profiloOre = dati.impostazioni.profilo ?: profilo
+        val valorizzate = assenzeMese.filter { Analisi.valorizzata(it) }.sumOf { Analisi.minutiAssenza(it, profiloOre) }
         val giorniServizio = servizi.map { it.turno.inizio.toLocalDate() }.toSet()
         val presenzaRetribuita = assenzeMese.filter { it.tipo in Competenze.TIPI_CON_INDENNITA_TURNO }
             .map { it.data }.toSet() - giorniServizio
@@ -118,7 +119,7 @@ object Riepilogo {
             mese = mese, profilo = profilo,
             monteOreMinuti = mese.lengthOfMonth() * 38L * 60 / 7,
             lavoroMinuti = lavoro,
-            oreRiconosciuteMinuti = lavoro + valorizzate * Analisi.GIORNATA_CONVENZIONALE,
+            oreRiconosciuteMinuti = lavoro + valorizzate,
             presenzeEffettive = giorniServizio.size,
             presenzeComplessive = giorniServizio.size + presenzaRetribuita.size,
             giorniDelMese = mese.lengthOfMonth(),
@@ -179,6 +180,24 @@ object Riepilogo {
         return ordinati.withIndex()
             .filter { (i, s) -> YearMonth.from(s.turno.inizio) == mese && èDormita(ordinati, i) }
             .map { it.value.turno.inizio.toLocalDate() }.toSet()
+    }
+
+    /** Ore della settimana in corso, del mese e dell'anno: servizi più assenze valorizzate. */
+    class Contatori(val settimana: Long, val mese: Long, val anno: Long)
+
+    fun contatori(dati: Dati, oggi: LocalDate, mese: YearMonth): Contatori {
+        val profilo = dati.impostazioni.profilo
+            ?: dati.servizi.maxByOrNull { it.turno.inizio }?.turno?.profilo ?: Profilo.MACCHINISTA
+        fun somma(da: LocalDate, a: LocalDate): Long =
+            dati.servizi.filter { val g = it.turno.inizio.toLocalDate(); !g.isBefore(da) && !g.isAfter(a) }.sumOf { durata(it) } +
+                dati.assenze.filter { !it.data.isBefore(da) && !it.data.isAfter(a) && Analisi.valorizzata(it) }
+                    .sumOf { Analisi.minutiAssenza(it, profilo) }
+        val lunedi = oggi.minusDays(oggi.dayOfWeek.value - 1L)
+        return Contatori(
+            somma(lunedi, lunedi.plusDays(6)),
+            somma(mese.atDay(1), mese.atEndOfMonth()),
+            somma(LocalDate.of(mese.year, 1, 1), LocalDate.of(mese.year, 12, 31))
+        )
     }
 
     fun ore(min: Long) = String.format("%d:%02d", min / 60, min % 60)

@@ -110,11 +110,10 @@ object Archivio {
 
     /** Inserisce un'assenza per ogni giorno da [da] ad [a], sostituendo quelle già presenti. */
     fun inserisciAssenze(ctx: Context, da: LocalDate, a: LocalDate, tipo: TipoAssenza, note: String) = modifica(ctx) { d ->
-        val giorni = generateSequence(da) { it.plusDays(1) }.takeWhile { !it.isAfter(a) }.toList()
-        var id = System.currentTimeMillis()
-        val nuove = giorni.map { Assenza(id++, it, tipo, note) }
-        d.copy(assenze = d.assenze.filterNot { it.data in giorni } + nuove)
+        Rigenera.assenzeSuGiorni(d, da, a, tipo, note, System.currentTimeMillis(), LocalDateTime.now())
     }
+
+    fun oreAssenza(ctx: Context, id: Long, minuti: Int) = modifica(ctx) { Rigenera.oreAMano(it, id, minuti) }
 
     /** Sposta l'assenza nel cestino. */
     fun eliminaAssenza(ctx: Context, id: Long) = modifica(ctx) { it.eliminaAssenza(id, LocalDateTime.now()) }
@@ -372,13 +371,15 @@ object Archivio {
 
     internal fun assenzaAJson(a: Assenza) = JSONObject().apply {
         put("id", a.id); put("data", a.data.toString()); put("tipo", a.tipo.name); put("note", a.note)
+        if (a.minuti > 0) put("minuti", a.minuti)
     }
 
     internal fun assenzaDa(o: JSONObject) = Assenza(
         id = o.getLong("id"),
         data = LocalDate.parse(o.getString("data")),
         tipo = runCatching { TipoAssenza.valueOf(o.getString("tipo")) }.getOrDefault(TipoAssenza.ALTRO),
-        note = o.optString("note", "")
+        note = o.optString("note", ""),
+        minuti = o.optInt("minuti", 0)
     )
 
     internal fun preferitoAJson(p: Preferito) = JSONObject().apply {

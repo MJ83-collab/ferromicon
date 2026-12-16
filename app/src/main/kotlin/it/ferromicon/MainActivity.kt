@@ -238,6 +238,8 @@ class MainActivity : Activity() {
             Strumento("⬆️", "Aggiornamenti", Aggiornamenti.riga(this), 24),
             Strumento("💶", "Straordinario netto", "Quanto resta in tasca", 16),
             Strumento("🏠", "Perimetri di residenza", "Ore fuori residenza", 15),
+            Strumento("❓", "Guida", "Tutte le funzioni dell'app, con ricerca", 48),
+            Strumento("📝", "Modulo M2040", "Giustificativi del mese, precompilati", 47),
             Strumento("📖", "Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi: senza connessione", 40),
             Strumento("🧮", "Cartellino SAP", "Importa il PDF: timbrature e flessibilità", 41)
         ),
@@ -418,7 +420,59 @@ class MainActivity : Activity() {
             23 -> startActivity(Intent(this, DiarioActivity::class.java))
             24 -> Aggiornamenti.controllaSubito(this)
             46 -> startActivity(Intent(this, AlmaActivity::class.java))
+            47 -> moduloM2040()
+            48 -> startActivity(Intent(this, GuidaActivity::class.java))
         }
+    }
+
+    /** Modulo M2040: scegli il mese, controlla le righe, poi condividi o apri il PDF. */
+    private fun moduloM2040() {
+        val mesi = listOf(mese, mese.minusMonths(1), mese.plusMonths(1))
+        val fmtMese = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.ITALIAN)
+        AlertDialog.Builder(this).setTitle("M2040: quale mese?")
+            .setItems(mesi.map { fmtMese.format(it) }.toTypedArray()) { _, i -> anteprimaM2040(mesi[i]) }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun anteprimaM2040(m: YearMonth) {
+        val dati = Archivio.caricaTutto(this)
+        val imp = dati.impostazioni
+        val righe = Modulo2040.righe(dati.assenze, m)
+        val testo = buildString {
+            if (imp.cid.isBlank() || imp.nome.isBlank() || imp.impianto.isBlank())
+                append("⚠ Mancano CID, nome o impianto: impostali nelle Impostazioni.\n\n")
+            if (righe.isEmpty()) append("Nessuna assenza da giustificare: il modulo avrà solo l'intestazione.")
+            else righe.forEach { append("${it.dal}–${it.al}  ${it.codice}  ${it.descrizione}\n") }
+            if (righe.size > Modulo2040.RIGHE_MAX) append("\n⚠ Solo le prime ${Modulo2040.RIGHE_MAX} righe entrano nel modulo.")
+            append("\nPermessi a ore, orari e motivo si completano sul PDF.")
+        }
+        AlertDialog.Builder(this).setTitle("M2040 · ${m.monthValue}/${m.year}").setMessage(testo)
+            .setPositiveButton("Crea PDF") { _, _ ->
+                try {
+                    val f = Modulo2040Pdf.crea(this, Modulo2040.campi(imp, m, righe, LocalDate.now()),
+                        "M2040_${m.year}_${"%02d".format(m.monthValue)}.pdf")
+                    val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.aggiornamenti", f)
+                    AlertDialog.Builder(this).setTitle("Modulo pronto")
+                        .setMessage("Aprilo per completarlo e firmarlo, oppure condividilo (mail, WhatsApp, Drive).")
+                        .setPositiveButton("Condividi") { _, _ ->
+                            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                                type = "application/pdf"; putExtra(Intent.EXTRA_STREAM, uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }, "Condividi M2040"))
+                        }
+                        .setNeutralButton("Apri") { _, _ ->
+                            runCatching {
+                                startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(uri, "application/pdf"); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                })
+                            }.onFailure { Toast.makeText(this, "Nessuna app per aprire i PDF.", Toast.LENGTH_LONG).show() }
+                        }
+                        .setNegativeButton("Chiudi", null).show()
+                } catch (e: Exception) {
+                    Toast.makeText(this, "Modulo non creato: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Annulla", null).show()
     }
 
     private fun segnalaErroreSePresente() {
@@ -573,7 +627,8 @@ class MainActivity : Activity() {
 
     /** Scheda Agenda: prossimo servizio, calendario e l'elenco di servizi e assenze del mese. */
     private fun schedaAgenda(dati: Dati) {
-        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze)
+        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze, dati.impostazioni.profilo)
+        contatoreOre(dati)
         pannelloFineGiornata(dati)
         riepilogoPeriodo(dati)
         prossimoServizio(dati)
@@ -606,7 +661,7 @@ class MainActivity : Activity() {
 
     /** Scheda Riepilogo: ore, presenze, condotta, riposi, controlli, ferie e stima delle competenze. */
     private fun schedaRiepilogo(dati: Dati) {
-        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze)
+        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze, dati.impostazioni.profilo)
         // Riepilogo del mese
         sezione("Riepilogo")
         val righe = mutableListOf(
@@ -843,18 +898,42 @@ class MainActivity : Activity() {
 
     private fun rigaAssenza(a: Assenza) {
         val festivo = Festivi.nome(a.data)?.let { " · $it" } ?: ""
+        val profilo = Archivio.caricaTutto(this).impostazioni.profiloAttivo
+        val conOre = Analisi.valorizzata(a)
+        val oreTesto = if (!conOre) "" else " · " + ore(Analisi.minutiAssenza(a, profilo)) +
+            if (profilo != Profilo.UFFICIO && a.minuti <= 0) " (7:36)" else ""
         voce(
-            "${a.tipo.simbolo} ${fmtGiorno.format(a.data)}  ${a.tipo.etichetta}$festivo" +
+            "${a.tipo.simbolo} ${fmtGiorno.format(a.data)}  ${a.tipo.etichetta}$festivo$oreTesto" +
                 (if (a.note.isBlank()) "" else "\n    ${a.note}"),
             Stile.primario
         ) {
-            AlertDialog.Builder(this)
+            val b = AlertDialog.Builder(this)
                 .setTitle("${a.tipo.etichetta} · ${fmtGiornoLungo.format(a.data)}")
-                .setMessage(a.note.ifBlank { "Nessuna nota." })
+                .setMessage(a.note.ifBlank { "Nessuna nota." } +
+                    if (conOre) "\n\nOre contate: ${ore(Analisi.minutiAssenza(a, profilo))}" else "")
                 .setPositiveButton("Elimina") { _, _ -> eliminaConAnnulla(assenza = a) }
                 .setNegativeButton("Chiudi", null)
-                .show()
+            if (conOre && profilo != Profilo.UFFICIO) b.setNeutralButton("Modifica ore") { _, _ -> modificaOreAssenza(a, profilo) }
+            b.show()
         }
+    }
+
+    /** Ore dell'assenza scritte a mano (es. disponibilità usata con una giornata diversa da 7:36). */
+    private fun modificaOreAssenza(a: Assenza, profilo: Profilo) {
+        val campo = EditText(this).apply {
+            hint = "Es. 6:12"
+            setText(ore(Analisi.minutiAssenza(a, profilo)))
+            inputType = android.text.InputType.TYPE_CLASS_DATETIME or android.text.InputType.TYPE_DATETIME_VARIATION_TIME
+        }
+        AlertDialog.Builder(this).setTitle("Ore di ${fmtGiornoLungo.format(a.data)}")
+            .setMessage("Scrivi ore e minuti (es. 6:12). Un nuovo calendario non le cambierà più.")
+            .setView(campo)
+            .setPositiveButton("Salva") { _, _ ->
+                val m = Rigenera.leggiOre(campo.text.toString())
+                if (m == null) Toast.makeText(this, "Ore non valide: scrivi come 6:12.", Toast.LENGTH_LONG).show()
+                else { Archivio.oreAssenza(this, a.id, m); aggiorna() }
+            }
+            .setNegativeButton("Annulla", null).show()
     }
 
     private fun voce(testo: String, colore: Int? = null, lungo: (() -> Unit)? = null, click: () -> Unit) {
@@ -1076,6 +1155,17 @@ class MainActivity : Activity() {
         val a = periodoInizio ?: return false
         val b = periodoFine ?: a
         return !giorno.isBefore(a) && !giorno.isAfter(b)
+    }
+
+    /** Ore di lavoro (servizi e assenze valorizzate) della settimana, del mese e dell'anno, ben visibili. */
+    private fun contatoreOre(dati: Dati) {
+        val c = Riepilogo.contatori(dati, LocalDate.now(), mese)
+        sezione("Ore")
+        testo("Settimana  ${ore(c.settimana)}", Stile.testo, 20f, true)
+        testo("Mese  ${ore(c.mese)}", Stile.testo, 20f, true)
+        testo("Anno ${mese.year}  ${ore(c.anno)}", Stile.testo, 20f, true)
+        testo("Servizi e assenze con le ore della giornata prevista, programmati compresi. Riposi esclusi.",
+            Stile.secondario, 12f)
     }
 
     private fun riepilogoPeriodo(dati: Dati) {
