@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- ViaggiaTreno risponde solo in http: consentito solo per questo dominio. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">viaggiatreno.it</domain>
+    </domain-config>
+</network-security-config>

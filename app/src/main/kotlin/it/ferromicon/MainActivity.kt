@@ -548,6 +548,7 @@ class MainActivity : Activity() {
             return
         }
         Aggiornamenti.controllaAllaApertura(this) { aggiorna() }
+        Percorsi.aggiornaInBackground(this)
         Statistiche.registraApertura(this)
         Statistiche.invia(this)
         aggiorna()

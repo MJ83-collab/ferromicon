@@ -108,8 +108,9 @@ object Avvisi {
         if (profilo == Profilo.UFFICIO) { sp.edit().putInt("avvisi_tratte", 0).apply(); return }
         val adesso = LocalDateTime.now()
         val scelte = Abilitazioni.scelte(imp)
+        val fonte = Percorsi.fonte(ctx)
         scelte.forEachIndexed { n, t ->
-            val ultima = Abilitazioni.ultima(dati, t, adesso) ?: return@forEachIndexed
+            val ultima = Abilitazioni.ultima(dati, t, adesso, fonte) ?: return@forEachIndexed
             val scad = Abilitazioni.scadenzaTratta(ultima)
             Abilitazioni.dateAvviso(scad).forEachIndexed { i, (quando, giorno) ->
                 programma(ctx, BASE_ABILITAZIONI + n * 3 + i, ora(giorno, 9), "Tratta ${t.nome}: scade $quando",

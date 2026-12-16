@@ -6,7 +6,8 @@ import java.time.LocalDateTime
 /**
  * Tratta (linea) con le sue stazioni principali e i numeri dei treni che la percorrono.
  * [treni]: numeri esatti ("10523"), intervalli ("24000-24999") o serie ("25xxx" o "25*").
- * Un treno conta per la tratta solo se il suo numero è tra questi: le stazioni servono solo a orientarsi.
+ * Un treno conta per la tratta se le sue fermate reali (ViaggiaTreno) passano per la tratta;
+ * se le fermate non si conoscono, conta solo se il numero è in [treni].
  */
 data class Tratta(val nome: String, val stazioni: List<String>, val treni: List<String> = emptyList())
 
@@ -59,22 +60,60 @@ object Abilitazioni {
         }
     }
 
-    /** Vero se la riga (treno in condotta o scorta) è di questa tratta: decide solo il numero del treno. */
-    fun percorre(r: RigaTreno, t: Tratta): Boolean {
+    private fun norma(x: String) = x.lowercase().replace("p.ta", "porta").replace("c.le", "centrale")
+        .replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
+
+    private fun stessa(fermata: String, stazione: String): Boolean {
+        val f = norma(fermata); val s = norma(stazione)
+        if (f.isEmpty() || s.isEmpty()) return false
+        // "Milano" vale per tutte le stazioni di Milano; "Milano Bovisa" solo per Bovisa
+        return f == s || f.startsWith("$s ")
+    }
+
+    /**
+     * Vero se il tratto di treno fatto (da [da] ad [a], sulle fermate reali) percorre la tratta:
+     * tocca almeno due stazioni della tratta e ferma anche in tutte quelle che stanno in mezzo.
+     * Così Varese–Milano via Saronno non vale per la linea via Gallarate.
+     */
+    fun percorreFermate(fermate: List<String>, da: String, a: String, t: Tratta): Boolean {
+        if (fermate.size < 2 || t.stazioni.size < 2) return false
+        val i = fermate.indexOfFirst { stessa(it, da) || stessa(da, it) }
+        val j = fermate.indexOfLast { stessa(it, a) || stessa(a, it) }
+        val tratto = if (i >= 0 && j >= 0 && i != j) fermate.subList(minOf(i, j), maxOf(i, j) + 1) else fermate
+        val pos = t.stazioni.map { st -> tratto.indexOfFirst { stessa(it, st) } }
+        val toccate = pos.withIndex().filter { it.value >= 0 }
+        if (toccate.size < 2) return false
+        val primo = toccate.first().index; val ultimo = toccate.last().index
+        val dentro = pos.subList(primo, ultimo + 1)
+        if (dentro.any { it < 0 }) return false
+        // stesso ordine (in un senso o nell'altro)
+        return dentro.zipWithNext().all { (x, y) -> x < y } || dentro.zipWithNext().all { (x, y) -> x > y }
+    }
+
+    /**
+     * Vero se la riga (treno in condotta o scorta) è di questa tratta. Con le fermate reali decide il percorso;
+     * senza, decide solo il numero del treno. In dubbio non conta.
+     */
+    fun percorre(r: RigaTreno, t: Tratta, fermate: List<String>? = null): Boolean {
         if (r.tipo != TipoRiga.CONDOTTA && r.tipo != TipoRiga.SCORTA || r.vettura) return false
+        if (!fermate.isNullOrEmpty()) return percorreFermate(fermate, r.da, r.a, t)
         return numeroIn(r.numero, t.treni)
     }
 
-    private fun giorni(servizi: List<Servizio>, t: Tratta) =
-        servizi.filter { s -> s.righe.any { percorre(it, t) } }.map { it.turno.inizio.toLocalDate() }
+    /** Fermate reali di un treno per numero (dalla cache di ViaggiaTreno); null = non note. */
+    fun interface Fermate { fun di(numero: String): List<String>? }
+    val NESSUNA = Fermate { null }
+
+    private fun giorni(servizi: List<Servizio>, t: Tratta, f: Fermate) =
+        servizi.filter { s -> s.righe.any { percorre(it, t, f.di(it.numero)) } }.map { it.turno.inizio.toLocalDate() }
 
     /** Ultima volta che la tratta è stata fatta davvero: servizi in agenda già iniziati. */
-    fun ultimaFatta(servizi: List<Servizio>, t: Tratta, adesso: LocalDateTime): LocalDate? =
-        giorni(servizi.filter { !it.turno.inizio.isAfter(adesso) }, t).maxOrNull()
+    fun ultimaFatta(servizi: List<Servizio>, t: Tratta, adesso: LocalDateTime, f: Fermate = NESSUNA): LocalDate? =
+        giorni(servizi.filter { !it.turno.inizio.isAfter(adesso) }, t, f).maxOrNull()
 
     /** Prossima volta prevista dal turno scaricato (servizi futuri generati dal turno). */
-    fun prossimaPrevista(servizi: List<Servizio>, t: Tratta, adesso: LocalDateTime): LocalDate? =
-        giorni(servizi.filter { it.turno.inizio.isAfter(adesso) && it.origineTurno.isNotBlank() }, t).minOrNull()
+    fun prossimaPrevista(servizi: List<Servizio>, t: Tratta, adesso: LocalDateTime, f: Fermate = NESSUNA): LocalDate? =
+        giorni(servizi.filter { it.turno.inizio.isAfter(adesso) && it.origineTurno.isNotBlank() }, t, f).minOrNull()
 
     fun scadenzaTratta(ultima: LocalDate): LocalDate = ultima.plusDays(GIORNI_TRATTA)
 
@@ -109,8 +148,8 @@ object Abilitazioni {
     fun scelte(imp: Impostazioni): List<Tratta> = imp.abilitazioniLinee.map { tratta(imp, it) }
 
     /** Ultima volta: la più recente tra la data scritta a mano e quella trovata nei servizi fatti. */
-    fun ultima(dati: Dati, t: Tratta, adesso: LocalDateTime): LocalDate? =
-        listOfNotNull(dati.impostazioni.ultimoViaggio["L:${t.nome}"], ultimaFatta(dati.servizi, t, adesso)).maxOrNull()
+    fun ultima(dati: Dati, t: Tratta, adesso: LocalDateTime, f: Fermate = NESSUNA): LocalDate? =
+        listOfNotNull(dati.impostazioni.ultimoViaggio["L:${t.nome}"], ultimaFatta(dati.servizi, t, adesso, f)).maxOrNull()
 
     private val F = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
 }

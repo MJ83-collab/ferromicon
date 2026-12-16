@@ -31,6 +31,7 @@ class AbilitazioniActivity : Activity() {
     private val manuale = HashMap<String, LocalDate>()
     private val trattePers = HashMap<String, Tratta>()
     private var patente: LocalDate? = null
+    private var fonte: Abilitazioni.Fermate = Abilitazioni.NESSUNA
     private lateinit var patenteRiga: TextView
     private val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
@@ -42,6 +43,7 @@ class AbilitazioniActivity : Activity() {
         manuale.putAll(imp.ultimoViaggio)
         imp.tratte.forEach { trattePers[it.nome] = it }
         patente = imp.scadenzaPatenteB1
+        fonte = Percorsi.fonte(this)
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
@@ -74,11 +76,27 @@ class AbilitazioniActivity : Activity() {
         if (imp.profiloAttivo != Profilo.UFFICIO) sezione(col, "Tratte (si perde dopo 365 giorni senza farla)",
             Abilitazioni.TRATTE_TRENORD.map { it.nome }, imp.abilitazioniLinee, lineeBox, "L")
         col.addView(TextView(this).apply {
-            text = "Tratte dai quadri dell'orario Trenord. Un treno conta per una tratta solo dal suo numero: tocca la tratta › " +
-                "\"Numeri dei treni\". Il conteggio riparte ogni volta che fai la tratta (andata o ritorno). " +
+            text = "Tratte dai quadri dell'orario Trenord. Un treno conta per una tratta dalle sue fermate reali (ViaggiaTreno, " +
+                "fonte libera come nell'app Binario): deve fermare in tutte le stazioni della tratta tra partenza e arrivo. " +
+                "ViaggiaTreno conosce solo i treni del giorno e può non avere la rete FerrovieNord: per quei treni " +
+                "scrivi i numeri (tocca la tratta › \"Numeri dei treni\"). In dubbio il treno non conta. Il conteggio riparte ogni volta che fai la tratta (andata o ritorno). " +
                 "Aggiungi la tua scrivendo \"Stazione X-Stazione Y\". Verifica sempre le abilitazioni sulle fonti ufficiali."
             textSize = 12f
             setPadding(0, dp(12), 0, 0)
+        })
+        if (imp.profiloAttivo != Profilo.UFFICIO) col.addView(Button(this).apply {
+            text = "Scarica le fermate dei treni (ViaggiaTreno)"
+            setOnClickListener {
+                Toast.makeText(this@AbilitazioniActivity, "Scarico le fermate dei treni di oggi…", Toast.LENGTH_SHORT).show()
+                Percorsi.aggiornaInBackground(this@AbilitazioniActivity, tutti = true) { n ->
+                    runOnUiThread {
+                        fonte = Percorsi.fonte(this@AbilitazioniActivity); aggiornaTutte()
+                        Toast.makeText(this@AbilitazioniActivity,
+                            if (n > 0) "Fermate aggiornate per $n treni" else "Nessun treno nuovo trovato su ViaggiaTreno",
+                            Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
         })
         col.addView(Button(this).apply { text = "Salva"; setOnClickListener { salva() } })
         setContentView(ScrollView(this).apply { addView(col) })

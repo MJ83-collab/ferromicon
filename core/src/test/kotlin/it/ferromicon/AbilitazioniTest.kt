@@ -79,4 +79,28 @@ class AbilitazioniTest {
         assertEquals(g.minusDays(1), Abilitazioni.ultima(dati, sc[0], g.atTime(20, 0)))
         assertEquals(g.minusDays(2), Abilitazioni.ultima(dati, sc[1], g.atTime(20, 0)))
     }
+
+    @Test fun fermateRealiDistinguonoLaLinea() {
+        val l165 = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("165") }
+        val l166 = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("166") }
+        val viaGallarate = listOf("VARESE", "GAZZADA", "CASTRONNO", "ALBIZZATE", "GALLARATE", "BUSTO ARSIZIO", "RHO", "MILANO PORTA GARIBALDI")
+        val viaSaronno = listOf("VARESE NORD", "MALNATE", "TRADATE", "SARONNO", "MILANO BOVISA", "MILANO CADORNA")
+        val r = RigaTreno("1", "Varese", "Milano P.ta Garibaldi", g.atTime(8, 0), g.atTime(9, 0), TipoRiga.SCORTA)
+        assertTrue(Abilitazioni.percorre(r, l165, viaGallarate))
+        assertFalse(Abilitazioni.percorre(r, l166, viaGallarate))
+        val r2 = r.copy(da = "Varese Nord", a = "Milano Cadorna")
+        assertTrue(Abilitazioni.percorre(r2, l166, viaSaronno))
+        assertFalse(Abilitazioni.percorre(r2, l165, viaSaronno))
+        // ritorno
+        assertTrue(Abilitazioni.percorre(r.copy(da = "Milano P.ta Garibaldi", a = "Varese"), l165, viaGallarate.reversed()))
+        // solo il pezzo fatto: Gallarate–Rho non tocca Varese ma tocca Gallarate e Milano? no: Rho non è Milano
+        assertFalse(Abilitazioni.percorre(r.copy(da = "Gallarate", a = "Rho"), l165, viaGallarate))
+    }
+
+    @Test fun fermateNoteVinconoSulNumero() {
+        val l = varese // treni 24xxx
+        val r = RigaTreno("24101", "Como", "Milano", g.atTime(8, 0), g.atTime(9, 0), TipoRiga.SCORTA)
+        assertFalse(Abilitazioni.percorre(r, l, listOf("COMO S.GIOVANNI", "MONZA", "MILANO CENTRALE")))
+        assertTrue(Abilitazioni.percorre(r, l, null))
+    }
 }
