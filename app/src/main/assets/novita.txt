@@ -1,4 +1,7 @@
-Novità della versione 0.0.45
+Novità della versione 0.0.46
+## 0.0.46 (versionCode 46)
+• Le statistiche d'uso (anonime, per la beta) sono ora attive: schermata iniziale con CID e consenso, report settimanale all'autore. Nessun nome e nessun contenuto dell'agenda.
+
 ## 0.0.45 (versionCode 45)
 • Versione beta: si usa con il proprio CID (7 cifre, cifrato sul telefono e poi non modificabile) e il consenso alle statistiche di utilizzo (aperture, funzioni, ricerche nella Guida, profilo). Mai nome, CID in chiaro o dati dell'agenda. Chi non accetta può salvare un backup.
 • Impostazioni › Idoneità: inidoneo temporaneo o definitivo (ufficio) e di nuovo idoneo (capotreno o macchinista), ognuno con la sua data. Ogni giorno si conta con il profilo di quel giorno: i mesi passati restano come erano. Da inidoneo le ferie a lettere non valgono: si tolgono dall'agenda e le ferie si mettono a mano.
