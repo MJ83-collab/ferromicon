@@ -42,6 +42,7 @@ class GuidaActivity : Activity() {
     }
 
     private fun mostra(q: String) {
+        if (q.isNotBlank()) Statistiche.registra(this, "guida", q.trim().lowercase().take(40))
         elenco.removeAllViews()
         val voci = Guida.cerca(q)
         if (voci.isEmpty()) {

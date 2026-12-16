@@ -17,9 +17,12 @@ android {
         applicationId = "it.ferromicon"
         minSdk = 26
         targetSdk = 35
-        versionCode = 44
-        versionName = "0.0.44"
+        versionCode = 45
+        versionName = "0.0.45"
+        // Indirizzo della raccolta statistiche anonime: arriva dal segreto FM_STAT_URL, non sta nella repo.
+        buildConfigField("String", "STAT_URL", "\"${System.getenv("FM_STAT_URL") ?: ""}\"")
     }
+    buildFeatures { buildConfig = true }
 
     // Chiave di firma fissa (così l'APK si installa sopra quello precedente). Il file della chiave non sta
     // nella repo: la compilazione su GitHub lo ricrea dai segreti FM_KEYSTORE_BASE64 e FM_KEYSTORE_PASSWORD.

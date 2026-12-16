@@ -104,6 +104,7 @@ object Promemoria {
 
     /** Cancella e riprogramma l'allarme per il prossimo servizio. */
     fun programma(ctx: Context) {
+        Aggiornamenti.programmaControlloInBackground(ctx)
         programmaRecupero(ctx)
         Avvisi.riprogramma(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return

@@ -68,11 +68,15 @@ class MainActivity : Activity() {
             finish()
             return
         }
+        if (!Statistiche.accessoConsentito(this)) {
+            startActivity(Intent(this, AccessoBetaActivity::class.java))
+            finish()
+            return
+        }
         // Android 13+: il permesso va chiesto prima del controllo aggiornamenti, altrimenti al primo avvio la notifica non parte
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        if (savedInstanceState == null) Aggiornamenti.controllaAllAvvio(this) { aggiorna() }
         if (savedInstanceState == null) CopiaSicurezza.alAvvio(this)
         if (savedInstanceState == null) CopiaSicurezza.avvisaDanneggiato(this)
         savedInstanceState?.getString("mese")?.let { mese = YearMonth.parse(it) }
@@ -367,6 +371,7 @@ class MainActivity : Activity() {
 
     /** Esegue una voce della scheda Strumenti (i numeri sono quelli storici del menu). */
     private fun esegui(id: Int) {
+        gruppi().flatMap { it.second }.firstOrNull { it.id == id }?.let { Statistiche.registra(this, "funzione", it.titolo) }
         when (id) {
             40 -> startActivity(Intent(this, WikiActivity::class.java))
             43 -> startActivity(Intent(this, AbilitazioniActivity::class.java))
@@ -535,7 +540,14 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        Aggiornamenti.controllaInSilenzio(this) { aggiorna() }
+        if (!Statistiche.accessoConsentito(this)) {
+            startActivity(Intent(this, AccessoBetaActivity::class.java))
+            finish()
+            return
+        }
+        Aggiornamenti.controllaAllaApertura(this) { aggiorna() }
+        Statistiche.registraApertura(this)
+        Statistiche.invia(this)
         aggiorna()
         Contatore.aggiorna(this) { }
         AlmaSito.controllaNovita(this)
@@ -627,7 +639,7 @@ class MainActivity : Activity() {
 
     /** Scheda Agenda: prossimo servizio, calendario e l'elenco di servizi e assenze del mese. */
     private fun schedaAgenda(dati: Dati) {
-        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze, dati.impostazioni.profilo)
+        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze) { dati.impostazioni.profiloIl(it) }
         contatoreOre(dati)
         pannelloFineGiornata(dati)
         riepilogoPeriodo(dati)
@@ -661,7 +673,7 @@ class MainActivity : Activity() {
 
     /** Scheda Riepilogo: ore, presenze, condotta, riposi, controlli, ferie e stima delle competenze. */
     private fun schedaRiepilogo(dati: Dati) {
-        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze, dati.impostazioni.profilo)
+        val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze) { dati.impostazioni.profiloIl(it) }
         // Riepilogo del mese
         sezione("Riepilogo")
         val righe = mutableListOf(
@@ -898,7 +910,7 @@ class MainActivity : Activity() {
 
     private fun rigaAssenza(a: Assenza) {
         val festivo = Festivi.nome(a.data)?.let { " · $it" } ?: ""
-        val profilo = Archivio.caricaTutto(this).impostazioni.profiloAttivo
+        val profilo = Archivio.caricaTutto(this).impostazioni.profiloIl(a.data)
         val conOre = Analisi.valorizzata(a)
         val oreTesto = if (!conOre) "" else " · " + ore(Analisi.minutiAssenza(a, profilo)) +
             if (profilo != Profilo.UFFICIO && a.minuti <= 0) " (7:36)" else ""

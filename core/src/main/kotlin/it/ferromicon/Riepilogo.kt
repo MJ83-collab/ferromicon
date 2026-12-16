@@ -87,8 +87,8 @@ object Riepilogo {
         val profilo = servizi.firstOrNull()?.turno?.profilo ?: ordinati.lastOrNull()?.turno?.profilo ?: Profilo.MACCHINISTA
 
         val lavoro = servizi.sumOf { durata(it) }
-        val profiloOre = dati.impostazioni.profilo ?: profilo
-        val valorizzate = assenzeMese.filter { Analisi.valorizzata(it) }.sumOf { Analisi.minutiAssenza(it, profiloOre) }
+        val valorizzate = assenzeMese.filter { Analisi.valorizzata(it) }
+            .sumOf { Analisi.minutiAssenza(it, dati.impostazioni.profiloIl(it.data, dati.impostazioni.profilo ?: profilo)) }
         val giorniServizio = servizi.map { it.turno.inizio.toLocalDate() }.toSet()
         val presenzaRetribuita = assenzeMese.filter { it.tipo in Competenze.TIPI_CON_INDENNITA_TURNO }
             .map { it.data }.toSet() - giorniServizio
@@ -191,7 +191,7 @@ object Riepilogo {
         fun somma(da: LocalDate, a: LocalDate): Long =
             dati.servizi.filter { val g = it.turno.inizio.toLocalDate(); !g.isBefore(da) && !g.isAfter(a) }.sumOf { durata(it) } +
                 dati.assenze.filter { !it.data.isBefore(da) && !it.data.isAfter(a) && Analisi.valorizzata(it) }
-                    .sumOf { Analisi.minutiAssenza(it, profilo) }
+                    .sumOf { Analisi.minutiAssenza(it, dati.impostazioni.profiloIl(it.data, profilo)) }
         val lunedi = oggi.minusDays(oggi.dayOfWeek.value - 1L)
         return Contatori(
             somma(lunedi, lunedi.plusDays(6)),

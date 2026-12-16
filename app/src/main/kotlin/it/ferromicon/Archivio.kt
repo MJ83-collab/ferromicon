@@ -440,6 +440,9 @@ object Archivio {
         put("figuraProfessionale", i.figuraProfessionale)
         put("assegnazioneTemporaneaDal", i.assegnazioneTemporaneaDal?.toString() ?: "")
         put("assegnazioneTemporaneaNota", i.assegnazioneTemporaneaNota)
+        put("cambiProfilo", JSONArray().apply { i.cambiProfilo.forEach { c ->
+            put(JSONObject().apply { put("dal", c.dal.toString()); put("profilo", c.profilo.name); put("motivo", c.motivo) })
+        } })
         put("cid", i.cid)
         put("impianto", i.impianto)
         put("nome", i.nome)
@@ -479,6 +482,12 @@ object Archivio {
         figuraProfessionale = o.optString("figuraProfessionale", ""),
         assegnazioneTemporaneaDal = o.optString("assegnazioneTemporaneaDal", "").takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) },
         assegnazioneTemporaneaNota = o.optString("assegnazioneTemporaneaNota", ""),
+        cambiProfilo = o.optJSONArray("cambiProfilo")?.let { a ->
+            (0 until a.length()).mapNotNull { k ->
+                val x = a.getJSONObject(k)
+                runCatching { CambioProfilo(LocalDate.parse(x.getString("dal")), Profilo.valueOf(x.getString("profilo")), x.optString("motivo")) }.getOrNull()
+            }.sortedBy { it.dal }
+        } ?: emptyList(),
         cid = o.optString("cid", ""),
         impianto = o.optString("impianto", ""),
         nome = o.optString("nome", ""),

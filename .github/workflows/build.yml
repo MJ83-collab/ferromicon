@@ -49,6 +49,7 @@ jobs:
       - name: Compila APK di debug
         env:
           FM_KEYSTORE_PASSWORD: ${{ secrets.FM_KEYSTORE_PASSWORD }}
+          FM_STAT_URL: ${{ secrets.FM_STAT_URL }}
         run: ./gradlew --no-daemon :app:assembleDebug
 
       - name: Rinomina APK e scrivi la versione

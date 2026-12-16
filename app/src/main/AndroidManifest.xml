@@ -24,6 +24,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".AccessoBetaActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".GuidaActivity"
             android:exported="false" />
 
@@ -103,6 +107,14 @@
             android:name=".AlmaActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
+
+        <receiver
+            android:name=".AggiornamentiReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".InstallazioneReceiver"

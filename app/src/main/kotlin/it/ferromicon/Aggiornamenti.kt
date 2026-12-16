@@ -186,9 +186,13 @@ object Aggiornamenti {
     }
 
     /** Finestra «nuova versione» con il pulsante per installare. */
+    @Volatile private var finestraAperta = false
+
     fun proponi(a: Activity, nuova: Esito.Nuova) {
-        if (a.isFinishing) return
+        if (a.isFinishing || finestraAperta) return
+        finestraAperta = true
         AlertDialog.Builder(a)
+            .setOnDismissListener { finestraAperta = false }
             .setTitle("Nuova versione ${nuova.nome}")
             .setMessage("Hai la versione ${versioneAttuale(a).first}: è disponibile la ${nuova.nome}. Vuoi scaricarla e installarla? " +
                 "I tuoi dati restano nell'app. Android ti chiederà di confermare l'installazione.")
@@ -221,12 +225,76 @@ object Aggiornamenti {
         val notifica = Notification.Builder(app, CANALE_AGGIORNAMENTI)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle("Nuova versione $nome di Ferromicon")
-            .setContentText("Apri l'app per installarla. I tuoi dati restano nell'app.")
+            .setContentText("Tocca per scaricarla e installarla. I tuoi dati restano nell'app.")
             .setContentIntent(apri)
             .setAutoCancel(true)
             .build()
         nm.notify(ID_NOTIFICA_AGGIORNAMENTI, notifica)
         p.edit().putString("notificata", nome).apply()
+    }
+
+    private const val ID_ALLARME_CONTROLLO = 5
+
+    /**
+     * Programma il prossimo controllo in background (anche con l'app chiusa): ogni 12 ore, e dopo il riavvio
+     * del telefono. Se si trova una versione nuova parte la notifica. Non fa nulla se il controllo automatico è spento.
+     */
+    fun programmaControlloInBackground(ctx: Context, dopoErrore: Boolean = false) {
+        val app = ctx.applicationContext
+        val am = app.getSystemService(android.app.AlarmManager::class.java) ?: return
+        val pi = PendingIntent.getBroadcast(app, ID_ALLARME_CONTROLLO,
+            Intent(app, AggiornamentiReceiver::class.java).setAction(AggiornamentiReceiver.AZIONE),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        if (!automatico(app)) { am.cancel(pi); return }
+        val quando = ProgrammaControllo.quando(prefs(app).getLong("ultimo", 0L), System.currentTimeMillis(), dopoErrore)
+        // Allarme non esatto: non serve un permesso speciale, può tardare di qualche minuto.
+        am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, quando, pi)
+    }
+
+    /** Controllo fatto dall'allarme: se c'è una versione nuova ricorda di proporla alla prossima apertura. */
+    internal fun controlloDaAllarme(app: Context, fine: () -> Unit) {
+        controlla(app, true) { esito ->
+            if (esito is Esito.Nuova) prefs(app).edit().putBoolean("daProporre", true).apply()
+            programmaControlloInBackground(app, dopoErrore = esito is Esito.Errore)
+            fine()
+        }
+    }
+
+    /**
+     * Alla riapertura dell'app (anche senza riavvio): se un controllo in background ha trovato una versione nuova,
+     * mostra subito la finestra per scaricarla. Restituisce true se l'ha mostrata.
+     */
+    fun proponiSeTrovataInBackground(a: Activity): Boolean {
+        val p = prefs(a)
+        if (!p.getBoolean("daProporre", false)) return false
+        p.edit().putBoolean("daProporre", false).apply()
+        val nome = p.getString("nuova", null) ?: return false
+        proponi(a, Esito.Nuova(nome, 0L))
+        return true
+    }
+
+    @Volatile private var controlloAperturaInCorso = false
+
+    /**
+     * A ogni apertura dell'app (da chiusa o dallo sfondo): controlla se è l'ultima versione e, se non lo è,
+     * chiede di aggiornare. Se il controllo è stato fatto meno di 2 minuti fa, o la rete manca, usa l'ultimo esito noto.
+     */
+    fun controllaAllaApertura(a: Activity, dopo: () -> Unit = {}) {
+        if (!automatico(a) || controlloAperturaInCorso) return
+        if (proponiSeTrovataInBackground(a)) return
+        // Controllo fatto da meno di 2 minuti (es. si torna da un'altra schermata): niente rete, si riusa l'esito noto.
+        if (System.currentTimeMillis() - prefs(a).getLong("ultimo", 0L) < 2 * 60_000L) {
+            novitaDisponibile(a)?.let { proponi(a, Esito.Nuova(it, 0L)) }
+            return
+        }
+        controlloAperturaInCorso = true
+        controlla(a, true) { esito ->
+            controlloAperturaInCorso = false
+            if (a.isFinishing) return@controlla
+            val nuova = (esito as? Esito.Nuova)?.nome ?: if (esito is Esito.Errore) novitaDisponibile(a) else null
+            if (nuova != null) proponi(a, Esito.Nuova(nuova, 0L))
+            dopo()
+        }
     }
 
     fun controllaInSilenzio(a: Activity, dopo: () -> Unit = {}) {
@@ -264,6 +332,20 @@ object Aggiornamenti {
                     .show()
             }
         }
+    }
+}
+
+/** Riceve l'allarme del controllo in background (ogni 12 ore) e il riavvio del telefono. */
+class AggiornamentiReceiver : BroadcastReceiver() {
+    companion object { const val AZIONE = "it.ferromicon.CONTROLLO_AGGIORNAMENTI" }
+
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val app = ctx.applicationContext
+        if (intent.action == AZIONE) {
+            if (!Aggiornamenti.automatico(app)) return
+            val r = goAsync()
+            Aggiornamenti.controlloDaAllarme(app) { r.finish() }
+        } else Aggiornamenti.programmaControlloInBackground(app)
     }
 }
 

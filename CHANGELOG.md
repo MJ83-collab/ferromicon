@@ -1,5 +1,11 @@
 # Novità
 
+## 0.0.45 (versionCode 45)
+- Versione beta: si usa con il proprio CID (7 cifre, cifrato sul telefono e poi non modificabile) e il consenso alle statistiche di utilizzo (aperture, funzioni, ricerche nella Guida, profilo). Mai nome, CID in chiaro o dati dell'agenda. Chi non accetta può salvare un backup.
+- Impostazioni › Idoneità: inidoneo temporaneo o definitivo (ufficio) e di nuovo idoneo (capotreno o macchinista), ognuno con la sua data. Ogni giorno si conta con il profilo di quel giorno: i mesi passati restano come erano. Da inidoneo le ferie a lettere non valgono: si tolgono dall'agenda e le ferie si mettono a mano.
+- Calendario agente: per la privacy dei colleghi si genera solo il calendario del proprio CID.
+- Avviso di nuova versione anche con l'app chiusa: l'app controlla ogni 12 ore (e dopo il riavvio del telefono) e manda una notifica per scaricarla. A ogni apertura dell'app controlla se è l'ultima versione e, se non lo è, chiede di aggiornare ("Scarica e installa").
+
 ## 0.0.44 (versionCode 44)
 - Strumenti: nuova "Guida" di tutta l'app, con campo di ricerca e tasto Cerca. Si aggiorna con ogni versione.
 - Strumenti: "Modulo M2040" (giustificativi) precompilato dalle assenze del mese, da condividere o aprire per completarlo.
