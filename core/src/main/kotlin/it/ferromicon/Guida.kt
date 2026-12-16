@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.47"
+    const val VERSIONE = "0.0.48"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -28,6 +28,15 @@ object Guida {
         Voce("Informazioni e responsabilità", "Impostazioni › Informazioni e responsabilità",
             "L'app non è ufficiale. L'autore non è responsabile di disservizi lavorativi o errori di calcolo: " +
                 "verifica sempre le fonti ufficiali.", "disclaimer responsabilità avviso legale"),
+        Voce("Tema, colori e testo", "Impostazioni › Tema, Colore principale, Dimensione del testo",
+            "Scegli tema (automatico, chiaro, scuro, alto contrasto), colore principale (verde, blu, rosso, arancione, viola) " +
+                "e dimensione del testo. Valgono per l'app e per i widget.", "colori tema scuro chiaro contrasto grandezza caratteri testo widget"),
+        Voce("Entrata e uscita, cassetto ore (ufficio)", "Strumenti › Entrata e uscita; widget Badge",
+            "Solo profilo ufficio. Tocca \"Badge entrata\" o \"Badge uscita\" (nell'app o nel widget) per memorizzare l'ora. " +
+                "L'app calcola a che ora esci e quanto manca. Entrata e uscita si correggono toccando il giorno. " +
+                "Il cassetto ore somma le ore in più o in meno rispetto all'orario giornaliero; con \"Parametri\" cambi " +
+                "orario, pausa, finestra di entrata flessibile e limite. I valori di partenza sono indicativi: controlla il contratto.",
+            "badge timbratura entrata uscita cassetto flessibilità ufficio orario pausa"),
         Voce("Nuovo servizio", "Agenda › + Servizio", "Inserisci inizio, fine, condotta o scorta, treni. L'app controlla i limiti del contratto."),
         Voce("Nuova assenza o riposo", "Agenda › + Assenza",
             "Scegli il tipo e le date dal-al. Se il giorno ha un servizio da turno, il servizio va nel cestino e l'assenza ne prende le ore.", "ferie malattia permesso riposo"),

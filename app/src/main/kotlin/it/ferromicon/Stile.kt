@@ -14,7 +14,7 @@ object Stile {
 
     fun inizializza(ctx: Context) { contesto = ctx.applicationContext }
 
-    private fun c(id: Int): Int = contesto.getColor(id)
+    private fun c(id: Int): Int = Aspetto.colore(contesto, id)
 
     val primario get() = c(R.color.primario)
     val primarioTesto get() = c(R.color.primario_testo)
@@ -23,6 +23,7 @@ object Stile {
     val secondario get() = c(R.color.testo_secondario)
     val linea get() = c(R.color.linea)
     val superficie get() = c(R.color.superficie)
+    val sfondo get() = c(R.color.sfondo)
 
     val ok get() = c(R.color.ok)
     val okChiaro get() = c(R.color.ok_chiaro)
@@ -33,9 +34,7 @@ object Stile {
     val infoChiaro get() = c(R.color.info_chiaro)
     val neutroChiaro get() = c(R.color.neutro_chiaro)
 
-    val scuro: Boolean
-        get() = (contesto.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    val scuro: Boolean get() = Aspetto.scuro(contesto)
 
     private val densita get() = contesto.resources.displayMetrics.density
 

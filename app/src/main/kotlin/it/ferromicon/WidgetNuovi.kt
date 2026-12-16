@@ -155,3 +155,50 @@ class WidgetSettimana : AppWidgetProvider() {
         ids.forEach { gestore.updateAppWidget(it, v) }
     }
 }
+
+/** Widget "Badge" per l'ufficio: tocca entrata o uscita per memorizzare l'ora; mostra quando si può uscire e il cassetto ore. */
+class WidgetBadge : AppWidgetProvider() {
+
+    override fun onReceive(ctx: Context, intent: Intent) {
+        when (intent.action) {
+            AZIONE_ENTRATA, AZIONE_USCITA -> {
+                runCatching {
+                    if (Archivio.caricaTutto(ctx).impostazioni.profiloAttivo == Profilo.UFFICIO)
+                        Archivio.timbra(ctx, intent.action == AZIONE_ENTRATA)
+                }
+                Widget.aggiornaTutti(ctx)
+            }
+            else -> super.onReceive(ctx, intent)
+        }
+    }
+
+    override fun onUpdate(ctx: Context, gestore: AppWidgetManager, ids: IntArray) {
+        val v = RemoteViews(ctx.packageName, R.layout.widget_badge)
+        val dati = runCatching { Archivio.caricaTutto(ctx) }.getOrNull()
+        v.setTextViewText(R.id.w_etichetta, "Badge · ufficio")
+        if (dati == null || dati.impostazioni.profiloAttivo != Profilo.UFFICIO) {
+            v.setTextViewText(R.id.w_titolo, "Solo ufficio")
+            v.setTextViewText(R.id.w_dettaglio, "Questo widget è per il profilo ufficio.")
+            v.setTextViewText(R.id.w_nota, "")
+        } else {
+            val s = Cassetto.stato(LocalDate.now(), java.time.LocalTime.now(), dati.timbrature, dati.impostazioni.ufficio)
+            v.setTextViewText(R.id.w_titolo, s.titolo)
+            v.setTextViewText(R.id.w_dettaglio, s.dettaglio)
+            v.setTextViewText(R.id.w_nota, s.nota)
+        }
+        v.setOnClickPendingIntent(R.id.w_entrata, azione(ctx, AZIONE_ENTRATA, 1))
+        v.setOnClickPendingIntent(R.id.w_uscita, azione(ctx, AZIONE_USCITA, 2))
+        apriApp(ctx, v)
+        ids.forEach { gestore.updateAppWidget(it, v) }
+    }
+
+    private fun azione(ctx: Context, a: String, codice: Int) = PendingIntent.getBroadcast(
+        ctx, codice, Intent(ctx, WidgetBadge::class.java).apply { action = a },
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    companion object {
+        const val AZIONE_ENTRATA = "it.ferromicon.BADGE_ENTRATA"
+        const val AZIONE_USCITA = "it.ferromicon.BADGE_USCITA"
+    }
+}

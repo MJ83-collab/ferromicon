@@ -67,11 +67,17 @@ object ImpostazioniExtra {
             }
         })
 
+        col.addView(etichetta(a, "Tema"))
+        col.addView(scelta(a, Aspetto.TEMI, Extra.tema(a)) { i -> Extra.impostaTema(a, i); Widget.aggiornaTutti(a); a.recreate() })
+        col.addView(etichetta(a, "Colore principale"))
+        col.addView(scelta(a, Aspetto.ACCENTI, Extra.accento(a)) { i -> Extra.impostaAccento(a, i); Widget.aggiornaTutti(a); a.recreate() })
+        col.addView(nota(a, "Tema, colore e dimensione del testo valgono per l'app e per i widget."))
         col.addView(etichetta(a, "Dimensione del testo"))
         val scale = listOf(1f, 1.15f, 1.3f)
         col.addView(scelta(a, listOf("Normale", "Grande (115%)", "Molto grande (130%)"),
             scale.indexOfFirst { it == Extra.scalaTesto(a) }.coerceAtLeast(0)) { i ->
             Extra.impostaScalaTesto(a, scale[i])
+            Widget.aggiornaTutti(a)
             a.recreate()
         })
     }

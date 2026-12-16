@@ -19,13 +19,14 @@ internal fun apriApp(ctx: Context, views: RemoteViews) {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
     views.setOnClickPendingIntent(R.id.widget_radice, pi)
+    Aspetto.widget(ctx, views)
 }
 
 /** Aggiorna tutti i widget di Ferromicon (chiamato a ogni salvataggio dei dati). */
 object Widget {
     fun aggiornaTutti(ctx: Context) {
         listOf(WidgetProssimo::class.java, WidgetMese::class.java, WidgetOggi::class.java, WidgetRiposo::class.java, WidgetNetto::class.java,
-            WidgetTreno::class.java, WidgetOre::class.java, WidgetFerie::class.java, WidgetSettimana::class.java).forEach { classe ->
+            WidgetTreno::class.java, WidgetBadge::class.java, WidgetOre::class.java, WidgetFerie::class.java, WidgetSettimana::class.java).forEach { classe ->
             val gestore = AppWidgetManager.getInstance(ctx)
             val ids = gestore.getAppWidgetIds(ComponentName(ctx, classe))
             if (ids.isNotEmpty()) {

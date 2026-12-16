@@ -28,6 +28,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".TimbratureActivity"
+            android:exported="false"
+            android:label="Entrata e uscita" />
+
+        <activity
             android:name=".GuidaActivity"
             android:exported="false" />
 
@@ -335,6 +340,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_settimana_info" />
+        </receiver>
+    
+        <receiver
+            android:name=".WidgetBadge"
+            android:exported="false"
+            android:label="Badge entrata e uscita (ufficio)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_badge_info" />
         </receiver>
     </application>
 
