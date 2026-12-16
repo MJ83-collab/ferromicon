@@ -129,7 +129,7 @@
     if (opz.cedolini) tipi.push("Cedolino");
     if (opz.cu) tipi.push("CU");
     if (!tipi.length) { stato("Scegli almeno Cedolini o CU."); A.finito(0, 0, 0, false); return; }
-    // Periodo scelto: anno e mese di inizio e di fine (tredicesima e quattordicesima seguono l'anno)
+    // Periodo scelto: anno e mese di inizio e di fine (13esima = mese 13 e 14esima = mese 14, dopo dicembre)
     const dentro = (anno, mese) => {
       if (opz.tutto) return true;
       const k = anno * 100 + mese;
@@ -165,7 +165,7 @@
             for (const mese of MESI.filter(m => trova(m))) {
               if (fermato) break;
               const n = String(MESI.indexOf(mese) + 1).padStart(2, "0");
-              if (MESI.indexOf(mese) < 12 ? !dentro(+anno, +n) : !annoDentro(+anno)) continue;
+              if (!dentro(+anno, +n)) continue; // 13esima = 13, 14esima = 14: seguono dicembre dello stesso anno
               const perc = [anno, `${n} ${mese}`], nome = `Cedolino_${anno}_${n}_${mese}.pdf`;
               if (esiste(perc, nome)) { conti.gia++; aggiorna(); continue; }
               await clicca(mese);
