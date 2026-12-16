@@ -44,4 +44,31 @@ class OreAssenzeTest {
         assertEquals(372L + 360, c.mese)
         assertEquals(372L + 360, c.anno)
     }
+
+    @Test fun oreAManoRestanoDopoNuovoCalendario() {
+        val d0 = Dati(emptyList(), listOf(Assenza(1, giorno, TipoAssenza.DISPONIBILITA, "turno")))
+        val d1 = Rigenera.oreAMano(d0, 1, 372)
+        assertEquals(372L, Analisi.minutiAssenza(d1.assenze.single(), Profilo.CAPOTRENO))
+        val d2 = Rigenera.calendario(d1, emptyList(), listOf(Assenza(9, giorno, TipoAssenza.DISPONIBILITA, "turno")), giorno)
+        assertEquals(listOf(1L), d2.assenze.map { it.id })
+    }
+
+    @Test fun leggiOre() {
+        assertEquals(372, Rigenera.leggiOre("6:12")); assertEquals(372, Rigenera.leggiOre("612"))
+        assertEquals(456, Rigenera.leggiOre("7.36")); assertEquals(null, Rigenera.leggiOre("25:00"))
+    }
+
+    @Test fun ferieDelPeriodoPrendonoOreDelTurno() {
+        val lun = LocalDate.of(2027, 3, 8)
+        val cal = CalendarioTurnoAgenti("T", "Scorta", lun, lun.plusDays(6),
+            listOf(RigaAgente(1, "X", "0000000", listOf("R", "T1", "T1", "D", "T1", "GRS", "R"), 0)), 1)
+        val g = GiornataDefinita("T", "Scorta", "1", TipoGiorno.FERIALE, java.time.LocalTime.of(6, 0), java.time.LocalTime.of(12, 12),
+            372, 0, 0, false, 0, false, emptyList())
+        val gen = CalendarioAgente.genera(cal, cal.righe[0], listOf(g), lun, lun.plusDays(6),
+            listOf(PeriodoFerie("Estivo X", lun, lun.plusDays(6))), 1)
+        val ferie = gen.assenze.filter { it.tipo == TipoAssenza.FERIE }.associate { it.data.dayOfWeek.value to it.minuti }
+        assertEquals(mapOf(2 to 372, 3 to 372, 4 to 0, 5 to 372), ferie)
+        val d = Dati(emptyList(), gen.assenze, Impostazioni(profilo = Profilo.CAPOTRENO))
+        assertEquals(372L * 3 + 456, Riepilogo.contatori(d, lun, YearMonth.from(lun)).settimana)
+    }
 }

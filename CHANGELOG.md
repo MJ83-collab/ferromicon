@@ -2,6 +2,8 @@
 
 ## 0.0.44 (versionCode 44)
 - Agenda: riquadro "Ore" con ore lavorate della settimana, del mese e dell'anno (servizi e assenze).
+- Ferie dei periodi estivi e invernali (lettere) dal calendario agenti: ogni giornata di ferie vale le ore della giornata di turno che sostituisce, e i contatori si aggiornano. Disponibilità: 7 h 36'.
+- Agenda: ogni assenza mostra le ore contate; tocca e "Modifica ore" per cambiarle a mano (poi un nuovo calendario non le cambia).
 - Assenze (ferie, permessi, malattia) su una giornata di turno: contano le ore della giornata prevista per capotreno e macchinista; per l'ufficio restano 7 h 36'.
 
 ## 0.0.43 (versionCode 43)

@@ -113,6 +113,8 @@ object Archivio {
         Rigenera.assenzeSuGiorni(d, da, a, tipo, note, System.currentTimeMillis(), LocalDateTime.now())
     }
 
+    fun oreAssenza(ctx: Context, id: Long, minuti: Int) = modifica(ctx) { Rigenera.oreAMano(it, id, minuti) }
+
     /** Sposta l'assenza nel cestino. */
     fun eliminaAssenza(ctx: Context, id: Long) = modifica(ctx) { it.eliminaAssenza(id, LocalDateTime.now()) }
 

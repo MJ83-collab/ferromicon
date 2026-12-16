@@ -844,18 +844,42 @@ class MainActivity : Activity() {
 
     private fun rigaAssenza(a: Assenza) {
         val festivo = Festivi.nome(a.data)?.let { " · $it" } ?: ""
+        val profilo = Archivio.caricaTutto(this).impostazioni.profiloAttivo
+        val conOre = Analisi.valorizzata(a)
+        val oreTesto = if (!conOre) "" else " · " + ore(Analisi.minutiAssenza(a, profilo)) +
+            if (profilo != Profilo.UFFICIO && a.minuti <= 0) " (7:36)" else ""
         voce(
-            "${a.tipo.simbolo} ${fmtGiorno.format(a.data)}  ${a.tipo.etichetta}$festivo" +
+            "${a.tipo.simbolo} ${fmtGiorno.format(a.data)}  ${a.tipo.etichetta}$festivo$oreTesto" +
                 (if (a.note.isBlank()) "" else "\n    ${a.note}"),
             Stile.primario
         ) {
-            AlertDialog.Builder(this)
+            val b = AlertDialog.Builder(this)
                 .setTitle("${a.tipo.etichetta} · ${fmtGiornoLungo.format(a.data)}")
-                .setMessage(a.note.ifBlank { "Nessuna nota." })
+                .setMessage(a.note.ifBlank { "Nessuna nota." } +
+                    if (conOre) "\n\nOre contate: ${ore(Analisi.minutiAssenza(a, profilo))}" else "")
                 .setPositiveButton("Elimina") { _, _ -> eliminaConAnnulla(assenza = a) }
                 .setNegativeButton("Chiudi", null)
-                .show()
+            if (conOre && profilo != Profilo.UFFICIO) b.setNeutralButton("Modifica ore") { _, _ -> modificaOreAssenza(a, profilo) }
+            b.show()
         }
+    }
+
+    /** Ore dell'assenza scritte a mano (es. disponibilità usata con una giornata diversa da 7:36). */
+    private fun modificaOreAssenza(a: Assenza, profilo: Profilo) {
+        val campo = EditText(this).apply {
+            hint = "Es. 6:12"
+            setText(ore(Analisi.minutiAssenza(a, profilo)))
+            inputType = android.text.InputType.TYPE_CLASS_DATETIME or android.text.InputType.TYPE_DATETIME_VARIATION_TIME
+        }
+        AlertDialog.Builder(this).setTitle("Ore di ${fmtGiornoLungo.format(a.data)}")
+            .setMessage("Scrivi ore e minuti (es. 6:12). Un nuovo calendario non le cambierà più.")
+            .setView(campo)
+            .setPositiveButton("Salva") { _, _ ->
+                val m = Rigenera.leggiOre(campo.text.toString())
+                if (m == null) Toast.makeText(this, "Ore non valide: scrivi come 6:12.", Toast.LENGTH_LONG).show()
+                else { Archivio.oreAssenza(this, a.id, m); aggiorna() }
+            }
+            .setNegativeButton("Annulla", null).show()
     }
 
     private fun voce(testo: String, colore: Int? = null, lungo: (() -> Unit)? = null, click: () -> Unit) {
