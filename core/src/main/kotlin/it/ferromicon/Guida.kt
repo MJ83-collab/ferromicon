@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.53"
+    const val VERSIONE = "0.0.54"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -31,6 +31,12 @@ object Guida {
         Voce("Tema, colori e testo", "Impostazioni › Tema, Colore principale, Dimensione del testo",
             "Scegli tema (automatico, chiaro, scuro, alto contrasto), colore principale (verde, blu, rosso, arancione, viola) " +
                 "e dimensione del testo. Valgono per l'app e per i widget.", "colori tema scuro chiaro contrasto grandezza caratteri testo widget"),
+        Voce("Premio biglietti (capotreno)", "Strumenti › Premio biglietti; widget Premio biglietti",
+            "Solo profilo capotreno. Con \"Aggiungi un versamento\" scrivi data, totale emesso e premio (se lasci vuoto il premio, " +
+                "l'app propone il 25% del totale). Vedi il totale del mese e dell'anno e il confronto con le voci del premio nel " +
+                "cedolino importato (1A28, 1A86, 1A87, 1A99). Tocca un versamento per correggerlo o cancellarlo. " +
+                "Gli importi sono quelli che scrivi tu: verifica sempre sulle fonti ufficiali.",
+            "premio biglietti versamento emessi bordo capotreno 1A86 1A28 1A87 1A99 widget"),
         Voce("Entrata e uscita, cassetto ore (ufficio)", "Strumenti › Entrata e uscita; widget Badge",
             "Solo profilo ufficio. Tocca \"Badge entrata\" o \"Badge uscita\" (nell'app o nel widget) per memorizzare l'ora. " +
                 "L'app calcola a che ora esci e quanto manca. Entrata e uscita si correggono toccando il giorno. " +

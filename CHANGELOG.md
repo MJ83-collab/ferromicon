@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.54 (versionCode 54)
+- Capotreno: nuova sezione "Premio biglietti" (Strumenti). Ogni versamento ha data, totale emesso e premio (se lasci vuoto il premio, l'app propone il 25% del totale). Totali del mese e dell'anno, confronto con le voci del premio nel cedolino importato, nuovo widget "Premio biglietti".
+
 ## 0.0.53 (versionCode 53)
 - Scarica cedolini e CU: i menu del periodo includono 13esima e 14esima (dopo dicembre) e si possono toccare anche con "Tutto il periodo" attivo, che si spegne da solo. "Solo quest'anno" comprende 13esima e 14esima.
 

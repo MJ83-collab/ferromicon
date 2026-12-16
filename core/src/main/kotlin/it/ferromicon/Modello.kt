@@ -386,7 +386,9 @@ data class Dati(
     /** Cartellini SAP letti dai PDF: uno per mese. */
     val cartellini: List<CartellinoSap> = emptyList(),
     /** Entrate e uscite (badge) del profilo ufficio. */
-    val timbrature: List<Timbratura> = emptyList()
+    val timbrature: List<Timbratura> = emptyList(),
+    /** Versamenti dei biglietti emessi a bordo (capotreno). */
+    val versamenti: List<Versamento> = emptyList()
 ) {
     /** Sposta un servizio nel cestino. */
     fun eliminaServizio(id: Long, adesso: LocalDateTime): Dati {

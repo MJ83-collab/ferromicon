@@ -34,6 +34,11 @@
             android:label="Entrata e uscita" />
 
         <activity
+            android:name=".VersamentiActivity"
+            android:exported="false"
+            android:label="Premio biglietti" />
+
+        <activity
             android:name=".GuidaActivity"
             android:exported="false" />
 
@@ -317,6 +322,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_ore_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetPremio"
+            android:exported="false"
+            android:label="Premio biglietti">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_premio_info" />
         </receiver>
 
         <receiver
