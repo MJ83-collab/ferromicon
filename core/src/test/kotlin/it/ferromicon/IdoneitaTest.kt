@@ -26,4 +26,22 @@ class IdoneitaTest {
             Assenza(2, g(3, 16), TipoAssenza.FERIE, "", 372)), imp)
         assertEquals(372L + 456, Riepilogo.contatori(d, g(3, 16), YearMonth.of(2027, 3)).mese)
     }
+
+    @Test fun ferieALettereNonValgonoDaInidoneo() {
+        val d = Dati(emptyList(), listOf(
+            Assenza(1, g(3, 14), TipoAssenza.FERIE, "Estivo D"),
+            Assenza(2, g(3, 20), TipoAssenza.FERIE, "Estivo D"),
+            Assenza(3, g(3, 21), TipoAssenza.FERIE, ""),
+            Assenza(4, g(6, 2), TipoAssenza.FERIE, "Invernale A (x)")), imp)
+        assertEquals(listOf(1L, 3L, 4L), Rigenera.togliFerieDaInidoneo(d).assenze.map { it.id })
+    }
+
+    @Test fun calendarioSenzaFerieNeiGiorniDaInidoneo() {
+        val lun = LocalDate.of(2027, 3, 8)
+        val cal = CalendarioTurnoAgenti("T", "Scorta", lun, lun.plusDays(6),
+            listOf(RigaAgente(1, "X", "0000000", listOf("R", "T1", "T1", "T1", "T1", "GRS", "R"), 0)), 1)
+        val gen = CalendarioAgente.genera(cal, cal.righe[0], emptyList(), lun, lun.plusDays(6),
+            listOf(PeriodoFerie("Estivo X", lun, lun.plusDays(6))), 1, null) { !it.isBefore(lun.plusDays(3)) }
+        assertEquals(listOf(9, 10), gen.assenze.filter { it.tipo == TipoAssenza.FERIE }.map { it.data.dayOfMonth })
+    }
 }

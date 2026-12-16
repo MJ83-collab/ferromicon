@@ -406,8 +406,11 @@ class AgenteActivity : Activity() {
         val da = if (oggi.isAfter(cal.dal)) oggi else cal.dal
         val giornate = AgentiArchivio.caricaGiornate(this)
         val ferie = ferieScelte(cal, da)
+        val impUtente = Archivio.caricaTutto(this).impostazioni
+        val inidoneo = { g: LocalDate -> impUtente.profiloIl(g) == Profilo.UFFICIO }
         val gen = CalendarioAgente.genera(cal, t.riga, giornate, da, fino, ferie, System.currentTimeMillis(),
-            AgentiArchivio.caricaRotativo(this))
+            AgentiArchivio.caricaRotativo(this), inidoneo)
+        val conInidoneita = generateSequence(da) { it.plusDays(1) }.takeWhile { !it.isAfter(fino) }.any(inidoneo)
 
         val messaggio = buildString {
             append("${t.riga.nome} (${t.riga.cid}) · turno ${cal.turno}\n")
@@ -416,7 +419,9 @@ class AgenteActivity : Activity() {
             append("• ${gen.assenze.count { it.tipo.riposo }} giorni di riposo\n")
             append("• ${gen.assenze.count { it.tipo == TipoAssenza.DISPONIBILITA }} disponibilità\n")
             if (gen.giorniFerie > 0) append("• ${gen.giorniFerie} giorni di ferie (${ferie.joinToString { it.nome }})\n")
-            if (ferie.isNotEmpty() && gen.giorniFerie == 0)
+            if (ferie.isNotEmpty() && conInidoneita)
+                append("• Nei giorni da inidoneo le ferie a lettere non valgono: le ferie le metti tu.\n")
+            if (ferie.isNotEmpty() && gen.giorniFerie == 0 && !conInidoneita)
                 append("• Nessun giorno di ferie: nel periodo scelto non trovo un riposo.\n")
             if (gen.finoA.isBefore(fino))
                 append("\n⚠ Arrivo solo fino al ${fmt.format(gen.finoA)}: " +

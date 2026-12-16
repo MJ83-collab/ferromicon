@@ -76,7 +76,8 @@ object Guida {
         Voce("Idoneità (inidoneo temporaneo o definitivo)", "Impostazioni › Idoneità",
             "Tocca \"Inidoneo temporaneo dal…\" e scegli la data: da quel giorno l'app conta come ufficio (7:36). " +
                 "Quando torni idoneo tocca \"Di nuovo idoneo dal…\", scegli capotreno o macchinista e la data. " +
-                "Se diventa definitiva tocca \"Inidoneo definitivo dal…\": resti ufficio. I mesi passati restano con il profilo di allora. Poi tocca Salva.",
+                "Se diventa definitiva tocca \"Inidoneo definitivo dal…\": resti ufficio. I mesi passati restano con il profilo di allora. " +
+                "Da inidoneo le ferie a lettere (estive e invernali) non valgono: si tolgono dall'agenda e le ferie le metti tu. Poi tocca Salva.",
             "inidoneo idoneo inidoneità idoneità ufficio profilo"),
         Voce("Impostazioni", "Home › Impostazioni", "Profilo (capotreno, macchinista, ufficio), CID, nome, impianto, livello, ferie e permessi spettanti.", "cid profilo impianto")
     )

@@ -124,7 +124,9 @@ object CalendarioAgente {
         fino: LocalDate,
         ferie: List<PeriodoFerie>,
         idIniziale: Long,
-        rotativo: Rotativo? = null
+        rotativo: Rotativo? = null,
+        /** Giorni da inidoneo (ufficio): le ferie a lettere non valgono, le ferie si mettono a mano. */
+        inidoneo: (LocalDate) -> Boolean = { false }
     ): CalendarioGenerato {
         val codici = LinkedHashMap<LocalDate, String>()
         var d = if (da.isBefore(calendario.dal)) calendario.dal else da
@@ -140,7 +142,7 @@ object CalendarioAgente {
         }
         val estesa = ultimo.isAfter(calendario.dal.plusDays(agente.codici.size - 1L))
 
-        val giorniFerie = ferie.flatMap { PeriodiFerie.giorniDiFerie(codici, it).toList() }.toSet()
+        val giorniFerie = ferie.flatMap { PeriodiFerie.giorniDiFerie(codici, it).toList() }.filterNot(inidoneo).toSet()
         val profilo = if (calendario.profilo.equals("Condotta", true)) Profilo.MACCHINISTA else Profilo.CAPOTRENO
 
         val servizi = ArrayList<Servizio>()

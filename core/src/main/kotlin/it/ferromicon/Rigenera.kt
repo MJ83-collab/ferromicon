@@ -79,6 +79,15 @@ object Rigenera {
             note = if (a.note.contains(ORE_A_MANO)) a.note else listOf(a.note, ORE_A_MANO).filter { it.isNotBlank() }.joinToString(" · "))
     })
 
+    /** Ferie a lettere (estive e invernali) generate dal calendario agenti. */
+    fun feriaProgrammata(a: Assenza) = a.tipo == TipoAssenza.FERIE &&
+        (a.note.startsWith("Estivo ") || a.note.startsWith("Invernale")) && !a.note.contains(ORE_A_MANO)
+
+    /** Da inidoneo (ufficio) le ferie a lettere non valgono: si tolgono dall'agenda nei giorni da ufficio. */
+    fun togliFerieDaInidoneo(d: Dati): Dati = d.copy(assenze = d.assenze.filterNot {
+        feriaProgrammata(it) && d.impostazioni.profiloIl(it.data) == Profilo.UFFICIO
+    })
+
     /** Riposi (GRS e RIP) di un anno per la sequenza A–G. */
     fun riposiAnno(sequenza: Char, anno: Int): List<Pair<LocalDate, TipoAssenza>> =
         generateSequence(LocalDate.of(anno, 1, 1)) { it.plusDays(1) }.takeWhile { it.year == anno }

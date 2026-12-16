@@ -94,7 +94,8 @@ class FerieActivity : Activity() {
                     dati.copy(impostazioni = dati.impostazioni.copy(letteraGruppoFerie = l)))
                 val lettera = FerieInvernali.letteraPerAnno(l, a)
                 val periodo = FerieInvernali.invernale(lettera, a)
-                esito.text = if (periodo != null)
+                esito.text = (if (dati.impostazioni.profiloIl(LocalDate.of(a, 12, 31)) == Profilo.UFFICIO)
+                    "Da inidoneo (ufficio) le ferie a lettere non valgono: le ferie le metti tu.\n\n" else "") + if (periodo != null)
                     "Nel $a il gruppo è $lettera: ${periodo.nome}, dal ${fmtData.format(periodo.da)} al ${fmtData.format(periodo.a)}."
                 else
                     "Nel $a il gruppo è $lettera. Le date del periodo invernale $a/${a + 1} non sono ancora inserite: " +

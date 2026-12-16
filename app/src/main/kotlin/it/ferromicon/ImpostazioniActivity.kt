@@ -96,7 +96,8 @@ class ImpostazioniActivity : Activity() {
         val cambi = imp.cambiProfilo.toMutableList()
         col.addView(etichetta("Idoneità"))
         col.addView(nota("Inidoneo temporaneo o definitivo: da quella data l'app conta come ufficio (7:36). " +
-            "Di nuovo idoneo: da quella data torni capotreno o macchinista. I mesi passati restano come erano. Poi tocca Salva."))
+            "Di nuovo idoneo: da quella data torni capotreno o macchinista. I mesi passati restano come erano. " +
+            "Da inidoneo le ferie a lettere non valgono: le ferie le metti tu quando puoi. Poi tocca Salva."))
         val storico = TextView(this).apply { textSize = 14f }
         fun aggiornaStorico() {
             val oggi = imp.copy(cambiProfilo = cambi.sortedBy { it.dal }).profiloIl(LocalDate.now(),
@@ -383,6 +384,14 @@ class ImpostazioniActivity : Activity() {
                         notturnoMinuti = oreAMinuti(notturno.text.toString(), 420)
                     )
                 ))
+                // Da inidoneo le ferie a lettere non valgono: si tolgono quelle già in agenda nei giorni da ufficio.
+                Archivio.caricaTutto(this@ImpostazioniActivity).let { d ->
+                    val nuovo = Rigenera.togliFerieDaInidoneo(d)
+                    if (nuovo.assenze.size != d.assenze.size) {
+                        Archivio.copiaDiSicurezza(this@ImpostazioniActivity)
+                        Archivio.salvaTutto(this@ImpostazioniActivity, nuovo)
+                    }
+                }
                 Toast.makeText(this@ImpostazioniActivity,
                     if (Profilo.values()[profiloScelto.selectedItemPosition] != (imp.profilo ?: Profilo.MACCHINISTA))
                         "Profilo cambiato: i servizi già in agenda restano invariati" else "Impostazioni salvate",
