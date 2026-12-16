@@ -18,9 +18,8 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 /**
- * Abilitazioni del macchinista: linee e tipi di treno (materiale rotabile).
- * Per ogni voce mostra la data dell'ultimo viaggio e segnala quelle da rinnovare oltre la soglia.
- * Per un tipo di treno la data viene dai servizi registrati con quel materiale; per una linea si inserisce a mano.
+ * Abilitazioni: tratte (capotreno e macchinista, 365 giorni), tipi di treno e patente B1 (macchinista).
+ * Per le tratte la data viene dai servizi fatti in agenda (o a mano) e si confronta con il turno scaricato.
  */
 class AbilitazioniActivity : Activity() {
 
@@ -30,6 +29,9 @@ class AbilitazioniActivity : Activity() {
     private val macchineBox = LinkedHashMap<String, CheckBox>()
     private val info = HashMap<String, TextView>()
     private val manuale = HashMap<String, LocalDate>()
+    private val trattePers = HashMap<String, Tratta>()
+    private var patente: LocalDate? = null
+    private lateinit var patenteRiga: TextView
     private val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,21 +40,30 @@ class AbilitazioniActivity : Activity() {
         dati = Archivio.caricaTutto(this)
         val imp = dati.impostazioni
         manuale.putAll(imp.ultimoViaggio)
+        imp.tratte.forEach { trattePers[it.nome] = it }
+        patente = imp.scadenzaPatenteB1
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
         col.addView(TextView(this).apply {
-            text = "Spunta le abilitazioni che possiedi. Sotto ogni voce c'è la data dell'ultimo viaggio: " +
-                "tocca la riga per inserirla a mano."
+            text = "Spunta le abilitazioni che possiedi. Sotto ogni voce c'è l'ultimo viaggio: " +
+                "tocca la riga per inserirlo a mano o per cambiare le stazioni della tratta."
             textSize = 14f
         })
+        if (imp.profiloAttivo == Profilo.MACCHINISTA) {
+            col.addView(TextView(this).apply { text = "Patente B1"; textSize = 17f; setPadding(0, dp(18), 0, dp(6)) })
+            patenteRiga = TextView(this).apply { textSize = 14f }
+            col.addView(patenteRiga)
+            col.addView(Button(this).apply { text = "Imposta la data di scadenza (anche dopo il rinnovo)"; setOnClickListener { scegliPatente() } })
+            mostraPatente()
+        }
         soglia = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             setText(imp.giorniSogliaAbilitazioni.toString())
             hint = "Giorni"
         }
-        col.addView(TextView(this).apply { text = "Rinnova dopo quanti giorni senza viaggi"; setPadding(0, dp(12), 0, 0) })
+        col.addView(TextView(this).apply { text = "Tipi di treno: rinnova dopo quanti giorni senza viaggi"; setPadding(0, dp(12), 0, 0) })
         col.addView(soglia)
         soglia.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -60,9 +71,11 @@ class AbilitazioniActivity : Activity() {
             override fun afterTextChanged(s: android.text.Editable?) { aggiornaTutte() }
         })
         sezione(col, "Tipi di treno (macchine)", MACCHINE_BASE, imp.abilitazioniMacchine, macchineBox, "M")
-        sezione(col, "Linee", LINEE_BASE, imp.abilitazioniLinee, lineeBox, "L")
+        if (imp.profiloAttivo != Profilo.UFFICIO) sezione(col, "Tratte (si perde dopo 365 giorni senza farla)",
+            Abilitazioni.TRATTE_TRENORD.map { it.nome }, imp.abilitazioniLinee, lineeBox, "L")
         col.addView(TextView(this).apply {
-            text = "Elenco linee ricavato dalle pagine Trenord e da fonti pubbliche: controllalo e aggiungi le tue."
+            text = "Tratte dai quadri dell'orario Trenord. Il conteggio riparte ogni volta che fai la tratta (andata o ritorno). " +
+                "Aggiungi la tua scrivendo \"Stazione X-Stazione Y\". Verifica sempre le abilitazioni sulle fonti ufficiali."
             textSize = 12f
             setPadding(0, dp(12), 0, 0)
         })
@@ -103,7 +116,7 @@ class AbilitazioniActivity : Activity() {
         val riga = TextView(this).apply {
             textSize = 13f
             setPadding(dp(32), 0, dp(8), dp(8))
-            setOnClickListener { scegliData(prefisso, nome) }
+            setOnClickListener { if (prefisso == "L") menuTratta(nome) else scegliData(prefisso, nome) }
         }
         mappa[nome] = box
         info["$prefisso:$nome"] = riga
@@ -125,8 +138,19 @@ class AbilitazioniActivity : Activity() {
         return listOfNotNull(a, b).maxOrNull()
     }
 
+    private fun tratta(nome: String): Tratta = trattePers[nome]
+        ?: Abilitazioni.TRATTE_TRENORD.firstOrNull { it.nome == nome }
+        ?: Tratta(nome, nome.split('-').map { it.trim() }.filter { it.isNotEmpty() })
+
     private fun aggiorna(prefisso: String, nome: String) {
         val riga = info["$prefisso:$nome"] ?: return
+        if (prefisso == "L") {
+            val t = tratta(nome)
+            val adesso = java.time.LocalDateTime.now()
+            val ultima = listOfNotNull(manuale["L:$nome"], Abilitazioni.ultimaFatta(dati.servizi, t, adesso)).maxOrNull()
+            riga.text = "${t.stazioni.joinToString(" – ")}\n" + Abilitazioni.stato(ultima, Abilitazioni.prossimaPrevista(dati.servizi, t, adesso), LocalDate.now())
+            return
+        }
         val d = ultimo(prefisso, nome)
         val limite = soglia.text.toString().toIntOrNull() ?: 90
         riga.text = if (d == null) {
@@ -151,12 +175,56 @@ class AbilitazioniActivity : Activity() {
         }, oggi.year, oggi.monthValue - 1, oggi.dayOfMonth).show()
     }
 
+    private fun menuTratta(nome: String) {
+        android.app.AlertDialog.Builder(this).setTitle(nome)
+            .setItems(arrayOf("Inserisci a mano l'ultima volta fatta", "Cambia le stazioni (da, intermedie, a)", "Togli la data a mano")) { _, i ->
+                when (i) {
+                    0 -> scegliData("L", nome)
+                    1 -> modificaStazioni(nome)
+                    2 -> { manuale.remove("L:$nome"); aggiorna("L", nome) }
+                }
+            }.show()
+    }
+
+    private fun modificaStazioni(nome: String) {
+        val campo = EditText(this).apply {
+            setText(tratta(nome).stazioni.joinToString(" - ")); hint = "Varese - Gallarate - Milano"
+        }
+        android.app.AlertDialog.Builder(this).setTitle("Stazioni della tratta")
+            .setMessage("Scrivi le stazioni dalla prima all'ultima, separate da un trattino. Vale andata e ritorno.")
+            .setView(campo)
+            .setPositiveButton("Salva") { _, _ ->
+                val st = campo.text.toString().split('-').map { it.trim() }.filter { it.isNotEmpty() }
+                if (st.size < 2) Toast.makeText(this, "Servono almeno due stazioni", Toast.LENGTH_SHORT).show()
+                else { trattePers[nome] = Tratta(nome, st); aggiorna("L", nome) }
+            }
+            .setNeutralButton("Ripristina") { _, _ -> trattePers.remove(nome); aggiorna("L", nome) }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun mostraPatente() {
+        val p = patente
+        patenteRiga.text = if (p == null) "Scadenza non impostata. Avvisi 2 mesi, 1 mese e 1 settimana prima." else {
+            val g = ChronoUnit.DAYS.between(LocalDate.now(), p)
+            "Scade il ${fmt.format(p)} " + (if (g < 0) "(SCADUTA)" else "(tra $g giorni)") +
+                ". Avvisi 2 mesi, 1 mese e 1 settimana prima."
+        }
+    }
+
+    private fun scegliPatente() {
+        val d = patente ?: LocalDate.now().plusYears(1)
+        DatePickerDialog(this, { _, y, m, g -> patente = LocalDate.of(y, m + 1, g); mostraPatente() },
+            d.year, d.monthValue - 1, d.dayOfMonth).show()
+    }
+
     private fun salva() {
         val imp = Archivio.caricaTutto(this).impostazioni
         Archivio.salvaImpostazioni(this, imp.copy(
-            abilitazioniLinee = lineeBox.filterValues { it.isChecked }.keys.toList(),
+            abilitazioniLinee = if (lineeBox.isEmpty()) imp.abilitazioniLinee else lineeBox.filterValues { it.isChecked }.keys.toList(),
             abilitazioniMacchine = macchineBox.filterValues { it.isChecked }.keys.toList(),
             ultimoViaggio = manuale.toMap(),
+            tratte = trattePers.values.toList(),
+            scadenzaPatenteB1 = patente,
             giorniSogliaAbilitazioni = soglia.text.toString().toIntOrNull() ?: 90
         ))
         Toast.makeText(this, "Abilitazioni salvate", Toast.LENGTH_SHORT).show()
@@ -169,12 +237,5 @@ class AbilitazioniActivity : Activity() {
         /** Tipi di treno già noti; se ne servono altri si aggiungono dalla schermata. */
         private val MACCHINE_BASE = listOf("TSR", "Coradia", "Caravaggio", "Vivalto")
 
-        /** Linee ricavate dalle pagine Trenord (linee S, R, RE, aeroportuali) e da fonti pubbliche. */
-        private val LINEE_BASE = listOf(
-            "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S11", "S12", "S13", "S19", "S31",
-            "RE1", "RE2", "Malpensa Express",
-            "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R11", "R12", "R13", "R14", "R15", "R16", "R17",
-            "R24", "R25", "R27", "R28", "R31", "R32", "R33", "R36", "R37", "R38", "R39", "R40", "R41"
-        )
     }
 }

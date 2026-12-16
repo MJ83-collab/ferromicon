@@ -249,7 +249,7 @@ class MainActivity : Activity() {
             Strumento("🧮", "Cartellino SAP", "Importa il PDF: timbrature e flessibilità", 41)
         ),
         "Orari e rubrica" to listOf(
-            Strumento("🎫", "Abilitazioni", "Linee e tipi di treno per cui sei abilitato", 43),
+            Strumento("🎫", "Abilitazioni", "Tratte (365 giorni), tipi di treno, patente B1", 43),
             Strumento("🔎", "Cerca treno", "Cronologia per numero: mesi e turni", 44),
             Strumento("🪪", "Cerca CID", "Nome e impianto da un elenco importato", 45),
             Strumento("🚆", "Orario Azienda", "Treni e fermate", 13),

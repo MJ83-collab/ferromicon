@@ -1,0 +1,69 @@
+package it.ferromicon
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class AbilitazioniTest {
+    private val varese = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("165") }
+    private val g = LocalDate.of(2027, 3, 10)
+    private fun riga(da: String, a: String, tipo: TipoRiga = TipoRiga.SCORTA) =
+        RigaTreno("1", da, a, g.atTime(8, 0), g.atTime(9, 0), tipo)
+    private fun serv(d: LocalDate, righe: List<RigaTreno>, origine: String = "") =
+        Servizio(d.toEpochDay(), Turno(d.atTime(7, 0), d.atTime(14, 0), Profilo.CAPOTRENO), righe = righe, origineTurno = origine)
+
+    @Test fun catalogoLetto() {
+        assertEquals(listOf("Porto Ceresio", "Varese", "Gallarate", "Milano"), varese.stazioni)
+        assertTrue(Abilitazioni.TRATTE_TRENORD.size > 50)
+    }
+
+    @Test fun percorsoInEntrambiISensi() {
+        assertTrue(Abilitazioni.percorre(riga("Varese", "Milano P.ta Garibaldi"), varese))
+        assertTrue(Abilitazioni.percorre(riga("Milano Centrale", "Gallarate"), varese))
+        assertFalse(Abilitazioni.percorre(riga("Varese", "Varese"), varese))
+        assertFalse(Abilitazioni.percorre(riga("Como", "Milano"), varese))
+        assertFalse(Abilitazioni.percorre(riga("Varese", "Milano", TipoRiga.VETTURA), varese))
+    }
+
+    @Test fun fattoEPrevisto() {
+        val adesso = g.atTime(20, 0)
+        val servizi = listOf(
+            serv(g.minusDays(10), listOf(riga("Varese", "Milano"))),
+            serv(g.minusDays(3), listOf(riga("Como", "Milano"))),
+            serv(g.plusDays(5), listOf(riga("Gallarate", "Varese")), origine = "4"),
+            serv(g.plusDays(2), listOf(riga("Gallarate", "Varese")))  // inserito a mano, non dal turno
+        )
+        assertEquals(g.minusDays(10), Abilitazioni.ultimaFatta(servizi, varese, adesso))
+        assertEquals(g.plusDays(5), Abilitazioni.prossimaPrevista(servizi, varese, adesso))
+        assertNull(Abilitazioni.ultimaFatta(emptyList(), varese, adesso))
+    }
+
+    @Test fun scadenzaEAvvisi() {
+        val scad = Abilitazioni.scadenzaTratta(LocalDate.of(2027, 1, 15))
+        assertEquals(LocalDate.of(2028, 1, 15), scad)
+        assertEquals(listOf(LocalDate.of(2027, 11, 15), LocalDate.of(2027, 12, 15), LocalDate.of(2028, 1, 8)),
+            Abilitazioni.dateAvviso(scad).map { it.second })
+    }
+
+    @Test fun statoConfrontaTurno() {
+        val oggi = LocalDate.of(2027, 6, 1)
+        assertTrue(Abilitazioni.stato(LocalDate.of(2026, 7, 1), LocalDate.of(2027, 6, 10), oggi).contains("si rinnova"))
+        assertTrue(Abilitazioni.stato(LocalDate.of(2026, 6, 1), LocalDate.of(2027, 6, 10), oggi).contains("DOPO la scadenza"))
+        assertTrue(Abilitazioni.stato(LocalDate.of(2026, 5, 1), null, oggi).contains("SCADUTA"))
+    }
+
+    @Test fun sceltePersonalizzateEManuali() {
+        val mia = Tratta(varese.nome, listOf("Varese", "Saronno"))
+        val imp = Impostazioni(abilitazioniLinee = listOf(varese.nome, "Mia linea"), tratte = listOf(mia),
+            ultimoViaggio = mapOf("L:Mia linea" to g.minusDays(2)))
+        val sc = Abilitazioni.scelte(imp)
+        assertEquals(mia, sc[0])
+        assertEquals(Tratta("Mia linea", emptyList()), sc[1])
+        val dati = Dati(listOf(serv(g.minusDays(1), listOf(riga("Saronno", "Varese")))), emptyList(), imp)
+        assertEquals(g.minusDays(1), Abilitazioni.ultima(dati, sc[0], g.atTime(20, 0)))
+        assertEquals(g.minusDays(2), Abilitazioni.ultima(dati, sc[1], g.atTime(20, 0)))
+    }
+}

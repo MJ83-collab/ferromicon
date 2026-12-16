@@ -266,6 +266,10 @@ data class Impostazioni(
     val giorniSogliaAbilitazioni: Int = 90,
     /** Orario flessibile e cassetto ore del profilo ufficio. */
     val ufficio: ParametriUfficio = ParametriUfficio(),
+    /** Tratte personalizzate o modificate dall'utente (stessa chiave = nome). */
+    val tratte: List<Tratta> = emptyList(),
+    /** Scadenza della patente B1 del macchinista; null = non impostata. */
+    val scadenzaPatenteB1: LocalDate? = null,
 ) {
     /** Profilo di oggi (tiene conto dell'idoneità): si usa per i nuovi servizi. */
     val profiloAttivo: Profilo get() = profiloIl(LocalDate.now())

@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.48"
+    const val VERSIONE = "0.0.49"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -37,6 +37,12 @@ object Guida {
                 "Il cassetto ore somma le ore in più o in meno rispetto all'orario giornaliero; con \"Parametri\" cambi " +
                 "orario, pausa, finestra di entrata flessibile e limite. I valori di partenza sono indicativi: controlla il contratto.",
             "badge timbratura entrata uscita cassetto flessibilità ufficio orario pausa"),
+        Voce("Abilitazioni: tratte e patente B1", "Strumenti › Abilitazioni",
+            "Tratte (capotreno e macchinista): l'abilitazione si perde se non fai la tratta per 365 giorni; il conteggio riparte " +
+                "ogni volta che la rifai, andata o ritorno. L'app guarda i servizi fatti in agenda e li confronta con il turno scaricato: " +
+                "ti dice se il turno prevede la tratta prima della scadenza. Tocca una tratta per la data a mano o per cambiare le stazioni. " +
+                "Patente B1 (macchinista): imposta la scadenza, e dopo il rinnovo la nuova data. Avvisi 2 mesi, 1 mese e 1 settimana prima.",
+            "abilitazione linea tratta 365 patente b1 scadenza rinnovo avviso"),
         Voce("Nuovo servizio", "Agenda › + Servizio", "Inserisci inizio, fine, condotta o scorta, treni. L'app controlla i limiti del contratto."),
         Voce("Nuova assenza o riposo", "Agenda › + Assenza",
             "Scegli il tipo e le date dal-al. Se il giorno ha un servizio da turno, il servizio va nel cestino e l'assenza ne prende le ore.", "ferie malattia permesso riposo"),
