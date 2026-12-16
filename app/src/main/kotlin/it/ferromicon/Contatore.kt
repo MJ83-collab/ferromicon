@@ -6,8 +6,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * "Già N colleghi usano l'app": una stima dai download dell'APK su GitHub. Non c'è nessun server di Ferromicon
- * e non si raccoglie nessun dato dei telefoni. Si prende la versione scaricata più volte; chi aggiorna dall'app
+ * "Già N colleghi usano l'app": una stima dai download dell'APK su GitHub. Questo conteggio non invia
+ * nessun dato del telefono (le statistiche anonime, solo con consenso, sono in [Statistiche]). Si prende la versione scaricata più volte; chi aggiorna dall'app
  * scarica di nuovo, quindi il numero è approssimato.
  */
 object Contatore {

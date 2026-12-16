@@ -127,9 +127,11 @@ class ImpostazioniActivity : Activity() {
         })
         val cidCampo = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER; hint = "Es. 1234567"; setText(imp.cid)
+            isEnabled = Statistiche.cidBloccato(this@ImpostazioniActivity) == null
         }
         col.addView(etichetta("Il mio CID"))
-        col.addView(nota("La tua matricola: serve a trovare il tuo calendario nei PDF dell'impianto."))
+        col.addView(nota("La tua matricola: serve a trovare il tuo calendario nei PDF dell'impianto." +
+            if (Statistiche.cidBloccato(this) != null) " Bloccato: si cambia solo reinstallando l'app." else ""))
         col.addView(cidCampo)
 
         val btnAssunzione = Button(this)
@@ -195,6 +197,23 @@ class ImpostazioniActivity : Activity() {
             setSelection(opzioniPromemoria.indexOf(imp.promemoriaMinuti).coerceAtLeast(0))
         }
         col.addView(etichetta("Promemoria prima del servizio")); col.addView(promemoria)
+
+        if (Statistiche.disponibile) {
+            col.addView(etichetta("Statistiche (versione beta)"))
+            col.addView(nota("Invii attivi: CID cifrato e dati di utilizzo, mai i tuoi dati. Se ritiri il consenso, " +
+                "questa versione dell'app non si potrà più usare: prima fai un backup."))
+            col.addView(Button(this).apply {
+                text = "Ritira il consenso"
+                setOnClickListener {
+                    AlertDialog.Builder(this@ImpostazioniActivity).setTitle("Ritirare il consenso?")
+                        .setMessage("L'app si chiude e non potrai usarla finché non accetti di nuovo. Hai fatto un backup?")
+                        .setPositiveButton("Ritira") { _, _ ->
+                            Statistiche.impostaConsenso(this@ImpostazioniActivity, false); finishAffinity()
+                        }
+                        .setNegativeButton("Annulla", null).show()
+                }
+            })
+        }
 
         val avvisoRecupero = CheckBox(this).apply {
             text = "Avviso per il recupero festività"

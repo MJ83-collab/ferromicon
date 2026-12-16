@@ -86,15 +86,15 @@ class AgenteActivity : Activity() {
             setSingleLine(true)
             setOnEditorActionListener { _, _, _ -> cerca(); true }
         }
-        contenuto.addView(ricerca)
-        contenuto.addView(Button(this).apply { text = "Cerca"; setOnClickListener { cerca() } })
+        // Privacy dei colleghi: si genera solo il calendario del proprio CID (salvato nelle Impostazioni).
         val mioCid = Archivio.caricaTutto(this).impostazioni.cid
         if (mioCid.isNotBlank()) {
             contenuto.addView(Button(this).apply {
                 text = "Genera il mio calendario (CID $mioCid)"
                 setOnClickListener { ricerca.setText(mioCid); cerca(true) }
             })
-        } else contenuto.addView(testo("Suggerimento: nelle Impostazioni puoi salvare il tuo CID, così trovi il tuo calendario con un tocco.", 12f))
+        } else contenuto.addView(testo("Salva il tuo CID nelle Impostazioni per generare il tuo calendario. " +
+            "Per la privacy dei colleghi si può generare solo il proprio.", 13f))
         risultati = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         contenuto.addView(risultati)
 
@@ -357,7 +357,9 @@ class AgenteActivity : Activity() {
         risultati.removeAllViews()
         val calendari = AgentiArchivio.caricaCalendari(this)
         if (calendari.isEmpty()) { risultati.addView(testo("Carica prima il calendario degli agenti.", 14f)); return }
-        val trovati = CalendarioAgenti.cerca(calendari, ricerca.text.toString())
+        val mio = Archivio.caricaTutto(this).impostazioni.cid.trim()
+        val trovati = if (mio.isEmpty()) emptyList()
+            else CalendarioAgenti.cerca(calendari, ricerca.text.toString()).filter { it.riga.cid == mio }
         if (trovati.isEmpty()) { risultati.addView(testo("Nessun agente trovato.", 14f)); return }
         if (automatico && trovati.size == 1) { genera(trovati[0]); return }
         trovati.take(30).forEach { t ->
@@ -453,6 +455,7 @@ class AgenteActivity : Activity() {
         val oggi = LocalDate.now()
         val da = if (oggi.isAfter(cal.dal)) oggi else cal.dal
         val nuovo = Rigenera.calendario(d, gen.servizi, gen.assenze, da).copy(impostazioni = imp)
+        Statistiche.registra(this, "funzione", "Calendario agente inserito")
         Archivio.salvaTutto(this, nuovo)
         val idS = gen.servizi.map { it.id }.toSet()
         val idA = gen.assenze.map { it.id }.toSet()
@@ -517,6 +520,7 @@ class AgenteActivity : Activity() {
     }
 
     private fun anteprimaRiposi(sequenza: Char, anno: Int) {
+        Statistiche.registra(this, "funzione", "Genera riposi dell'anno")
         val riposi = Rigenera.riposiAnno(sequenza, anno)
         val testoAnteprima = buildString {
             append("${riposi.size} riposi. Controlla prima di salvare.\n")

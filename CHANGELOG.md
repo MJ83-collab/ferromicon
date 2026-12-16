@@ -1,6 +1,8 @@
 # Novità
 
 ## 0.0.45 (versionCode 45)
+- Versione beta: si usa con il proprio CID (7 cifre, cifrato sul telefono e poi non modificabile) e il consenso alle statistiche di utilizzo (aperture, funzioni, ricerche nella Guida, profilo). Mai nome, CID in chiaro o dati dell'agenda. Chi non accetta può salvare un backup.
+- Calendario agente: per la privacy dei colleghi si genera solo il calendario del proprio CID.
 - Avviso di nuova versione anche con l'app chiusa: l'app controlla ogni 12 ore (e dopo il riavvio del telefono) e manda una notifica per scaricarla. A ogni apertura dell'app controlla se è l'ultima versione e, se non lo è, chiede di aggiornare ("Scarica e installa").
 
 ## 0.0.44 (versionCode 44)

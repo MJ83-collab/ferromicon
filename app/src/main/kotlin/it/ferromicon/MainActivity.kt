@@ -68,6 +68,11 @@ class MainActivity : Activity() {
             finish()
             return
         }
+        if (!Statistiche.accessoConsentito(this)) {
+            startActivity(Intent(this, AccessoBetaActivity::class.java))
+            finish()
+            return
+        }
         // Android 13+: il permesso va chiesto prima del controllo aggiornamenti, altrimenti al primo avvio la notifica non parte
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -366,6 +371,7 @@ class MainActivity : Activity() {
 
     /** Esegue una voce della scheda Strumenti (i numeri sono quelli storici del menu). */
     private fun esegui(id: Int) {
+        gruppi().flatMap { it.second }.firstOrNull { it.id == id }?.let { Statistiche.registra(this, "funzione", it.titolo) }
         when (id) {
             40 -> startActivity(Intent(this, WikiActivity::class.java))
             43 -> startActivity(Intent(this, AbilitazioniActivity::class.java))
@@ -534,7 +540,14 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (!Statistiche.accessoConsentito(this)) {
+            startActivity(Intent(this, AccessoBetaActivity::class.java))
+            finish()
+            return
+        }
         Aggiornamenti.controllaAllaApertura(this) { aggiorna() }
+        Statistiche.registraApertura(this)
+        Statistiche.invia(this)
         aggiorna()
         Contatore.aggiorna(this) { }
         AlmaSito.controllaNovita(this)

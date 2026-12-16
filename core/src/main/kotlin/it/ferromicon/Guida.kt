@@ -25,7 +25,8 @@ object Guida {
             "Scegli il tipo e le date dal-al. Se il giorno ha un servizio da turno, il servizio va nel cestino e l'assenza ne prende le ore.", "ferie malattia permesso riposo"),
         Voce("Sposta un riposo", "Agenda › tocca un riposo", "Sposta il riposo in un altro giorno libero, ad esempio se lavori in straordinario."),
         Voce("Calendario agente", "Strumenti › Calendario agente",
-            "Carica i PDF: calendario agenti, turni del personale e rotativo riposi. Cerca il tuo CID e tocca \"Inserisci in agenda\". " +
+            "Carica i PDF: calendario agenti, turni del personale e rotativo riposi. Tocca \"Genera il mio calendario\" e poi \"Inserisci in agenda\". " +
+                "Per la privacy dei colleghi si genera solo il calendario del proprio CID. " +
                 "Un nuovo calendario sostituisce i dati generati prima; quelli inseriti a mano restano.", "pdf cid turno scarrucolamento"),
         Voce("Genera riposi dell'anno", "Strumenti › Calendario agente › Genera riposi dell'anno",
             "Scegli l'anno, poi la sequenza A-G oppure un giorno di lavoro e il numero di giornata. Controlli l'anteprima e salvi.", "riposi sequenza rotativo GRS RIP"),
@@ -66,6 +67,12 @@ object Guida {
             "L'app controlla da sola ogni 12 ore, anche chiusa. Se c'è una versione nuova arriva una notifica: toccala, poi scegli " +
                 "\"Scarica e installa\". A ogni apertura dell'app (anche dallo sfondo) controlla se è l'ultima versione e, se non lo è, compare la stessa finestra: se scegli \"Più tardi\" ricompare alla prossima apertura. Serve il permesso notifiche; " +
                 "Android chiede sempre di confermare l'installazione.", "notifica aggiornamento versione scarica"),
+        Voce("Accesso beta, CID e statistiche", "Prima apertura · Impostazioni › Statistiche",
+            "Questa versione beta si usa con il proprio CID (7 cifre) e il consenso alle statistiche. Il CID è cifrato sul telefono: " +
+                "all'autore arriva solo un codice cifrato, con aperture, funzioni usate, ricerche nella Guida, profilo, versione, telefono e Android. " +
+                "Mai nome, CID, agenda, servizi, ore, assenze, turni, PDF o cedolini. Il CID si controlla sul calendario agenti " +
+                "e sull'elenco CID caricati; una volta confermato non si cambia (solo reinstallando). Chi non accetta può salvare un backup dei propri dati.",
+            "privacy dati consenso statistica cid beta"),
         Voce("Impostazioni", "Home › Impostazioni", "Profilo (capotreno, macchinista, ufficio), CID, nome, impianto, livello, ferie e permessi spettanti.", "cid profilo impianto")
     )
 

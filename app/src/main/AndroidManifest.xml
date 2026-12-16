@@ -24,6 +24,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".AccessoBetaActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".GuidaActivity"
             android:exported="false" />
 
