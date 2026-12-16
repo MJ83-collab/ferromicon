@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.44"
+    const val VERSIONE = "0.0.45"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -62,6 +62,10 @@ object Guida {
             "Salva una copia dei dati, ripristinala, o lascia fare una copia al giorno. Fai un backup prima di ogni aggiornamento.", "copia sicurezza"),
         Voce("Cestino", "Strumenti › Cestino", "Servizi e assenze eliminati di recente: puoi ripristinarli."),
         Voce("Aggiornamenti", "Strumenti › Aggiornamenti", "Controlla se c'è una nuova versione e installala.", "versione nuova"),
+        Voce("Avviso nuova versione", "Automatico (Strumenti › Aggiornamenti per spegnerlo)",
+            "L'app controlla da sola ogni 12 ore, anche chiusa. Se c'è una versione nuova arriva una notifica: toccala, poi scegli " +
+                "\"Scarica e installa\". All'apertura dell'app compare la stessa finestra. Serve il permesso notifiche; " +
+                "Android chiede sempre di confermare l'installazione.", "notifica aggiornamento versione scarica"),
         Voce("Impostazioni", "Home › Impostazioni", "Profilo (capotreno, macchinista, ufficio), CID, nome, impianto, livello, ferie e permessi spettanti.", "cid profilo impianto")
     )
 

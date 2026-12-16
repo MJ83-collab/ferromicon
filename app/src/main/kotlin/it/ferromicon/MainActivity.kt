@@ -535,7 +535,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        Aggiornamenti.controllaInSilenzio(this) { aggiorna() }
+        if (!Aggiornamenti.proponiSeTrovataInBackground(this)) Aggiornamenti.controllaInSilenzio(this) { aggiorna() }
         aggiorna()
         Contatore.aggiorna(this) { }
         AlmaSito.controllaNovita(this)
