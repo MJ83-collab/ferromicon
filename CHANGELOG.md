@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.47 (versionCode 47)
+- Quattro nuovi widget per la Home: Prossimo treno (conto alla rovescia), Ore lavorate (settimana, mese, anno), Ferie e permessi (usati, programmati, da usare), Prossimi 7 giorni.
+- Avviso "Informazioni e responsabilità" completato: l'app non è ufficiale, l'autore non risponde di disservizi lavorativi e va sempre verificata la fonte ufficiale.
+
 ## 0.0.46 (versionCode 46)
 - Le statistiche d'uso (anonime, per la beta) sono ora attive: schermata iniziale con CID e consenso, report settimanale all'autore. Nessun nome e nessun contenuto dell'agenda.
 

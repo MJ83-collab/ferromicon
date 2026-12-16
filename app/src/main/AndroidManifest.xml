@@ -288,6 +288,54 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-</application>
+
+        <receiver
+            android:name=".WidgetTreno"
+            android:exported="false"
+            android:label="Prossimo treno">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_treno_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetOre"
+            android:exported="false"
+            android:label="Ore lavorate">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ore_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetFerie"
+            android:exported="false"
+            android:label="Ferie e permessi">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ferie_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetSettimana"
+            android:exported="false"
+            android:label="Prossimi 7 giorni">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_settimana_info" />
+        </receiver>
+    </application>
 
 </manifest>

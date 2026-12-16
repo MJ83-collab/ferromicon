@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.46"
+    const val VERSIONE = "0.0.47"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -20,6 +20,14 @@ object Guida {
             "Capotreno e macchinista: un'assenza su una giornata di turno vale le ore di quella giornata. " +
                 "Disponibilità e giorni senza turno: 7:36. Ufficio: sempre 7:36. " +
                 "Con \"Modifica ore\" le cambi a mano; un nuovo calendario non le cambia più.", "7:36 ferie permesso disponibilità"),
+        Voce("Widget nuovi", "Schermata Home › tieni premuto › Widget › Ferromicon",
+            "Prossimo treno: conto alla rovescia alla partenza. Ore lavorate: settimana, mese e anno. " +
+                "Ferie e permessi: usati, programmati e da usare. Prossimi 7 giorni: turni, ferie e riposi. " +
+                "Ci sono anche Prossimo servizio, Il mio mese, Oggi, Prossimo riposo, Permessi e Ultimo netto. " +
+                "Sono aiuti: verifica sempre il turno ufficiale.", "widget home treno partenza conto rovescia ore ferie permessi settimana"),
+        Voce("Informazioni e responsabilità", "Impostazioni › Informazioni e responsabilità",
+            "L'app non è ufficiale. L'autore non è responsabile di disservizi lavorativi o errori di calcolo: " +
+                "verifica sempre le fonti ufficiali.", "disclaimer responsabilità avviso legale"),
         Voce("Nuovo servizio", "Agenda › + Servizio", "Inserisci inizio, fine, condotta o scorta, treni. L'app controlla i limiti del contratto."),
         Voce("Nuova assenza o riposo", "Agenda › + Assenza",
             "Scegli il tipo e le date dal-al. Se il giorno ha un servizio da turno, il servizio va nel cestino e l'assenza ne prende le ore.", "ferie malattia permesso riposo"),
