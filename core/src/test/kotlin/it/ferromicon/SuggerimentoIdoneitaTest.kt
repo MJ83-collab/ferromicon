@@ -20,12 +20,12 @@ class SuggerimentoIdoneitaTest {
         assertEquals(23, p.calo)
     }
 
-    @Test fun niente SeLaPagaRestaStabile() {
+    @Test fun nienteSeLaPagaRestaStabile() {
         val c = (1..8).map { ced(2026, it, 3800.0) }
         assertNull(SuggerimentoIdoneita.daCedolini(c, emptyList()))
     }
 
-    @Test fun niente SeGiaRegistratoNelMese() {
+    @Test fun nienteSeGiaRegistratoNelMese() {
         val c = listOf(ced(2026, 1, 3800.0), ced(2026, 2, 3800.0), ced(2026, 3, 3800.0), ced(2026, 4, 3800.0), ced(2026, 5, 2900.0))
         val cambi = listOf(CambioProfilo(LocalDate.of(2026, 5, 10), Profilo.UFFICIO, "x", StatoIdoneita.INIDONEO_TEMPORANEO))
         assertNull(SuggerimentoIdoneita.daCedolini(c, cambi))
