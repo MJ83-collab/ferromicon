@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.72 (versionCode 72)
+- Calendario agente: da inidoneo (ufficio) sabato e domenica sono riposo, nei feriali c'è l'orario d'ufficio previsto 08:15–16:21. L'orario reale si modifica dall'agenda (tocca la riga) e si aggiorna in widget e calendario.
+
 ## 0.0.71 (versionCode 71)
 - Riepilogo del mese: la riga è «Condotta» per il macchinista e «Scorta» per il capotreno.
 
