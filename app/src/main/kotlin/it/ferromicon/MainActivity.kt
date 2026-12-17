@@ -800,7 +800,7 @@ class MainActivity : Activity() {
         }.joinToString(" · ")
         val durata = Duration.between(t.inizio, t.fine).toMinutes()
 
-        if (s.origineTurno == BadgeAgenda.ORIGINE) {
+        if (s.origineTurno == BadgeAgenda.ORIGINE || s.origineTurno == BadgeAgenda.ORIGINE_UFFICIO) {
             // Giornata d'ufficio dal badge: entrata e uscita, modificabili (si ricalcola tutto).
             val tim = Archivio.caricaTutto(this).timbrature.firstOrNull { it.data == giorno }
             val perm = tim?.let { Cassetto.permessoGiorno(it, Archivio.caricaTutto(this).impostazioni.ufficio) }?.takeIf { it > 0 }
