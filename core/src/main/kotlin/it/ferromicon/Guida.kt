@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.59"
+    const val VERSIONE = "0.0.60"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -72,6 +72,16 @@ object Guida {
                 "L'app mostra per ogni festa la scadenza a 90 giorni e, accanto, quella a 30 giorni da usare se la festa era nel tuo turno programmato: " +
                 "non sa distinguere i due casi da sola, scegli tu in base al tuo turno.",
             "festività recupero 30 giorni 90 giorni riposo compensativo mezza giornata tre ore domenica"),
+        Voce("Badge, agenda e permessi a ore (ufficio)", "Widget Badge; Agenda; Strumenti › Timbrature",
+            "Quando timbri entrata e uscita (dal widget Badge o da Timbrature), l'app mette la giornata in agenda con gli orari timbrati. " +
+                "Se hai lavorato meno di 7:36, le ore mancanti diventano un «Permesso a ore» con i minuti esatti, scalato dal monte permessi: " +
+                "le giornate di ex festività e di anzianità moltiplicate per 7:36. Il cassetto ore conta solo le ore in più. " +
+                "Il saldo mostra permessi usati, quando li hai usati e quanti ne restano; lo trovi in Agenda › Ferie e permessi e nei widget. " +
+                "Ogni salvataggio ricalcola tutto da zero: se correggi una timbratura vecchia, o cambi gli orari in Impostazioni, permessi e restanti si aggiornano. " +
+                "Una giornata in cui hai già segnato a mano ferie, malattia o un permesso non viene toccata. " +
+                "In agenda puoi anche segnare «Recupero festività anticipato» e «Recupero riposo anticipato»: il riposo lo prendi prima, " +
+                "e il saldo dei recuperi resta in negativo finché la festività o il riposo non vengono lavorati.",
+            "badge timbrature permesso a ore agenda cassetto ore monte permessi recupero anticipato riposo festività antecedente"),
         Voce("Turni in terza (ufficio)", "Strumenti › Turni in terza",
             "Solo profilo ufficio. Imposta il ciclo una volta: quante giornate, quali sono di lavoro (con entrata e uscita) e quali di riposo, e il primo giorno. " +
                 "\"Genera in agenda\" crea i servizi e i riposi per un anno. Poi cambi ogni servizio dall'agenda, uno per uno. " +

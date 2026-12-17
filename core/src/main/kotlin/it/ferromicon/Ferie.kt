@@ -20,11 +20,20 @@ data class SaldoFerie(
     val donazioneSangue: Int = 0,
     val recuperiFestiviMaturati: Double,
     val recuperiFestiviGoduti: Int,
+    /** Permessi a ore (dal badge): giorno e minuti di ognuno, dal più vecchio. */
+    val permessiOrari: List<Pair<LocalDate, Int>> = emptyList(),
+    /** Monte permessi dell'anno in minuti: (ex festività + anzianità) giornate x orario giornaliero. */
+    val monteMinuti: Int = 0,
+    /** Minuti già usati: permessi a giornata x orario giornaliero + permessi a ore. */
+    val usatiMinuti: Int = 0,
     val note: List<String>
 ) {
     val ferieResidue get() = ferieSpettanti + ferieAnnoPrecedente - ferieGodute
     val permessiExFestivitaResidui get() = permessiExFestivitaSpettanti - permessiExFestivitaGoduti
     val permessiAggiuntiviResidui get() = permessiAggiuntivi - altriPermessiGoduti
+    /** Permessi che restano, in minuti; negativo se si è oltre il monte. */
+    val permessiRimanentiMinuti get() = monteMinuti - usatiMinuti
+    val permessiOrariMinuti get() = permessiOrari.sumOf { it.second }
     val recuperiFestiviResidui get() = recuperiFestiviMaturati - recuperiFestiviGoduti
 }
 
@@ -100,7 +109,8 @@ object Ferie {
      */
     fun ferieContinuative(assenze: List<Assenza>, anno: Int): Int {
         val ammessi = setOf(TipoAssenza.FERIE, TipoAssenza.RIPOSO_SETTIMANALE, TipoAssenza.RIPOSO,
-            TipoAssenza.PERMESSO_EX_FESTIVITA, TipoAssenza.RECUPERO_FESTIVO)
+            TipoAssenza.PERMESSO_EX_FESTIVITA, TipoAssenza.RECUPERO_FESTIVO,
+            TipoAssenza.RECUPERO_FESTIVO_ANTICIPATO, TipoAssenza.RECUPERO_RIPOSO_ANTICIPATO)
         val giorni = assenze.filter { it.tipo in ammessi }.associateBy { it.data }
         val inizio = LocalDate.of(anno, Month.JUNE, 15)
         val fine = LocalDate.of(anno, Month.SEPTEMBER, 15)
@@ -173,6 +183,14 @@ object Ferie {
         if (gi > GRAVE_INFERMITA_ANNUE)
             note += "Grave infermità familiare: $gi giornate, il massimo è $GRAVE_INFERMITA_ANNUE l'anno (art. 42.2.b)."
 
+        val orarioGiorno = imp.ufficio.orarioMinuti
+        val aOre = assenze.filter { it.tipo == TipoAssenza.PERMESSO_ORARIO && it.minuti > 0 }.sortedBy { it.data }
+        val spettantiPermessi = permessiExFestivita(imp, anno) +
+            (if (imp.permessiAggiuntivi > 0) imp.permessiAggiuntivi else permessiAnzianita(imp.dataAssunzione, anno).toInt())
+        val giorniUsati = conta(TipoAssenza.PERMESSO_EX_FESTIVITA) + conta(TipoAssenza.PERMESSO)
+        if (aOre.isNotEmpty() && spettantiPermessi * orarioGiorno - giorniUsati * orarioGiorno - aOre.sumOf { it.minuti } < 0)
+            note += "Hai usato più permessi del monte dell'anno: controlla con l'azienda."
+
         return SaldoFerie(
             anno = anno,
             ferieSpettanti = ferieAnnue(imp, anno),
@@ -182,12 +200,15 @@ object Ferie {
             permessiExFestivitaGoduti = conta(TipoAssenza.PERMESSO_EX_FESTIVITA),
             permessiAggiuntivi = if (imp.permessiAggiuntivi > 0) imp.permessiAggiuntivi else permessiAnzianita(imp.dataAssunzione, anno).toInt(),
             altriPermessiGoduti = conta(TipoAssenza.PERMESSO),
+            permessiOrari = aOre.map { it.data to it.minuti },
+            monteMinuti = spettantiPermessi * orarioGiorno,
+            usatiMinuti = giorniUsati * orarioGiorno + aOre.sumOf { it.minuti },
             lutto = conta(TipoAssenza.LUTTO),
             graveInfermita = conta(TipoAssenza.GRAVE_INFERMITA),
             matrimonio = conta(TipoAssenza.MATRIMONIO),
             donazioneSangue = conta(TipoAssenza.DONAZIONE_SANGUE),
             recuperiFestiviMaturati = recuperiFestivi(servizi, anno) + riposiSuFestivi(assenze, anno),
-            recuperiFestiviGoduti = conta(TipoAssenza.RECUPERO_FESTIVO),
+            recuperiFestiviGoduti = conta(TipoAssenza.RECUPERO_FESTIVO) + conta(TipoAssenza.RECUPERO_FESTIVO_ANTICIPATO),
             note = note
         )
     }

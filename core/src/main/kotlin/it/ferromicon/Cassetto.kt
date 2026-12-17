@@ -24,7 +24,7 @@ data class ParametriUfficio(
 /** Entrata e uscita di un giorno (badge). Possono essere cambiate a mano. */
 data class Timbratura(val data: LocalDate, val entrata: LocalTime? = null, val uscita: LocalTime? = null)
 
-/** Cassetto ore: la differenza tra le ore fatte e l'orario giornaliero si accumula giorno dopo giorno. */
+/** Cassetto ore: le ore fatte in più dell'orario giornaliero si accumulano; le ore in meno sono un permesso a ore. */
 object Cassetto {
 
     /** Entrata che vale per il conto: prima dell'entrata standard si parte dall'entrata standard. */
@@ -46,7 +46,8 @@ object Cassetto {
     fun saldo(timbrature: List<Timbratura>, p: ParametriUfficio, fino: LocalDate = LocalDate.MAX): Int {
         var tot = 0
         timbrature.filter { !it.data.isAfter(fino) }.sortedBy { it.data }.forEach { t ->
-            val s = saldoGiorno(t, p) ?: return@forEach
+            // Le ore mancanti di un giorno non vanno in negativo: sono un permesso a ore (vedi BadgeAgenda).
+            val s = (saldoGiorno(t, p) ?: return@forEach).coerceAtLeast(0)
             tot += s
             if (p.limiteCassettoMinuti > 0) tot = tot.coerceIn(-p.limiteCassettoMinuti, p.limiteCassettoMinuti)
         }
@@ -112,7 +113,9 @@ object Cassetto {
         val s = saldoGiorno(t, p)
         val l = lavorati(t, p)
         if (l == null || s == null) return Stato("Controlla gli orari", "Entrata ${hm.format(e)} · uscita ${hm.format(u)}", "L'uscita è prima dell'entrata: correggi nell'app.")
-        return Stato("Oggi ${Riepilogo.ore(l.toLong())}", "Entrata ${hm.format(e)} · uscita ${hm.format(u)} · giorno ${testo(s)}",
-            avviso + (permessoGiorno(t, p)?.takeIf { it > 0 }?.let { "Permesso di oggi ${Riepilogo.ore(it.toLong())}. " } ?: "") + "Cassetto ore ${testo(ieri + s)}.")
+        return Stato("Oggi ${Riepilogo.ore(l.toLong())}", "Entrata ${hm.format(e)} · uscita ${hm.format(u)} · " +
+                (if (s < 0) "permesso ${Riepilogo.ore((-s).toLong())}" else "giorno ${testo(s)}"),
+            avviso + (permessoGiorno(t, p)?.takeIf { it > 0 }?.let { "Permesso di oggi ${Riepilogo.ore(it.toLong())}, scalato dai permessi. " } ?: "") +
+                "Cassetto ore ${testo(ieri + s.coerceAtLeast(0))}.")
     }
 }

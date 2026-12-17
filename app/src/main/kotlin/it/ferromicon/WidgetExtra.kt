@@ -109,7 +109,11 @@ class WidgetPermessi : AppWidgetProvider() {
             val (presi, restano) = situazione
             v.setTextViewText(R.id.w_titolo, "Restano $restano")
             v.setTextViewText(R.id.w_dettaglio, "Presi $presi su ${dati.impostazioni.permessiSpettanti}")
-            v.setTextViewText(R.id.w_nota, "Quelli non usati entro il 31 dicembre si perdono.")
+            val sf = runCatching { Ferie.saldo(dati, anno) }.getOrNull()
+            v.setTextViewText(R.id.w_nota, if (sf != null && sf.permessiOrari.isNotEmpty())
+                "In ore: usati ${Riepilogo.ore(sf.usatiMinuti.toLong())}, restano ${if (sf.permessiRimanentiMinuti < 0) "-" else ""}" +
+                    "${Riepilogo.ore(kotlin.math.abs(sf.permessiRimanentiMinuti).toLong())}. Quelli non usati entro il 31 dicembre si perdono."
+            else "Quelli non usati entro il 31 dicembre si perdono.")
         }
         apriApp(ctx, v)
         return v

@@ -102,7 +102,8 @@ object Riepilogo {
             val tot = a + b + c
             val giorno = s.turno.inizio.toLocalDate()
             when (assenzeMese.firstOrNull { it.data == giorno }?.tipo) {
-                TipoAssenza.RIPOSO, TipoAssenza.RECUPERO_FESTIVO -> inRc += tot
+                TipoAssenza.RIPOSO, TipoAssenza.RECUPERO_FESTIVO, TipoAssenza.RECUPERO_FESTIVO_ANTICIPATO,
+                TipoAssenza.RECUPERO_RIPOSO_ANTICIPATO -> inRc += tot
                 TipoAssenza.RIPOSO_SETTIMANALE -> inRs += tot
                 else -> normale += tot
             }

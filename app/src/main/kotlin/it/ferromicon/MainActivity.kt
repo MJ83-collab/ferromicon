@@ -739,6 +739,12 @@ class MainActivity : Activity() {
             append("\nPermessi ex festività: ${saldo.permessiExFestivitaGoduti}/${saldo.permessiExFestivitaSpettanti}")
             if (saldo.permessiAggiuntivi > 0 || saldo.altriPermessiGoduti > 0)
                 append("\nAltri permessi: ${saldo.altriPermessiGoduti}/${saldo.permessiAggiuntivi}")
+            if (saldo.monteMinuti > 0)
+                append("\nPermessi in ore: usati ${Riepilogo.ore(saldo.usatiMinuti.toLong())} su ${Riepilogo.ore(saldo.monteMinuti.toLong())}, " +
+                    "restano ${if (saldo.permessiRimanentiMinuti < 0) "-" else ""}${Riepilogo.ore(kotlin.math.abs(saldo.permessiRimanentiMinuti).toLong())}")
+            if (saldo.permessiOrari.isNotEmpty())
+                append("\nPermessi a ore usati: " + saldo.permessiOrari.joinToString(" · ") {
+                    "${it.first.dayOfMonth}/${it.first.monthValue} ${Riepilogo.ore(it.second.toLong())}" })
             if (saldo.lutto + saldo.graveInfermita + saldo.matrimonio + saldo.donazioneSangue > 0)
                 append("\nPermessi del CCNL: lutto ${saldo.lutto}, grave infermità ${saldo.graveInfermita}/${Ferie.GRAVE_INFERMITA_ANNUE}, " +
                     "matrimonio ${saldo.matrimonio}, donazione sangue ${saldo.donazioneSangue}")
