@@ -10,8 +10,8 @@ object Funzioni {
     val SOLO_UFFICIO = setOf(49, 51, 41)
     /** Solo capotreno: premio biglietti. */
     val SOLO_CAPOTRENO = setOf(50)
-    /** Solo treno (macchinista e capotreno): abilitazioni, ricerca treno, orario e rubrica stazioni, residenza. */
-    val SOLO_TRENO = setOf(43, 44, 13, 12, 15)
+    /** Solo treno (macchinista e capotreno): abilitazioni, ricerca treno, orario, rubrica, residenza, turno, servizi preferiti e importazione turni. */
+    val SOLO_TRENO = setOf(43, 44, 13, 12, 15, 19, 6, 7, 8)
 
     fun visibile(id: Int, profilo: Profilo): Boolean = when {
         id in SOLO_UFFICIO -> profilo == Profilo.UFFICIO

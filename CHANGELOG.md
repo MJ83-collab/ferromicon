@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.69 (versionCode 69)
+- Idoneità: la proposta di cambio arriva anche dai diari di bordo (mese quasi senza servizi in treno). Promemoria e strumenti del treno non compaiono nei giorni d'ufficio, e il menu mostra solo le funzioni del profilo in corso.
+
 ## 0.0.68 (versionCode 68)
 - Idoneità: l'app legge la paga ordinaria dei cedolini e, se vede un calo netto, propone la data del cambio. Non salva nulla da sola: scegli lo stato e tocca Salva.
 

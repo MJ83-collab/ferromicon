@@ -120,8 +120,11 @@ class ImpostazioniActivity : Activity() {
         aggiornaStorico()
         col.addView(storico)
         // Proposta dai cedolini: non si salva da sola, l'utente sceglie lo stato e conferma.
-        SuggerimentoIdoneita.daCedolini(Archivio.caricaTutto(this).cedolini, cambi)?.let { p ->
-            col.addView(nota("Dai cedolini risulta un calo della paga ordinaria del ${p.calo}% da ${fmt.format(p.dal)} " +
+        (SuggerimentoIdoneita.daCedolini(Archivio.caricaTutto(this).cedolini, cambi)
+            ?: SuggerimentoIdoneita.daDiari(DiarioArchivio.elenco(this).map { it }, cambi))?.let { p ->
+            col.addView(nota(if (p.fonte == "diario")
+                "Dal diario di bordo risulta un mese quasi senza servizi in treno da ${fmt.format(p.dal)}. Se è una data di cambio di idoneità, scegli lo stato:"
+                else "Dai cedolini risulta un calo della paga ordinaria del ${p.calo}% da ${fmt.format(p.dal)} " +
                 "(da ${String.format(java.util.Locale.ITALIAN, "%,.0f", p.mediaPrima)} € a ${String.format(java.util.Locale.ITALIAN, "%,.0f", p.pagaDopo)} €). " +
                 "Se è una data di cambio di idoneità, scegli lo stato:"))
             col.addView(Button(this).apply {
