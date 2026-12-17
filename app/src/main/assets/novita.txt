@@ -1,4 +1,7 @@
-Novità della versione 0.0.61
+Novità della versione 0.0.62
+## 0.0.62 (versionCode 62)
+• Agenda: il «Permesso a ore» mostra anche entrata e uscita del giorno; toccandolo, «Entrata e uscita» le imposta e le memorizza, e il permesso si ricalcola da solo.
+
 ## 0.0.61 (versionCode 61)
 • Agenda: la giornata d'ufficio timbrata compare in «Servizi e assenze» con entrata, uscita, durata e permesso; tocchi la riga per cambiare entrata e uscita e tutto si ricalcola (permesso, cassetto, widget). Un «Permesso a ore» scritto a mano su un giorno timbrato viene sostituito dal calcolo della timbratura; su un giorno senza timbratura vale l'ora scritta nella nota (es. 2:32) e scala dal monte permessi. In Timbrature il saldo del mese non va più in negativo per i giorni corti.
 
