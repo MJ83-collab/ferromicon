@@ -79,10 +79,10 @@ class TimbratureActivity : Activity() {
             val d = mese.atDay(g)
             val t = dati.timbrature.firstOrNull { it.data == d } ?: Timbratura(d)
             val sg = Cassetto.saldoGiorno(t, p)
-            if (sg != null) saldoMese += sg
+            if (sg != null) saldoMese += sg.coerceAtLeast(0)
             val riga = "${giorno.format(d).replaceFirstChar { it.uppercase() }}   " +
                 (t.entrata?.let { ora.format(it) } ?: "--:--") + " → " + (t.uscita?.let { ora.format(it) } ?: "--:--") +
-                (sg?.let { "   ${Cassetto.testo(it)}" } ?: "") +
+                (sg?.takeIf { it >= 0 }?.let { "   ${Cassetto.testo(it)}" } ?: "") +
                 (Cassetto.permessoGiorno(t, p)?.takeIf { it > 0 }?.let { " · permesso ${Riepilogo.ore(it.toLong())}" } ?: "")
             contenuto.addView(testo(riga, 15f, if (d == oggi) Stile.primarioTesto else Stile.testo).apply {
                 setOnClickListener { modifica(t) }

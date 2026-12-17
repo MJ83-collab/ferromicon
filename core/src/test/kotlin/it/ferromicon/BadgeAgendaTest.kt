@@ -59,6 +59,25 @@ class BadgeAgendaTest {
         assertTrue(d.servizi.isEmpty())
     }
 
+    @Test fun permessoAManoSuGiornoTimbratoSiSostituisce() {
+        val manuale = Assenza(5, g, TipoAssenza.PERMESSO_ORARIO, "2:32")
+        val d = BadgeAgenda.sincronizza(dati(t(g, "08:17", "13:21"), assenze = listOf(manuale)))
+        assertEquals(1, d.servizi.size)
+        val a = d.assenze.single()
+        assertEquals(BadgeAgenda.NOTA, a.note)
+        assertEquals(152, a.minuti)
+    }
+
+    @Test fun permessoAManoSenzaTimbraturaVaLettoDallaNota() {
+        val manuale = Assenza(5, g, TipoAssenza.PERMESSO_ORARIO, "2:32")
+        assertEquals(152, BadgeAgenda.minutiPermesso(manuale))
+        assertEquals(90, BadgeAgenda.minutiPermesso(Assenza(6, g, TipoAssenza.PERMESSO_ORARIO, minuti = 90)))
+        assertEquals(0, BadgeAgenda.minutiPermesso(Assenza(7, g, TipoAssenza.PERMESSO_ORARIO, "visita")))
+        val s = Ferie.saldo(Dati(emptyList(), listOf(manuale), imp), 2026)
+        assertEquals(152, s.permessiOrariMinuti)
+        assertEquals(s.monteMinuti - 152, s.permessiRimanentiMinuti)
+    }
+
     @Test fun permessoScalaDalMonte() {
         val d = BadgeAgenda.sincronizza(dati(t(g, "08:17", "13:21")))
         val s = Ferie.saldo(d, 2026)

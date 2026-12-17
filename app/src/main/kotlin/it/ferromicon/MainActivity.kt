@@ -790,12 +790,46 @@ class MainActivity : Activity() {
         }.joinToString(" · ")
         val durata = Duration.between(t.inizio, t.fine).toMinutes()
 
+        if (s.origineTurno == BadgeAgenda.ORIGINE) {
+            // Giornata d'ufficio dal badge: entrata e uscita, modificabili (si ricalcola tutto).
+            val tim = Archivio.caricaTutto(this).timbrature.firstOrNull { it.data == giorno }
+            val perm = tim?.let { Cassetto.permessoGiorno(it, Archivio.caricaTutto(this).impostazioni.ufficio) }?.takeIf { it > 0 }
+            voce("⏱ ${fmtGiorno.format(giorno)}  Entrata ${fmtOra.format(t.inizio)} · uscita ${fmtOra.format(t.fine)}" +
+                    "  (${ore(durata)})$festivo" +
+                    (perm?.let { "\n    permesso ${Riepilogo.ore(it.toLong())}" } ?: "") +
+                    "\n    Tocca per cambiare entrata e uscita.",
+                Stile.primario) { modificaTimbratura(giorno) }
+            return
+        }
+
         voce(
             "$simbolo ${fmtGiorno.format(giorno)}  ${fmtOra.format(t.inizio)}–${fmtOra.format(t.fine)}" +
                 "  (${ore(durata)})$festivo" +
                 (if (etichette.isEmpty()) "" else "\n    $etichette") +
                 (if (s.note.isBlank()) "" else "\n    ${s.note}")
         , lungo = { azioniServizio(s) }) { dettaglio(s, esiti) }
+    }
+
+    /** Cambia entrata e uscita di un giorno d'ufficio; permessi, cassetto e widget si ricalcolano. */
+    private fun modificaTimbratura(giorno: LocalDate) {
+        var cur = Archivio.caricaTutto(this).timbrature.firstOrNull { it.data == giorno } ?: Timbratura(giorno)
+        val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32, 16, 32, 0) }
+        val e = Button(this); val u = Button(this)
+        fun agg() {
+            e.text = "Entrata: " + (cur.entrata?.let { fmtOra.format(it) } ?: "non impostata")
+            u.text = "Uscita: " + (cur.uscita?.let { fmtOra.format(it) } ?: "non impostata")
+        }
+        fun scegli(att: java.time.LocalTime?, fatto: (java.time.LocalTime) -> Unit) {
+            val a = att ?: java.time.LocalTime.of(8, 0)
+            android.app.TimePickerDialog(this, { _, h, m -> fatto(java.time.LocalTime.of(h, m)) }, a.hour, a.minute, true).show()
+        }
+        e.setOnClickListener { scegli(cur.entrata) { cur = cur.copy(entrata = it); agg() } }
+        u.setOnClickListener { scegli(cur.uscita) { cur = cur.copy(uscita = it); agg() } }
+        agg(); v.addView(e); v.addView(u)
+        AlertDialog.Builder(this).setTitle(fmtGiornoLungo.format(giorno)).setView(v)
+            .setPositiveButton("Salva") { _, _ -> Archivio.salvaTimbratura(this, cur); aggiorna() }
+            .setNeutralButton("Cancella giorno") { _, _ -> Archivio.salvaTimbratura(this, Timbratura(giorno)); aggiorna() }
+            .setNegativeButton("Annulla", null).show()
     }
 
     /** Riquadro in cima: prossimo servizio, quanto manca ed esito dei controlli. */

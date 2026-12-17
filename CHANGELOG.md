@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.61 (versionCode 61)
+- Agenda: la giornata d'ufficio timbrata compare in «Servizi e assenze» con entrata, uscita, durata e permesso; tocchi la riga per cambiare entrata e uscita e tutto si ricalcola (permesso, cassetto, widget). Un «Permesso a ore» scritto a mano su un giorno timbrato viene sostituito dal calcolo della timbratura; su un giorno senza timbratura vale l'ora scritta nella nota (es. 2:32) e scala dal monte permessi. In Timbrature il saldo del mese non va più in negativo per i giorni corti.
+
 ## 0.0.60 (versionCode 60)
 - Badge e agenda collegati (ufficio): ogni giornata timbrata finisce in agenda con gli orari veri, e le ore non lavorate diventano in automatico un «Permesso a ore» con i minuti esatti, scalato dal monte permessi (ex festività e anzianità x 7:36). Nell'agenda, nei widget Badge, Ferie e Permessi vedi i permessi usati, quando li hai usati e quanti ne restano. Se correggi una timbratura vecchia o cambi gli orari, tutto si ricalcola. Il cassetto ore non va più in negativo per i giorni corti: conta solo le ore in più. Nuove assenze in agenda: «Recupero festività anticipato» e «Recupero riposo anticipato»; il primo fa scendere il saldo dei recuperi finché la festività non viene lavorata.
 
