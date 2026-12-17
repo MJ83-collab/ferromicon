@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.60"
+    const val VERSIONE = "0.0.61"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -78,7 +78,9 @@ object Guida {
                 "le giornate di ex festività e di anzianità moltiplicate per 7:36. Il cassetto ore conta solo le ore in più. " +
                 "Il saldo mostra permessi usati, quando li hai usati e quanti ne restano; lo trovi in Agenda › Ferie e permessi e nei widget. " +
                 "Ogni salvataggio ricalcola tutto da zero: se correggi una timbratura vecchia, o cambi gli orari in Impostazioni, permessi e restanti si aggiornano. " +
-                "Una giornata in cui hai già segnato a mano ferie, malattia o un permesso non viene toccata. " +
+                "Nella lista «Servizi e assenze» la giornata timbrata mostra entrata, uscita e permesso: tocca la riga per cambiare entrata e uscita. " +
+                "Un «Permesso a ore» scritto a mano su un giorno timbrato viene sostituito dal calcolo; su un giorno senza timbratura vale l'ora scritta nella nota. " +
+                "Una giornata in cui hai già segnato a mano ferie, malattia o un altro permesso non viene toccata. " +
                 "In agenda puoi anche segnare «Recupero festività anticipato» e «Recupero riposo anticipato»: il riposo lo prendi prima, " +
                 "e il saldo dei recuperi resta in negativo finché la festività o il riposo non vengono lavorati.",
             "badge timbrature permesso a ore agenda cassetto ore monte permessi recupero anticipato riposo festività antecedente"),

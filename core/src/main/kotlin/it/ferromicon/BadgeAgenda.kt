@@ -17,10 +17,23 @@ object BadgeAgenda {
 
     fun èGenerata(a: Assenza) = a.tipo == TipoAssenza.PERMESSO_ORARIO && a.note == NOTA
 
+    private val ORE_NELLA_NOTA = Regex("""(\d{1,2})[:.](\d{2})""")
+
+    /** Minuti di un permesso a ore: quelli salvati, oppure quelli scritti nella nota a mano ("2:32"). 0 se non si capiscono. */
+    fun minutiPermesso(a: Assenza): Int {
+        if (a.minuti > 0) return a.minuti
+        val m = ORE_NELLA_NOTA.find(a.note) ?: return 0
+        return m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt()
+    }
+
     fun sincronizza(d: Dati): Dati {
         val p = d.impostazioni.ufficio
         val serviziManuali = d.servizi.filterNot { it.origineTurno == ORIGINE }
-        val assenzeManuali = d.assenze.filterNot { èGenerata(it) }
+        // Nei giorni con entrata e uscita timbrate vale la timbratura: un permesso a ore scritto a mano lì sopra si sostituisce.
+        val timbrati = d.timbrature.filter {
+            d.impostazioni.profiloIl(it.data) == Profilo.UFFICIO && Cassetto.lavorati(it, p) != null
+        }.map { it.data }.toSet()
+        val assenzeManuali = d.assenze.filterNot { èGenerata(it) || (it.tipo == TipoAssenza.PERMESSO_ORARIO && it.data in timbrati) }
         val giorniConServizio = serviziManuali.map { it.turno.inizio.toLocalDate() }.toSet()
         val giorniConAssenza = assenzeManuali.map { it.data }.toSet()
         val nuoviServizi = mutableListOf<Servizio>()

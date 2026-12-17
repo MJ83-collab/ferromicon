@@ -32,7 +32,7 @@ object Analisi {
      * se note; per l'ufficio, e quando la giornata non è nota, 7 h 36'.
      */
     fun minutiAssenza(a: Assenza, profilo: Profilo): Long =
-        if (a.tipo == TipoAssenza.PERMESSO_ORARIO) a.minuti.toLong()
+        if (a.tipo == TipoAssenza.PERMESSO_ORARIO) BadgeAgenda.minutiPermesso(a).toLong()
         else if (profilo == Profilo.UFFICIO || a.minuti <= 0) GIORNATA_CONVENZIONALE else a.minuti.toLong()
 
     private fun intervallo(a: Servizio, b: Servizio): Long =

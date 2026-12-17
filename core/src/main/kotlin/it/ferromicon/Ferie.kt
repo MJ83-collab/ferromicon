@@ -184,11 +184,11 @@ object Ferie {
             note += "Grave infermità familiare: $gi giornate, il massimo è $GRAVE_INFERMITA_ANNUE l'anno (art. 42.2.b)."
 
         val orarioGiorno = imp.ufficio.orarioMinuti
-        val aOre = assenze.filter { it.tipo == TipoAssenza.PERMESSO_ORARIO && it.minuti > 0 }.sortedBy { it.data }
+        val aOre = assenze.filter { it.tipo == TipoAssenza.PERMESSO_ORARIO && BadgeAgenda.minutiPermesso(it) > 0 }.sortedBy { it.data }
         val spettantiPermessi = permessiExFestivita(imp, anno) +
             (if (imp.permessiAggiuntivi > 0) imp.permessiAggiuntivi else permessiAnzianita(imp.dataAssunzione, anno).toInt())
         val giorniUsati = conta(TipoAssenza.PERMESSO_EX_FESTIVITA) + conta(TipoAssenza.PERMESSO)
-        if (aOre.isNotEmpty() && spettantiPermessi * orarioGiorno - giorniUsati * orarioGiorno - aOre.sumOf { it.minuti } < 0)
+        if (aOre.isNotEmpty() && spettantiPermessi * orarioGiorno - giorniUsati * orarioGiorno - aOre.sumOf { BadgeAgenda.minutiPermesso(it) } < 0)
             note += "Hai usato più permessi del monte dell'anno: controlla con l'azienda."
 
         return SaldoFerie(
@@ -200,9 +200,9 @@ object Ferie {
             permessiExFestivitaGoduti = conta(TipoAssenza.PERMESSO_EX_FESTIVITA),
             permessiAggiuntivi = if (imp.permessiAggiuntivi > 0) imp.permessiAggiuntivi else permessiAnzianita(imp.dataAssunzione, anno).toInt(),
             altriPermessiGoduti = conta(TipoAssenza.PERMESSO),
-            permessiOrari = aOre.map { it.data to it.minuti },
+            permessiOrari = aOre.map { it.data to BadgeAgenda.minutiPermesso(it) },
             monteMinuti = spettantiPermessi * orarioGiorno,
-            usatiMinuti = giorniUsati * orarioGiorno + aOre.sumOf { it.minuti },
+            usatiMinuti = giorniUsati * orarioGiorno + aOre.sumOf { BadgeAgenda.minutiPermesso(it) },
             lutto = conta(TipoAssenza.LUTTO),
             graveInfermita = conta(TipoAssenza.GRAVE_INFERMITA),
             matrimonio = conta(TipoAssenza.MATRIMONIO),
