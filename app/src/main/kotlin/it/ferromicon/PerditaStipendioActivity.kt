@@ -33,6 +33,10 @@ class PerditaStipendioActivity : Activity() {
         }
 
         val dati = Archivio.caricaTutto(this)
+        col.addView(android.widget.Button(this).apply {
+            text = "Rapporto di tutti i cedolini"
+            setOnClickListener { startActivity(android.content.Intent(this@PerditaStipendioActivity, RapportoCedoliniActivity::class.java)) }
+        })
         // Evento: il primo giorno in cui non si lavora più come idoneo (il primo infortunio o il primo cambio di idoneità).
         val primoInfortunio = dati.assenze.filter { it.tipo == TipoAssenza.INFORTUNIO }.minOfOrNull { it.data }
         val primoCambio = dati.impostazioni.cambiProfilo.filter { it.statoEffettivo != StatoIdoneita.IDONEO }.minOfOrNull { it.dal }
@@ -56,6 +60,11 @@ class PerditaStipendioActivity : Activity() {
             col.addView(testo("Non ci sono ancora cedolini dopo quella data."))
             return
         }
+        col.addView(testo("Barre: paga ordinaria e, sopra, la perdita fino alla media da idoneo (linea tratteggiata).", 12f))
+        val et = righe.map { "${mesi[it.mese - 1].take(3)} ${it.anno % 100}" }
+        col.addView(GraficoView(this, et, righe.map { it.ordinario }, righe.map { it.perdita }, rif.media, barre = true))
+        col.addView(testo("Andamento della paga ordinaria dopo l'evento.", 12f))
+        col.addView(GraficoView(this, et, righe.map { it.ordinario }, null, rif.media, barre = false))
         righe.forEach { m ->
             col.addView(testo("${mesi[m.mese - 1].replaceFirstChar { it.uppercase() }} ${m.anno}: paga ordinaria ${euro(m.ordinario)} → " +
                 "perdita ${euro(m.perdita)}"))
