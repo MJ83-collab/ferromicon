@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.68 (versionCode 68)
+- Idoneità: l'app legge la paga ordinaria dei cedolini e, se vede un calo netto, propone la data del cambio. Non salva nulla da sola: scegli lo stato e tocca Salva.
+
 ## 0.0.67 (versionCode 67)
 - Menu e Strumenti mostrano solo le funzioni del profilo in corso: in ufficio spariscono Cerca treno, Abilitazioni, Orario e Rubrica stazioni, Premio biglietti; da capotreno e macchinista spariscono Entrata e uscita, Turni in terza e Cartellino SAP.
 - In ufficio il riquadro in cima all'app mostra l'orario d'ufficio. Widget Prossimo servizio: in ufficio (inidoneo) mostra l'orario d'ufficio (es. 08:15–16:21) invece dei treni.

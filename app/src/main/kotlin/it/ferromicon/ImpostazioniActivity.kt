@@ -119,6 +119,28 @@ class ImpostazioniActivity : Activity() {
         }
         aggiornaStorico()
         col.addView(storico)
+        // Proposta dai cedolini: non si salva da sola, l'utente sceglie lo stato e conferma.
+        SuggerimentoIdoneita.daCedolini(Archivio.caricaTutto(this).cedolini, cambi)?.let { p ->
+            col.addView(nota("Dai cedolini risulta un calo della paga ordinaria del ${p.calo}% da ${fmt.format(p.dal)} " +
+                "(da ${String.format(java.util.Locale.ITALIAN, "%,.0f", p.mediaPrima)} € a ${String.format(java.util.Locale.ITALIAN, "%,.0f", p.pagaDopo)} €). " +
+                "Se è una data di cambio di idoneità, scegli lo stato:"))
+            col.addView(Button(this).apply {
+                text = "Registra da ${fmt.format(p.dal)}…"
+                setOnClickListener {
+                    val stati = listOf("Inidoneo temporaneo" to (Profilo.UFFICIO to StatoIdoneita.INIDONEO_TEMPORANEO),
+                        "Inidoneo definitivo" to (Profilo.UFFICIO to StatoIdoneita.INIDONEO_DEFINITIVO),
+                        "Non è un cambio" to null)
+                    android.app.AlertDialog.Builder(this@ImpostazioniActivity).setTitle("Cambio dal ${fmt.format(p.dal)}")
+                        .setItems(stati.map { it.first }.toTypedArray()) { _, i ->
+                            stati[i].second?.let { (prof, st) ->
+                                cambi.removeAll { it.dal == p.dal }
+                                cambi += CambioProfilo(p.dal, prof, stati[i].first, st)
+                                aggiornaStorico()
+                            }
+                        }.show()
+                }
+            })
+        }
         col.addView(Button(this).apply {
             text = "Inidoneo temporaneo dal…"
             setOnClickListener { aggiungiCambio("Inidoneo temporaneo", Profilo.UFFICIO, StatoIdoneita.INIDONEO_TEMPORANEO) }
