@@ -739,6 +739,9 @@ class MainActivity : Activity() {
             append("\nPermessi ex festività: ${saldo.permessiExFestivitaGoduti}/${saldo.permessiExFestivitaSpettanti}")
             if (saldo.permessiAggiuntivi > 0 || saldo.altriPermessiGoduti > 0)
                 append("\nAltri permessi: ${saldo.altriPermessiGoduti}/${saldo.permessiAggiuntivi}")
+            if (saldo.lutto + saldo.graveInfermita + saldo.matrimonio + saldo.donazioneSangue > 0)
+                append("\nPermessi del CCNL: lutto ${saldo.lutto}, grave infermità ${saldo.graveInfermita}/${Ferie.GRAVE_INFERMITA_ANNUE}, " +
+                    "matrimonio ${saldo.matrimonio}, donazione sangue ${saldo.donazioneSangue}")
             if (saldo.recuperiFestiviMaturati > 0 || saldo.recuperiFestiviGoduti > 0)
                 append("\nRecuperi festività lavorate: ${numero(saldo.recuperiFestiviMaturati)} maturati, " +
                     "${saldo.recuperiFestiviGoduti} goduti, da godere ${numero(saldo.recuperiFestiviResidui)}")
