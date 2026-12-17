@@ -149,7 +149,22 @@ object CalendarioAgente {
         val assenze = ArrayList<Assenza>()
         val senza = ArrayList<String>()
         var id = idIniziale
+        val ufficio = ParametriUfficio()
         for ((data, codice) in codici) {
+            if (inidoneo(data) && data !in giorniFerie) {
+                // Da inidoneo (ufficio): sabato e domenica di riposo, nei feriali orario d'ufficio previsto.
+                val festa = data.dayOfWeek == java.time.DayOfWeek.SATURDAY || data.dayOfWeek == java.time.DayOfWeek.SUNDAY
+                if (festa) assenze += Assenza(id++, data, TipoAssenza.RIPOSO, "ufficio")
+                else servizi += Servizio(
+                    id = id++,
+                    turno = Turno(data.atTime(ufficio.entrataDa),
+                        data.atTime(ufficio.entrataDa).plusMinutes((ufficio.orarioMinuti + (if (ufficio.orarioMinuti > ufficio.pausaDaMinuti) ufficio.pausaMinuti else 0)).toLong()),
+                        Profilo.UFFICIO),
+                    note = "Orario d'ufficio previsto: 8:15–16:21. Il reale si mette da Entrata e uscita.",
+                    origineTurno = BadgeAgenda.ORIGINE_UFFICIO
+                )
+                continue
+            }
             when {
                 data in giorniFerie -> {
                     val p = ferie.first { data in giorniFerieDi(codici, it) }

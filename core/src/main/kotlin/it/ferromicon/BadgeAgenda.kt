@@ -1,6 +1,7 @@
 package it.ferromicon
 
 import java.time.LocalDateTime
+import java.time.LocalDate
 
 /**
  * Collega il badge (timbrature) all'agenda. Ogni salvataggio rifà da zero ciò che deriva dalle timbrature:
@@ -10,6 +11,8 @@ import java.time.LocalDateTime
  */
 object BadgeAgenda {
     const val ORIGINE = "Badge"
+    /** Servizio d'ufficio previsto (08:15–16:21) generato dal calendario: lo sostituisce la timbratura quando c'è. */
+    const val ORIGINE_UFFICIO = "Ufficio"
     const val NOTA = "permesso da badge"
 
     private const val BASE_SERVIZI = 9_000_000_000_000L
@@ -28,11 +31,14 @@ object BadgeAgenda {
 
     fun sincronizza(d: Dati): Dati {
         val p = d.impostazioni.ufficio
-        val serviziManuali = d.servizi.filterNot { it.origineTurno == ORIGINE }
         // Nei giorni con entrata e uscita timbrate vale la timbratura: un permesso a ore scritto a mano lì sopra si sostituisce.
         val timbrati = d.timbrature.filter {
             d.impostazioni.profiloIl(it.data) == Profilo.UFFICIO && Cassetto.lavorati(it, p) != null
         }.map { it.data }.toSet()
+        // Via i servizi derivati dal badge (si rifanno) e gli orari previsti d'ufficio nei giorni già timbrati.
+        val serviziManuali = d.servizi.filterNot {
+            it.origineTurno == ORIGINE || (it.origineTurno == ORIGINE_UFFICIO && it.turno.inizio.toLocalDate() in timbrati)
+        }
         val assenzeManuali = d.assenze.filterNot { èGenerata(it) || (it.tipo == TipoAssenza.PERMESSO_ORARIO && it.data in timbrati) }
         val giorniConServizio = serviziManuali.map { it.turno.inizio.toLocalDate() }.toSet()
         val giorniConAssenza = assenzeManuali.map { it.data }.toSet()
