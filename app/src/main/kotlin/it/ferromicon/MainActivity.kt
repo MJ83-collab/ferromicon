@@ -973,8 +973,11 @@ class MainActivity : Activity() {
         val conOre = Analisi.valorizzata(a)
         val oreTesto = if (!conOre) "" else " · " + ore(Analisi.minutiAssenza(a, profilo)) +
             if (profilo != Profilo.UFFICIO && a.minuti <= 0) " (7:36)" else ""
+        val tim = if (a.tipo == TipoAssenza.PERMESSO_ORARIO) Archivio.caricaTutto(this).timbrature.firstOrNull { it.data == a.data } else null
+        val orarioTesto = if (a.tipo != TipoAssenza.PERMESSO_ORARIO) "" else
+            "\n    Entrata ${tim?.entrata?.let { fmtOra.format(it) } ?: "—"} · uscita ${tim?.uscita?.let { fmtOra.format(it) } ?: "—"}"
         voce(
-            "${a.tipo.simbolo} ${fmtGiorno.format(a.data)}  ${a.tipo.etichetta}$festivo$oreTesto" +
+            "${a.tipo.simbolo} ${fmtGiorno.format(a.data)}  ${a.tipo.etichetta}$festivo$oreTesto" + orarioTesto +
                 (if (a.note.isBlank()) "" else "\n    ${a.note}"),
             Stile.primario
         ) {
@@ -984,7 +987,8 @@ class MainActivity : Activity() {
                     if (conOre) "\n\nOre contate: ${ore(Analisi.minutiAssenza(a, profilo))}" else "")
                 .setPositiveButton("Elimina") { _, _ -> eliminaConAnnulla(assenza = a) }
                 .setNegativeButton("Chiudi", null)
-            if (conOre && profilo != Profilo.UFFICIO) b.setNeutralButton("Modifica ore") { _, _ -> modificaOreAssenza(a, profilo) }
+            if (a.tipo == TipoAssenza.PERMESSO_ORARIO) b.setNeutralButton("Entrata e uscita") { _, _ -> modificaTimbratura(a.data) }
+            else if (conOre && profilo != Profilo.UFFICIO) b.setNeutralButton("Modifica ore") { _, _ -> modificaOreAssenza(a, profilo) }
             b.show()
         }
     }
