@@ -698,9 +698,11 @@ class MainActivity : Activity() {
         val r = Analisi.riepilogoMese(dati.servizi, mese, dati.assenze) { dati.impostazioni.profiloIl(it) }
         // Riepilogo del mese
         sezione("Riepilogo")
+        // La condotta (o scorta) si vede solo se nel mese ci sono giorni da treno idoneo.
+        val condottaMese = Riepilogo.mese(dati, mese).condottaMinuti
         val righe = mutableListOf(
             "Servizi: ${r.servizi}   Ore: ${ore(r.minutiLavoro)}",
-            "Condotta: ${ore(r.minutiCondotta)}   Notturni: ${r.notturni}   RFR: ${r.rfr}"
+            (if (condottaMese > 0) "Condotta: ${ore(condottaMese)}   " else "") + "Notturni: ${r.notturni}   RFR: ${r.rfr}"
         )
         if (r.assenzeMese.isNotEmpty()) righe += "Giornate: " +
             r.assenzeMese.entries.sortedBy { it.key.ordinal }.joinToString { "${it.key.etichetta} ${it.value}" }
