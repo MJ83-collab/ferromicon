@@ -58,7 +58,9 @@ object WidgetDati {
     /** Ferie e permessi dell'anno: usati fino a oggi, già programmati, ancora da programmare. */
     data class SituazioneFerie(
         val ferieUsate: Int, val ferieProgrammate: Int, val ferieDaProgrammare: Int, val ferieSpettanti: Int,
-        val permessiUsati: Int, val permessiProgrammati: Int, val permessiDaUsare: Int
+        val permessiUsati: Int, val permessiProgrammati: Int, val permessiDaUsare: Int,
+        /** Minuti di permesso che restano (monte in ore meno giornate e ore usate). */
+        val permessiRimanentiMinuti: Int = 0
     )
 
     fun ferie(dati: Dati, oggi: LocalDate): SituazioneFerie {
@@ -74,7 +76,8 @@ object WidgetDati {
             ferieSpettanti = tutto.ferieSpettanti + tutto.ferieAnnoPrecedente,
             permessiUsati = permessi(finora),
             permessiProgrammati = permessi(tutto) - permessi(finora),
-            permessiDaUsare = (spettanti - permessi(tutto)).coerceAtLeast(0)
+            permessiDaUsare = (spettanti - permessi(tutto)).coerceAtLeast(0),
+            permessiRimanentiMinuti = tutto.permessiRimanentiMinuti
         )
     }
 }

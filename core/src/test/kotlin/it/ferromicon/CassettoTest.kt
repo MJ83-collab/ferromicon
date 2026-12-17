@@ -36,8 +36,8 @@ class CassettoTest {
 
     @Test fun saldoSommaIGiorni() {
         val l = listOf(t(10, "08:15", "16:45"), t(11, "08:15", "15:45"), t(12, "08:15", "16:51"))
-        assertEquals(24 - 36 + 30, Cassetto.saldo(l, p))
-        assertEquals(24 - 36, Cassetto.saldo(l, p, g.withDayOfMonth(11)))
+        assertEquals(24 + 30, Cassetto.saldo(l, p)) // il giorno in meno è un permesso, non toglie dal cassetto
+        assertEquals(24, Cassetto.saldo(l, p, g.withDayOfMonth(11)))
     }
 
     @Test fun limiteDelCassetto() {

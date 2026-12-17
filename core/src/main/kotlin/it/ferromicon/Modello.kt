@@ -172,6 +172,10 @@ enum class TipoAssenza(val etichetta: String, val simbolo: String, val riposo: B
     RIPOSO_SETTIMANALE("Riposo settimanale", "🛌", true),
     RIPOSO("Giornata di riposo", "😴", true),
     RECUPERO_FESTIVO("Recupero festività lavorata", "🔁", true),
+    /** Riposo preso in anticipo: la festività verrà lavorata dopo e lo compensa (il saldo recuperi resta in negativo fino ad allora). */
+    RECUPERO_FESTIVO_ANTICIPATO("Recupero festività anticipato", "⏪", true),
+    /** Riposo preso in anticipo su un riposo che sarà lavorato o spostato dopo. */
+    RECUPERO_RIPOSO_ANTICIPATO("Recupero riposo anticipato", "⏮", true),
     FERIE("Ferie", "🏖", false),
     PERMESSO_EX_FESTIVITA("Permesso ex festività", "🎫", false),
     PERMESSO("Altro permesso retribuito", "📝", false),
@@ -181,6 +185,8 @@ enum class TipoAssenza(val etichetta: String, val simbolo: String, val riposo: B
     INFORTUNIO("Infortunio", "🩹", false),
     PARENTALE("Giorno parentale", "👶", false),
     /** Permessi retribuiti del CCNL (art. 42 e 43): non scalano le ferie. */
+    /** Ore non lavorate in una giornata d'ufficio (dal badge): scalano dal monte permessi, in minuti. */
+    PERMESSO_ORARIO("Permesso a ore", "⏱", false),
     LUTTO("Lutto familiare", "🕯", false),
     GRAVE_INFERMITA("Grave infermità familiare", "🩺", false),
     MATRIMONIO("Matrimonio / unione civile", "💍", false),
@@ -194,7 +200,7 @@ enum class TipoAssenza(val etichetta: String, val simbolo: String, val riposo: B
         RIPOSO_SETTIMANALE -> "RS"; RIPOSO -> "R"; RECUPERO_FESTIVO -> "RF"; FERIE -> "F"
         PERMESSO_EX_FESTIVITA -> "PF"; PERMESSO -> "P"; DISPONIBILITA -> "D"; MALATTIA -> "M"
         INFORTUNIO -> "I"; PARENTALE -> "PG"; CHIUSURA_AZIENDALE -> "CA"; ALTRO -> "A"
-        LUTTO -> "LU"; GRAVE_INFERMITA -> "GI"; MATRIMONIO -> "MT"; DONAZIONE_SANGUE -> "DS"
+        RECUPERO_FESTIVO_ANTICIPATO -> "RA"; RECUPERO_RIPOSO_ANTICIPATO -> "RRA"; PERMESSO_ORARIO -> "PO"; LUTTO -> "LU"; GRAVE_INFERMITA -> "GI"; MATRIMONIO -> "MT"; DONAZIONE_SANGUE -> "DS"
     }
 }
 

@@ -45,7 +45,8 @@ object Archivio {
     fun carica(ctx: Context): List<Servizio> = caricaTutto(ctx).servizi
 
     fun salvaTutto(ctx: Context, dati: Dati) {
-        val pulito = dati.pulisciCestino(LocalDateTime.now())
+        // Agenda e permessi a ore derivano dalle timbrature: si ricalcolano a ogni salvataggio.
+        val pulito = BadgeAgenda.sincronizza(dati).pulisciCestino(LocalDateTime.now())
         // Scrittura su file temporaneo e rinomina, per non corrompere l'archivio.
         val tmp = File(ctx.filesDir, "$NOME_FILE.tmp")
         tmp.writeText(aTesto(pulito))

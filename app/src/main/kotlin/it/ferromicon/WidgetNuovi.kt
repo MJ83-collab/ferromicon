@@ -136,7 +136,9 @@ class WidgetFerie : AppWidgetProvider() {
             v.setTextViewText(R.id.w_dettaglio,
                 "Ferie: usate ${f.ferieUsate} · programmate ${f.ferieProgrammate}\n" +
                     "Permessi: usati ${f.permessiUsati} · programmati ${f.permessiProgrammati} · da usare ${f.permessiDaUsare}")
-            v.setTextViewText(R.id.w_nota, "Controlla i saldi ufficiali con l'azienda.")
+            val h = f.permessiRimanentiMinuti
+            v.setTextViewText(R.id.w_nota, (if (h != 0) "Permessi in ore: restano ${if (h < 0) "-" else ""}${Riepilogo.ore(kotlin.math.abs(h).toLong())}. " else "") +
+                "Controlla i saldi ufficiali con l'azienda.")
         }
         apriApp(ctx, v)
         ids.forEach { gestore.updateAppWidget(it, v) }
@@ -184,7 +186,11 @@ class WidgetBadge : AppWidgetProvider() {
             val s = Cassetto.stato(LocalDate.now(), java.time.LocalTime.now(), dati.timbrature, dati.impostazioni.ufficio)
             v.setTextViewText(R.id.w_titolo, s.titolo)
             v.setTextViewText(R.id.w_dettaglio, s.dettaglio)
-            v.setTextViewText(R.id.w_nota, s.nota)
+            val sf = runCatching { Ferie.saldo(dati, LocalDate.now().year) }.getOrNull()
+            val resto = sf?.takeIf { it.monteMinuti > 0 }?.let {
+                " Permessi: restano ${if (it.permessiRimanentiMinuti < 0) "-" else ""}${Riepilogo.ore(kotlin.math.abs(it.permessiRimanentiMinuti).toLong())}."
+            } ?: ""
+            v.setTextViewText(R.id.w_nota, s.nota + resto)
         }
         v.setOnClickPendingIntent(R.id.w_entrata, azione(ctx, AZIONE_ENTRATA, 1))
         v.setOnClickPendingIntent(R.id.w_uscita, azione(ctx, AZIONE_USCITA, 2))
