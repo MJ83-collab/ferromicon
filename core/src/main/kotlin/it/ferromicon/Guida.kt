@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.56"
+    const val VERSIONE = "0.0.57"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -37,6 +37,14 @@ object Guida {
                 "cedolino importato (1A28, 1A86, 1A87, 1A99). Tocca un versamento per correggerlo o cancellarlo. " +
                 "Gli importi sono quelli che scrivi tu: verifica sempre sulle fonti ufficiali.",
             "premio biglietti versamento emessi bordo capotreno 1A86 1A28 1A87 1A99 widget"),
+        Voce("Idoneità, visita medica e perdita stipendiale", "Impostazioni › Idoneità; Strumenti › Perdita stipendiale",
+            "Impostazioni › Idoneità: segna da quale data sei inidoneo temporaneo (resti capotreno ma lavori in ufficio 08:15-16:21, " +
+                "paga fissa senza le voci dei turni), inidoneo definitivo (ufficio/staff, livello B1 senza indennità da capotreno o macchinista) " +
+                "o di nuovo idoneo (turni h24). L'infortunio si segna con \"Infortunio in agenda\" e va in agenda come assenza. " +
+                "Imposta anche la prossima visita al sanitario: l'app avvisa una settimana prima e il giorno prima, alle 9. " +
+                "Strumenti › Perdita stipendiale confronta ogni cedolino dopo l'evento con la media degli ultimi 12 cedolini da idoneo " +
+                "(senza tredicesima, quattordicesima, premio, arretrati, rimborsi e indennizzi): sono importi lordi e servono i cedolini già letti.",
+            "idoneità inidoneo temporaneo definitivo infortunio visita medica sanitario perdita stipendio cedolini avviso"),
         Voce("Turni in terza (ufficio)", "Strumenti › Turni in terza",
             "Solo profilo ufficio. Imposta il ciclo una volta: quante giornate, quali sono di lavoro (con entrata e uscita) e quali di riposo, e il primo giorno. " +
                 "\"Genera in agenda\" crea i servizi e i riposi per un anno. Poi cambi ogni servizio dall'agenda, uno per uno. " +

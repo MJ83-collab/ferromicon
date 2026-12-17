@@ -246,6 +246,7 @@ class MainActivity : Activity() {
             Strumento("🎫", "Premio biglietti", "Capotreno: versamenti, premio del mese e dell'anno", 50),
             Strumento("⏱️", "Entrata e uscita", "Badge, flessibilità e cassetto ore (ufficio)", 49),
             Strumento("🔁", "Turni in terza", "Ufficio: ciclo di giornate che si ripete, in agenda", 51),
+            Strumento("📉", "Perdita stipendiale", "Idoneità: quanto perdi ogni mese rispetto a da idoneo", 52),
             Strumento("📝", "Modulo M2040", "Giustificativi del mese, precompilati", 47),
             Strumento("📖", "Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi: senza connessione", 40),
             Strumento("🧮", "Cartellino SAP", "Importa il PDF: timbrature e flessibilità", 41)
@@ -317,7 +318,14 @@ class MainActivity : Activity() {
                 textSize = 22f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(Stile.primario)
-                setPadding(0, dp(8), 0, dp(8))
+                setPadding(0, dp(8), 0, 0)
+            })
+            addView(TextView(this@MainActivity).apply {
+                val versione = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
+                text = "versione $versione · by Marco Jannino"
+                textSize = 12f
+                setTextColor(Stile.testo)
+                setPadding(0, 0, 0, dp(8))
             })
             addView(android.widget.ScrollView(this@MainActivity).apply { addView(voci) },
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -432,6 +440,7 @@ class MainActivity : Activity() {
             48 -> startActivity(Intent(this, GuidaActivity::class.java))
             49 -> startActivity(Intent(this, TimbratureActivity::class.java))
             51 -> startActivity(Intent(this, TurniTerzaActivity::class.java))
+            52 -> startActivity(Intent(this, PerditaStipendioActivity::class.java))
             50 -> startActivity(Intent(this, VersamentiActivity::class.java))
         }
     }

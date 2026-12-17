@@ -21,6 +21,8 @@ object Avvisi {
     private const val BASE_ALMA = 52000
     private const val ID_CEDOLINO = 51001
     private const val ID_SERA = 51002
+    private const val ID_VISITA = 51003
+    private const val ID_VISITA_1 = 51004
 
     private fun ora(d: LocalDate, h: Int) = LocalDateTime.of(d, LocalTime.of(h, 0))
         .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -83,6 +85,18 @@ object Avvisi {
         } else annulla(ctx, ID_SERA)
 
         runCatching { abilitazioni(ctx) }
+        runCatching { visitaMedica(ctx) }
+    }
+
+    /** Avviso una settimana prima della visita al sanitario, e un secondo il giorno prima, alle 9. */
+    private fun visitaMedica(ctx: Context) {
+        val v = Archivio.caricaTutto(ctx).impostazioni.prossimaVisita
+        if (v == null) { annulla(ctx, ID_VISITA); annulla(ctx, ID_VISITA_1); return }
+        val fmt = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ITALIAN)
+        programma(ctx, ID_VISITA, ora(VisitaMedica.giornoAvviso(v), 9), "Visita medica tra una settimana",
+            "Visita al sanitario: ${fmt.format(v)}. Prepara i documenti.", "main")
+        programma(ctx, ID_VISITA_1, ora(v.minusDays(1), 9), "Visita medica domani",
+            "Visita al sanitario: ${fmt.format(v)}.", "main")
     }
 
     private const val BASE_ABILITAZIONI = 53000
