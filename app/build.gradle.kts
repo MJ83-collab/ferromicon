@@ -17,8 +17,8 @@ android {
         applicationId = "it.ferromicon"
         minSdk = 26
         targetSdk = 35
-        versionCode = 70
-        versionName = "0.0.70"
+        versionCode = 71
+        versionName = "0.0.71"
         // Indirizzo della raccolta statistiche anonime: arriva dal segreto FM_STAT_URL, non sta nella repo.
         buildConfigField("String", "STAT_URL", "\"${System.getenv("FM_STAT_URL") ?: ""}\"")
     }

@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.71 (versionCode 71)
+- Riepilogo del mese: la riga è «Condotta» per il macchinista e «Scorta» per il capotreno.
+
 ## 0.0.70 (versionCode 70)
 - Riepilogo del mese: condotta o scorta compaiono solo per i giorni da macchinista o da capotreno idoneo. In ufficio o da inidoneo, temporaneo o definitivo, non si vedono.
 
