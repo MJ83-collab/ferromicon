@@ -81,7 +81,7 @@ class NovitaTest {
         assertEquals("Scaduto da 223 gg", RecuperoFestivi.descrizione(capodanno, oggi))
         val natale = stati.getValue(LocalDate.of(2026, 12, 25))
         assertEquals("Recuperabile · scade il 25/03/2027", RecuperoFestivi.descrizione(natale, oggi))
-        assertEquals("Recuperabile · scadenza tra 53 gg",
+        assertEquals("Recuperabile · scadenza tra 53 gg (30 gg, fino al 03/11/2026, se la festa era nel tuo turno programmato)",
             RecuperoFestivi.descrizione(stati.getValue(LocalDate.of(2026, 10, 4)), oggi))
     }
 
