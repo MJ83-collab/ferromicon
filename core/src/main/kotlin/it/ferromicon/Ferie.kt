@@ -13,6 +13,11 @@ data class SaldoFerie(
     val permessiExFestivitaGoduti: Int,
     val permessiAggiuntivi: Int,
     val altriPermessiGoduti: Int,
+    /** Permessi retribuiti del CCNL già usati nell'anno (art. 42, 43). */
+    val lutto: Int = 0,
+    val graveInfermita: Int = 0,
+    val matrimonio: Int = 0,
+    val donazioneSangue: Int = 0,
     val recuperiFestiviMaturati: Double,
     val recuperiFestiviGoduti: Int,
     val note: List<String>
@@ -57,6 +62,71 @@ object Ferie {
         Math.round(4 * mesiNellAnno(imp.dataAssunzione, anno) / 12.0).toInt()
 
     /**
+     * Permessi annui per anzianità (contratto aziendale FS 22/5/2025, art. 14.1, da verificare per Trenord):
+     * 3 giornate se già in forza all'1/8/2003; altrimenti 1 dal compimento dell'8° anno di servizio,
+     * 2 dal 10°, 3 dal 12°. Nell'anno in cui si compie l'anzianità valgono per intero se il compimento è nel
+     * 1° semestre, a metà se nel 2°. Ritorna giornate (può finire con 0,5).
+     */
+    fun permessiAnzianita(assunzione: LocalDate?, anno: Int): Double {
+        if (assunzione == null) return 0.0
+        if (assunzione.isBefore(LocalDate.of(2003, Month.AUGUST, 1))) return 3.0
+        var tot = 0.0
+        for (anni in intArrayOf(8, 10, 12)) {
+            val compimento = assunzione.plusYears(anni.toLong())
+            tot += when {
+                compimento.year < anno -> 1.0
+                compimento.year == anno -> if (compimento.monthValue <= 6) 1.0 else 0.5
+                else -> 0.0
+            }
+        }
+        return tot
+    }
+
+    /** Giornate massime l'anno per grave infermità documentata di un familiare (CCNL art. 42.2.b). */
+    const val GRAVE_INFERMITA_ANNUE = 3
+
+    /** Giornate per ogni decesso di un familiare (CCNL art. 42.2.a). */
+    const val GIORNI_LUTTO = 3
+
+    /** Giornate di calendario consecutive per matrimonio o unione civile (CCNL art. 42.2.c). */
+    const val GIORNI_MATRIMONIO = 15
+
+    /** Ferie continuative: almeno 15 giorni di calendario, di norma tra il 15 giugno e il 15 settembre (CCNL art. 30.2). */
+    const val GIORNI_FERIE_CONTINUATIVE = 15
+
+    /**
+     * Più lunga serie di giorni di calendario consecutivi di ferie (con riposi e permessi in mezzo) che tocca
+     * la finestra 15/6-15/9 dell'anno. La serie deve contenere almeno un giorno di ferie.
+     */
+    fun ferieContinuative(assenze: List<Assenza>, anno: Int): Int {
+        val ammessi = setOf(TipoAssenza.FERIE, TipoAssenza.RIPOSO_SETTIMANALE, TipoAssenza.RIPOSO,
+            TipoAssenza.PERMESSO_EX_FESTIVITA, TipoAssenza.RECUPERO_FESTIVO)
+        val giorni = assenze.filter { it.tipo in ammessi }.associateBy { it.data }
+        val inizio = LocalDate.of(anno, Month.JUNE, 15)
+        val fine = LocalDate.of(anno, Month.SEPTEMBER, 15)
+        var migliore = 0
+        var d = inizio.minusDays(40)
+        val limite = fine.plusDays(40)
+        var serie = 0
+        var conFerie = false
+        var tocca = false
+        while (!d.isAfter(limite)) {
+            val a = giorni[d]
+            if (a != null) {
+                serie++
+                if (a.tipo == TipoAssenza.FERIE) conFerie = true
+                if (!d.isBefore(inizio) && !d.isAfter(fine)) tocca = true
+            } else {
+                if (conFerie && tocca) migliore = maxOf(migliore, serie)
+                serie = 0; conFerie = false; tocca = false
+            }
+            d = d.plusDays(1)
+        }
+        if (conFerie && tocca) migliore = maxOf(migliore, serie)
+        return migliore
+    }
+
+    /**
      * Recuperi maturati per festività lavorate (CCNL art. 29.2.3 e 29.2.6):
      * una giornata se la prestazione nel festivo supera 3 h, mezza giornata altrimenti.
      */
@@ -87,7 +157,21 @@ object Ferie {
             note += "Data di assunzione non impostata: ferie calcolate come anno intero e anzianità fino a 8 anni."
         if (imp.ferieResidueAnnoPrecedente > 0 && !finoAl.isBefore(LocalDate.of(anno, Month.SEPTEMBER, 30)))
             note += "Le ferie dell'anno precedente vanno godute entro il 30 settembre (art. 30.4)."
-        note += "Le ferie si contano a giornata intera; la mezza giornata non è ancora gestita."
+        note += "Le ferie si contano a giornata intera; la mezza giornata (per riprendere il turno, art. 30.9) si segna a mano."
+        val anz = permessiAnzianita(imp.dataAssunzione, anno)
+        if (imp.permessiAggiuntivi == 0 && anz > 0)
+            note += "Permessi per anzianità: ${if (anz % 1.0 == 0.0) anz.toInt().toString() else "%.1f".format(anz)} giornate " +
+                "(contratto FS art. 14.1: da verificare per Trenord sul cedolino). Se non valgono per te, mettili a 0 in Impostazioni."
+        val oggi = LocalDate.now()
+        if (anno == oggi.year && !oggi.isAfter(LocalDate.of(anno, Month.SEPTEMBER, 15)) && imp.profiloIl(oggi) != Profilo.UFFICIO) {
+            val c = ferieContinuative(dati.assenze, anno)
+            if (c < GIORNI_FERIE_CONTINUATIVE)
+                note += "Ferie continuative: servono almeno $GIORNI_FERIE_CONTINUATIVE giorni di calendario tra il 15 giugno e il 15 settembre " +
+                    "(art. 30.2); ora ne hai $c."
+        }
+        val gi = conta(TipoAssenza.GRAVE_INFERMITA)
+        if (gi > GRAVE_INFERMITA_ANNUE)
+            note += "Grave infermità familiare: $gi giornate, il massimo è $GRAVE_INFERMITA_ANNUE l'anno (art. 42.2.b)."
 
         return SaldoFerie(
             anno = anno,
@@ -96,8 +180,12 @@ object Ferie {
             ferieGodute = conta(TipoAssenza.FERIE),
             permessiExFestivitaSpettanti = permessiExFestivita(imp, anno),
             permessiExFestivitaGoduti = conta(TipoAssenza.PERMESSO_EX_FESTIVITA),
-            permessiAggiuntivi = imp.permessiAggiuntivi,
+            permessiAggiuntivi = if (imp.permessiAggiuntivi > 0) imp.permessiAggiuntivi else permessiAnzianita(imp.dataAssunzione, anno).toInt(),
             altriPermessiGoduti = conta(TipoAssenza.PERMESSO),
+            lutto = conta(TipoAssenza.LUTTO),
+            graveInfermita = conta(TipoAssenza.GRAVE_INFERMITA),
+            matrimonio = conta(TipoAssenza.MATRIMONIO),
+            donazioneSangue = conta(TipoAssenza.DONAZIONE_SANGUE),
             recuperiFestiviMaturati = recuperiFestivi(servizi, anno) + riposiSuFestivi(assenze, anno),
             recuperiFestiviGoduti = conta(TipoAssenza.RECUPERO_FESTIVO),
             note = note
