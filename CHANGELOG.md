@@ -1,10 +1,13 @@
 # Novità
 
+## 0.0.59 (versionCode 59)
+- Pulizia: tolti dall'app i riferimenti a date personali usati per una correzione una tantum. Nessun cambiamento per te.
+
 ## 0.0.58 (versionCode 58)
 - Contratto: nuovi permessi retribuiti in agenda (lutto 3 giorni, grave infermità 3 giorni l'anno, matrimonio 15 giorni, donazione di sangue), che non scalano le ferie. I permessi per anzianità si calcolano dalla data di assunzione (da verificare per Trenord sul cedolino; se scrivi un numero in Impostazioni vale il tuo). Recupero festività: accanto alla scadenza a 90 giorni compare quella a 30 giorni per la festa nel turno programmato. Ferie: avviso se non hai ancora 15 giorni di calendario di fila tra il 15 giugno e il 15 settembre. Nuova scheda in Guida con ferie, permessi e festività secondo il contratto.
 
 ## 0.0.57 (versionCode 57)
-- Idoneità: ora l'app distingue idoneo, inidoneo temporaneo (resti capotreno, lavori in ufficio 08:15-16:21, paga fissa senza le voci dei turni), inidoneo definitivo (ufficio/staff, resti B1 senza indennità da capotreno) e infortunio in agenda. L'inidoneità temporanea parte dalla visita del 16 giugno 2026 (non più dal 29 marzo) e l'infortunio dal 28 marzo al 15 giugno 2026 passa in agenda (una sola volta, in automatico). Prossima visita al sanitario in Impostazioni, con avviso una settimana prima e il giorno prima. Strumenti › Perdita stipendiale: quanto perdi ogni mese rispetto alla media degli ultimi 12 cedolini da idoneo. Nel menu laterale, accanto a Ferromicon, compaiono versione e "by Marco Jannino".
+- Idoneità: ora l'app distingue idoneo, inidoneo temporaneo (resti capotreno, lavori in ufficio 08:15-16:21, paga fissa senza le voci dei turni), inidoneo definitivo (ufficio/staff, resti B1 senza indennità da capotreno) e infortunio in agenda. Prossima visita al sanitario in Impostazioni, con avviso una settimana prima e il giorno prima. Strumenti › Perdita stipendiale: quanto perdi ogni mese rispetto alla media degli ultimi 12 cedolini da idoneo. Nel menu laterale, accanto a Ferromicon, compaiono versione e "by Marco Jannino".
 
 ## 0.0.56 (versionCode 56)
 - Ufficio, turni in terza: imposti una volta il ciclo (giornate di lavoro con entrata e uscita, o di riposo) e il primo giorno. Strumenti › Turni in terza genera in agenda i servizi e i riposi per un anno. Puoi cambiare ogni servizio uno per uno. I turni generati prima vengono sostituiti; dove c'è un servizio inserito a mano, il turno non viene messo.
