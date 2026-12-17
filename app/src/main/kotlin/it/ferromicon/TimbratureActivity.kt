@@ -82,7 +82,8 @@ class TimbratureActivity : Activity() {
             if (sg != null) saldoMese += sg
             val riga = "${giorno.format(d).replaceFirstChar { it.uppercase() }}   " +
                 (t.entrata?.let { ora.format(it) } ?: "--:--") + " → " + (t.uscita?.let { ora.format(it) } ?: "--:--") +
-                (sg?.let { "   ${Cassetto.testo(it)}" } ?: "")
+                (sg?.let { "   ${Cassetto.testo(it)}" } ?: "") +
+                (Cassetto.permessoGiorno(t, p)?.takeIf { it > 0 }?.let { " · permesso ${Riepilogo.ore(it.toLong())}" } ?: "")
             contenuto.addView(testo(riga, 15f, if (d == oggi) Stile.primarioTesto else Stile.testo).apply {
                 setOnClickListener { modifica(t) }
             })
@@ -134,8 +135,8 @@ class TimbratureActivity : Activity() {
         val orario = campo("Orario giornaliero (ore:minuti)", oreTesto(p.orarioMinuti))
         val pausa = campo("Pausa detratta (ore:minuti)", oreTesto(p.pausaMinuti))
         val pausaDa = campo("Pausa detratta se presenza oltre (ore:minuti)", oreTesto(p.pausaDaMinuti))
-        val da = campo("Entrata flessibile: dalle (HH:mm)", ora.format(p.entrataDa))
-        val a = campo("Entrata flessibile: fino alle (HH:mm)", ora.format(p.entrataA))
+        val da = campo("Entrata standard (HH:mm): se entri prima, conta da qui", ora.format(p.entrataDa))
+        val a = campo("Entrata flessibile: ultima entrata (HH:mm)", ora.format(p.entrataA))
         val limite = campo("Limite del cassetto, in più o in meno (ore:minuti; 0 = nessun limite)", oreTesto(p.limiteCassettoMinuti))
         AlertDialog.Builder(this).setTitle("Parametri ufficio").setView(ScrollView(this).apply { addView(v) })
             .setPositiveButton("Salva") { _, _ ->
