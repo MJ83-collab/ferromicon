@@ -1,4 +1,7 @@
-Novità della versione 0.0.64
+Novità della versione 0.0.65
+## 0.0.65 (versionCode 65)
+• Agenda: nei giorni in cui sei in ufficio (inidoneo temporaneo o definitivo) il riquadro «Fine giornata» con l'arrivo reale del treno e la ricerca su Trenord non compare più.
+
 ## 0.0.64 (versionCode 64)
 • Perdita stipendiale: due grafici (barre con la perdita rispetto alla media da idoneo, e linea della paga ordinaria). Nuovo «Rapporto di tutti i cedolini», anche di anni diversi: grafico, totali per anno, tabella mese per mese e voci principali (scorta, notturno, straordinario, indennità).
 

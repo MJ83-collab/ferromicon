@@ -1273,6 +1273,8 @@ class MainActivity : Activity() {
     /** Countdown alla fine prescritta della giornata di oggi, poi arrivo reale e ritardo da confermare. */
     private fun pannelloFineGiornata(dati: Dati) {
         val oggi = LocalDate.now()
+        // In ufficio (inidoneo, temporaneo o definitivo) non c'è un treno: niente arrivo reale né ricerca su Trenord.
+        if (dati.impostazioni.profiloIl(oggi) == Profilo.UFFICIO) return
         val servizio = dati.servizi.filter { it.turno.inizio.toLocalDate() == oggi }
             .minByOrNull { it.turno.inizio } ?: return
         val prescritta = servizio.turno.fine
