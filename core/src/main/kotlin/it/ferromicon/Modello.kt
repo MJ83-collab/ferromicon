@@ -266,6 +266,8 @@ data class Impostazioni(
     val giorniSogliaAbilitazioni: Int = 90,
     /** Orario flessibile e cassetto ore del profilo ufficio. */
     val ufficio: ParametriUfficio = ParametriUfficio(),
+    /** Turni in terza dell'ufficio: il ciclo di giornate che si ripete. Null = nessun ciclo. */
+    val cicloUfficio: CicloUfficio? = null,
     /** Tratte personalizzate o modificate dall'utente (stessa chiave = nome). */
     val tratte: List<Tratta> = emptyList(),
     /** Scadenza della patente B1 del macchinista; null = non impostata. */

@@ -32,6 +32,10 @@
             android:name=".TimbratureActivity"
             android:exported="false"
             android:label="Entrata e uscita" />
+        <activity
+            android:name=".TurniTerzaActivity"
+            android:exported="false"
+            android:label="Turni in terza" />
 
         <activity
             android:name=".VersamentiActivity"

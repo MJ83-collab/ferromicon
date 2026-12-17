@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.55"
+    const val VERSIONE = "0.0.56"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -37,6 +37,12 @@ object Guida {
                 "cedolino importato (1A28, 1A86, 1A87, 1A99). Tocca un versamento per correggerlo o cancellarlo. " +
                 "Gli importi sono quelli che scrivi tu: verifica sempre sulle fonti ufficiali.",
             "premio biglietti versamento emessi bordo capotreno 1A86 1A28 1A87 1A99 widget"),
+        Voce("Turni in terza (ufficio)", "Strumenti › Turni in terza",
+            "Solo profilo ufficio. Imposta il ciclo una volta: quante giornate, quali sono di lavoro (con entrata e uscita) e quali di riposo, e il primo giorno. " +
+                "\"Genera in agenda\" crea i servizi e i riposi per un anno. Poi cambi ogni servizio dall'agenda, uno per uno. " +
+                "Rigenerando, i turni generati prima vengono sostituiti; dove c'è un servizio inserito a mano, il turno non viene messo. " +
+                "\"Dimentica il ciclo\" toglie il ciclo ma non tocca l'agenda.",
+            "turni terza ciclo giornate riposo agenda ufficio generazione"),
         Voce("Entrata e uscita, cassetto ore (ufficio)", "Strumenti › Entrata e uscita; widget Badge",
             "Solo profilo ufficio. Tocca \"Badge entrata\" o \"Badge uscita\" (nell'app o nel widget) per memorizzare l'ora. " +
                 "L'app calcola a che ora esci e quanto manca. Entrata e uscita si correggono toccando il giorno. " +

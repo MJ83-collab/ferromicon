@@ -116,6 +116,12 @@ object Archivio {
 
     fun oreAssenza(ctx: Context, id: Long, minuti: Int) = modifica(ctx) { Rigenera.oreAMano(it, id, minuti) }
 
+    /** Turni in terza: genera il ciclo in agenda per un anno, oppure toglie il ciclo (null) senza toccare l'agenda. */
+    fun applicaCiclo(ctx: Context, c: CicloUfficio?) = modifica(ctx) { d ->
+        if (c == null) d.copy(impostazioni = d.impostazioni.copy(cicloUfficio = null))
+        else CicloUfficioGen.genera(d, c, System.currentTimeMillis())
+    }
+
     /** Sposta l'assenza nel cestino. */
     fun eliminaAssenza(ctx: Context, id: Long) = modifica(ctx) { it.eliminaAssenza(id, LocalDateTime.now()) }
 
@@ -470,6 +476,10 @@ object Archivio {
             put("entrataDa", i.ufficio.entrataDa.toString()); put("entrataA", i.ufficio.entrataA.toString())
             put("limite", i.ufficio.limiteCassettoMinuti)
         })
+        i.cicloUfficio?.let { c -> put("cicloUfficio", JSONObject().apply {
+            put("partenza", c.partenza.toString())
+            put("giornate", JSONArray().apply { c.giornate.forEach { g -> put(JSONObject().apply { g.entrata?.let { put("entrata", it.toString()) }; g.uscita?.let { put("uscita", it.toString()) } }) } })
+        }) }
         put("dataAssunzione", i.dataAssunzione?.toString() ?: "")
         i.livello?.let { put("livello", it.name) }
         put("adPersonam", i.adPersonam)
@@ -529,6 +539,16 @@ object Archivio {
                 limiteCassettoMinuti = u.optInt("limite", d.limiteCassettoMinuti)
             )
         } ?: ParametriUfficio(),
+        cicloUfficio = o.optJSONObject("cicloUfficio")?.let { c ->
+            val arr = c.optJSONArray("giornate")
+            CicloUfficio(
+                giornate = (0 until (arr?.length() ?: 0)).map { k ->
+                    val g = arr!!.getJSONObject(k)
+                    GiornataCiclo(g.optString("entrata", "").takeIf { it.isNotBlank() }?.let { LocalTime.parse(it) },
+                        g.optString("uscita", "").takeIf { it.isNotBlank() }?.let { LocalTime.parse(it) })
+                },
+                partenza = LocalDate.parse(c.getString("partenza")))
+        },
         dataAssunzione = o.optString("dataAssunzione", "").takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) },
         livello = runCatching { Livello.valueOf(o.getString("livello")) }.getOrNull(),
         adPersonam = o.optDouble("adPersonam", 0.0),
