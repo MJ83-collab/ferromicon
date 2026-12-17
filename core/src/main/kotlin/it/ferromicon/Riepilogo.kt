@@ -93,8 +93,12 @@ object Riepilogo {
         val presenzaRetribuita = assenzeMese.filter { it.tipo in Competenze.TIPI_CON_INDENNITA_TURNO }
             .map { it.data }.toSet() - giorniServizio
 
-        val condotta = servizi.sumOf { it.turno.minutiCondotta.toLong() }
-        val sotto = servizi.sumOf { minOf(it.turno.minutiCondotta, 180).toLong() }
+        // Condotta o scorta contano solo nei giorni da macchinista o da capotreno idoneo, non in ufficio né da inidoneo.
+        val inTreno = { d: java.time.LocalDate -> dati.impostazioni.profiloIl(d) != Profilo.UFFICIO &&
+            dati.impostazioni.statoIdoneitaIl(d) == StatoIdoneita.IDONEO }
+        val condottaServizi = servizi.filter { inTreno(it.turno.inizio.toLocalDate()) }
+        val condotta = condottaServizi.sumOf { it.turno.minutiCondotta.toLong() }
+        val sotto = condottaServizi.sumOf { minOf(it.turno.minutiCondotta, 180).toLong() }
 
         var normale = 0L; var inRc = 0L; var inRs = 0L
         servizi.forEach { s ->

@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.70 (versionCode 70)
+- Riepilogo del mese: condotta o scorta compaiono solo per i giorni da macchinista o da capotreno idoneo. In ufficio o da inidoneo, temporaneo o definitivo, non si vedono.
+
 ## 0.0.69 (versionCode 69)
 - Idoneità: la proposta di cambio arriva anche dai diari di bordo (mese quasi senza servizi in treno). Promemoria e strumenti del treno non compaiono nei giorni d'ufficio, e il menu mostra solo le funzioni del profilo in corso.
 
