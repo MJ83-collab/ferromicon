@@ -203,7 +203,14 @@ data class Assenza(
 enum class Livello { Q1, Q2, A, B1, B2, B3, C1, C2, D1, D2, D3, E1, E2, E3, F1, F2 }
 
 /** Cambio di profilo da una data (idoneità): i giorni prima restano con il profilo di prima. */
-data class CambioProfilo(val dal: LocalDate, val profilo: Profilo, val motivo: String)
+data class CambioProfilo(val dal: LocalDate, val profilo: Profilo, val motivo: String, val stato: StatoIdoneita? = null) {
+    /** Stato di idoneità da questa data; nei dati vecchi si ricava dal motivo. */
+    val statoEffettivo: StatoIdoneita get() = stato ?: when {
+        motivo.contains("definitiv", ignoreCase = true) -> StatoIdoneita.INIDONEO_DEFINITIVO
+        motivo.contains("temporane", ignoreCase = true) -> StatoIdoneita.INIDONEO_TEMPORANEO
+        else -> StatoIdoneita.IDONEO
+    }
+}
 
 /** Impostazioni personali usate per ferie e competenze. */
 data class Impostazioni(
@@ -268,6 +275,8 @@ data class Impostazioni(
     val ufficio: ParametriUfficio = ParametriUfficio(),
     /** Turni in terza dell'ufficio: il ciclo di giornate che si ripete. Null = nessun ciclo. */
     val cicloUfficio: CicloUfficio? = null,
+    /** Data della prossima visita al sanitario (idoneità); null = nessuna. Avviso una settimana prima. */
+    val prossimaVisita: LocalDate? = null,
     /** Tratte personalizzate o modificate dall'utente (stessa chiave = nome). */
     val tratte: List<Tratta> = emptyList(),
     /** Scadenza della patente B1 del macchinista; null = non impostata. */
@@ -279,6 +288,10 @@ data class Impostazioni(
     /** Profilo valido in una data: l'ultimo cambio di idoneità fino a quel giorno, altrimenti il profilo scelto. */
     fun profiloIl(data: LocalDate, predefinito: Profilo = profilo ?: Profilo.MACCHINISTA): Profilo =
         cambiProfilo.filter { !it.dal.isAfter(data) }.maxByOrNull { it.dal }?.profilo ?: predefinito
+
+    /** Stato di idoneità in una data: l'ultimo cambio fino a quel giorno, altrimenti idoneo. */
+    fun statoIdoneitaIl(data: LocalDate): StatoIdoneita =
+        cambiProfilo.filter { !it.dal.isAfter(data) }.maxByOrNull { it.dal }?.statoEffettivo ?: StatoIdoneita.IDONEO
 
     fun parametriFisco() = Fisco.Parametri(inps = inpsPct / 100, addComunalePct = addComunalePct)
 }
