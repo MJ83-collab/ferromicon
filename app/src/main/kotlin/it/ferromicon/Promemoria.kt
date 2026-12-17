@@ -115,6 +115,8 @@ object Promemoria {
         if (minuti <= 0) return
         val adesso = LocalDateTime.now()
         val prossimo = dati.servizi
+            // Il promemoria riguarda solo i servizi di treno: i giorni d'ufficio non ne hanno.
+            .filter { dati.impostazioni.profiloIl(it.turno.inizio.toLocalDate()) != Profilo.UFFICIO }
             .filter { it.turno.inizio.minusMinutes(minuti.toLong()).isAfter(adesso) }
             .minByOrNull { it.turno.inizio } ?: return
 
