@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.63 (versionCode 63)
+- Diario di bordo: puoi scegliere più PDF insieme (anche tutti i mesi dell'anno). L'app li legge uno dopo l'altro e alla fine mostra l'esito di ciascuno; due file dello stesso mese si sostituiscono.
+
 ## 0.0.62 (versionCode 62)
 - Agenda: il «Permesso a ore» mostra anche entrata e uscita del giorno; toccandolo, «Entrata e uscita» le imposta e le memorizza, e il permesso si ricalcola da solo.
 

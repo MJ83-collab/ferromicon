@@ -68,7 +68,7 @@ class DiarioActivity : Activity() {
         contenuto.addView(testo("Il PDF del diario resta sul telefono: l'app lo legge qui, senza inviarlo da nessuna parte.",
             13f, Stile.secondario))
         contenuto.addView(Button(this).apply {
-            text = "Importa il diario di bordo (PDF)"
+            text = "Importa i diari di bordo (PDF, anche più mesi insieme)"
             setOnClickListener { scegliFile() }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
@@ -251,6 +251,7 @@ class DiarioActivity : Activity() {
         startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/pdf"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         }, RICHIESTA_PDF)
     }
 
@@ -258,38 +259,49 @@ class DiarioActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != RICHIESTA_PDF || resultCode != RESULT_OK) return
-        val uri = data?.data ?: return
-        importa(uri)
+        val clip = data?.clipData
+        val uris = if (clip != null) (0 until clip.itemCount).map { clip.getItemAt(it).uri } else listOfNotNull(data?.data)
+        if (uris.isNotEmpty()) importa(uris)
     }
 
-    private fun importa(uri: Uri) {
+    /** Legge uno o più PDF, uno dopo l'altro, e dice alla fine quanti sono andati bene. */
+    private fun importa(uris: List<Uri>) {
         inCorso = true
-        Toast.makeText(this, "Leggo il diario…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (uris.size == 1) "Leggo il diario…" else "Leggo ${uris.size} diari…", Toast.LENGTH_SHORT).show()
         Thread {
-            var esito = ""
-            var mese: YearMonth? = null
-            try {
-                val pagine = PdfTesto.pagine(this, uri)
-                if (!DiarioBordo.èDiario(pagine)) {
-                    esito = "Il file ${nomeFile(uri)} non sembra un diario di bordo."
-                } else {
-                    val d = DiarioBordo.leggi(pagine)
-                    if (d == null || d.mese == null) esito = "Non riesco a leggere le giornate di questo diario."
-                    else {
-                        DiarioArchivio.salva(this, d)
-                        mese = d.mese
-                        esito = "Diario di ${nomeMese(d.mese!!)} letto: ${d.riepilogo().giorniServizio} giorni di servizio." +
-                            if (d.totaliTornano) "" else "\nAttenzione: i totali non tornano con quelli stampati."
+            val righe = mutableListOf<String>()
+            val letti = mutableSetOf<YearMonth>()
+            var ultimo: YearMonth? = null
+            uris.forEach { uri ->
+                val nome = nomeFile(uri)
+                try {
+                    val pagine = PdfTesto.pagine(this, uri)
+                    if (!DiarioBordo.èDiario(pagine)) {
+                        righe += "✗ $nome: non sembra un diario di bordo."
+                    } else {
+                        val d = DiarioBordo.leggi(pagine)
+                        if (d == null || d.mese == null) righe += "✗ $nome: non riesco a leggere le giornate."
+                        else {
+                            val m = d.mese!!
+                            val doppio = m in letti
+                            DiarioArchivio.salva(this, d)
+                            letti += m; ultimo = m
+                            righe += "✓ ${nomeMese(m)}: ${d.riepilogo().giorniServizio} giorni di servizio" +
+                                (if (d.totaliTornano) "" else " (i totali non tornano con quelli stampati)") +
+                                (if (doppio) " (sostituisce un altro file dello stesso mese)" else "")
+                        }
                     }
+                } catch (e: Exception) {
+                    righe += "✗ $nome: lettura non riuscita (${e.javaClass.simpleName})."
                 }
-            } catch (e: Exception) {
-                esito = "Lettura non riuscita: ${e.javaClass.simpleName}: ${e.message ?: "errore"}"
             }
             runOnUiThread {
                 inCorso = false
-                if (mese != null) selezionato = mese
+                if (ultimo != null) selezionato = ultimo
                 mostra()
-                Toast.makeText(this, esito, Toast.LENGTH_LONG).show()
+                if (uris.size == 1) Toast.makeText(this, righe.first().drop(2), Toast.LENGTH_LONG).show()
+                else AlertDialog.Builder(this).setTitle("${letti.size} mesi letti su ${uris.size} file")
+                    .setMessage(righe.joinToString("\n")).setPositiveButton("OK", null).show()
             }
         }.start()
     }
