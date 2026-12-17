@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.63"
+    const val VERSIONE = "0.0.64"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 

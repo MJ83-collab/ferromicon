@@ -1,4 +1,7 @@
-Novità della versione 0.0.63
+Novità della versione 0.0.64
+## 0.0.64 (versionCode 64)
+• Perdita stipendiale: due grafici (barre con la perdita rispetto alla media da idoneo, e linea della paga ordinaria). Nuovo «Rapporto di tutti i cedolini», anche di anni diversi: grafico, totali per anno, tabella mese per mese e voci principali (scorta, notturno, straordinario, indennità).
+
 ## 0.0.63 (versionCode 63)
 • Diario di bordo: puoi scegliere più PDF insieme (anche tutti i mesi dell'anno). L'app li legge uno dopo l'altro e alla fine mostra l'esito di ciascuno; due file dello stesso mese si sostituiscono.
 

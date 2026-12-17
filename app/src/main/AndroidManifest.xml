@@ -37,6 +37,10 @@
             android:exported="false"
             android:label="Perdita stipendiale" />
         <activity
+            android:name=".RapportoCedoliniActivity"
+            android:exported="false"
+            android:label="Rapporto cedolini" />
+        <activity
             android:name=".TurniTerzaActivity"
             android:exported="false"
             android:label="Turni in terza" />
