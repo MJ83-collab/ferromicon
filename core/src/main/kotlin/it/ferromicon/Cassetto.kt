@@ -60,10 +60,10 @@ object Cassetto {
     fun uscitaOrdinaria(entrata: LocalTime, p: ParametriUfficio): LocalTime =
         entrataEffettiva(entrata, p).plusMinutes((p.orarioMinuti + p.pausaMinuti).toLong())
 
-    /** Ora di uscita per prendere [permessoMinuti] di permesso nel pomeriggio (la pausa si taglia solo se si lavora oltre [ParametriUfficio.pausaDaMinuti]). */
+    /** Ora di uscita per prendere [permessoMinuti] di permesso nel pomeriggio (la pausa si taglia se la presenza supera [ParametriUfficio.pausaDaMinuti]; nei casi dubbi si sceglie l'uscita con la pausa, più tarda). */
     fun uscitaPerPermesso(entrata: LocalTime, permessoMinuti: Int, p: ParametriUfficio): LocalTime {
         val lavoro = (p.orarioMinuti - permessoMinuti).coerceIn(0, p.orarioMinuti)
-        val presenza = if (lavoro > p.pausaDaMinuti) lavoro + p.pausaMinuti else lavoro
+        val presenza = if (lavoro + p.pausaMinuti > p.pausaDaMinuti) lavoro + p.pausaMinuti else lavoro
         return entrataEffettiva(entrata, p).plusMinutes(presenza.toLong())
     }
 
