@@ -245,6 +245,7 @@ class MainActivity : Activity() {
             Strumento("❓", "Guida", "Tutte le funzioni dell'app, con ricerca", 48),
             Strumento("🎫", "Premio biglietti", "Capotreno: versamenti, premio del mese e dell'anno", 50),
             Strumento("⏱️", "Entrata e uscita", "Badge, flessibilità e cassetto ore (ufficio)", 49),
+            Strumento("🔁", "Turni in terza", "Ufficio: ciclo di giornate che si ripete, in agenda", 51),
             Strumento("📝", "Modulo M2040", "Giustificativi del mese, precompilati", 47),
             Strumento("📖", "Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi: senza connessione", 40),
             Strumento("🧮", "Cartellino SAP", "Importa il PDF: timbrature e flessibilità", 41)
@@ -430,6 +431,7 @@ class MainActivity : Activity() {
             47 -> moduloM2040()
             48 -> startActivity(Intent(this, GuidaActivity::class.java))
             49 -> startActivity(Intent(this, TimbratureActivity::class.java))
+            51 -> startActivity(Intent(this, TurniTerzaActivity::class.java))
             50 -> startActivity(Intent(this, VersamentiActivity::class.java))
         }
     }

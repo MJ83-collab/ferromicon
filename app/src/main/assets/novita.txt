@@ -1,4 +1,7 @@
-Novità della versione 0.0.55
+Novità della versione 0.0.56
+## 0.0.56 (versionCode 56)
+• Ufficio, turni in terza: imposti una volta il ciclo (giornate di lavoro con entrata e uscita, o di riposo) e il primo giorno. Strumenti › Turni in terza genera in agenda i servizi e i riposi per un anno. Puoi cambiare ogni servizio uno per uno. I turni generati prima vengono sostituiti; dove c'è un servizio inserito a mano, il turno non viene messo.
+
 ## 0.0.55 (versionCode 55)
 • Ufficio: orario flessibile secondo contratto. Entrata standard 08:15, uscita 16:21; si può entrare fino alle 09:15 e ogni minuto di ritardo si recupera la sera (08:17 → 16:23). Prima delle 08:15 il conto parte dalle 08:15. Pausa di 30' solo oltre 6 ore. Se esci prima, la differenza è il permesso del giorno. Il widget Badge mostra l'uscita di oggi, le ore lavorate finora e il permesso. I valori delle versioni precedenti (7:30–9:00) passano ai nuovi, e restano modificabili in Parametri.
 
