@@ -60,9 +60,16 @@ class PerditaStipendioActivity : Activity() {
             col.addView(testo("Non ci sono ancora cedolini dopo quella data."))
             return
         }
-        col.addView(testo("Barre: paga ordinaria e, sopra, la perdita fino alla media da idoneo (linea tratteggiata).", 12f))
+        col.addView(TextView(this).apply {
+            val s = android.text.SpannableString("■ paga ordinaria lorda   ■ perdita fino alla media da idoneo   ■ netto in busta\nLinea tratteggiata: media da idoneo.")
+            fun colora(da: Int, c: Int) = s.setSpan(android.text.style.ForegroundColorSpan(c), da, da + 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            colora(0, GraficoView.COLORE_LORDO)
+            colora(s.indexOf("■ perdita"), GraficoView.COLORE_PERDITA)
+            colora(s.indexOf("■ netto"), GraficoView.COLORE_NETTO)
+            text = s; textSize = 12f; setTextColor(Stile.testo); setPadding(0, 6, 0, 6)
+        })
         val et = righe.map { "${mesi[it.mese - 1].take(3)} ${it.anno % 100}" }
-        col.addView(GraficoView(this, et, righe.map { it.ordinario }, righe.map { it.perdita }, rif.media, barre = true))
+        col.addView(GraficoView(this, et, righe.map { it.ordinario }, righe.map { it.perdita }, rif.media, barre = true, netti = righe.map { it.netto }))
         col.addView(testo("Andamento della paga ordinaria dopo l'evento.", 12f))
         col.addView(GraficoView(this, et, righe.map { it.ordinario }, null, rif.media, barre = false))
         righe.forEach { m ->
