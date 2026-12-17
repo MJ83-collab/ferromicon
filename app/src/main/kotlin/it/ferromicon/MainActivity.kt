@@ -221,7 +221,13 @@ class MainActivity : Activity() {
     private class Strumento(val icona: String, val titolo: String, val nota: String, val id: Int)
 
     /** Gruppi di strumenti: usati dalla scheda Strumenti e dal menu laterale. */
-    private fun gruppi(): List<Pair<String, List<Strumento>>> = listOf(
+    private fun gruppi(): List<Pair<String, List<Strumento>>> {
+        val profilo = Archivio.caricaTutto(this).impostazioni.profiloAttivo
+        return tuttiGruppi().map { (nome, voci) -> nome to voci.filter { Funzioni.visibile(it.id, profilo) } }
+            .filter { it.second.isNotEmpty() }
+    }
+
+    private fun tuttiGruppi(): List<Pair<String, List<Strumento>>> = listOf(
         "Agenda" to listOf(
             Strumento("📍", "Vai a oggi", "Torna al mese corrente", 4),
             Strumento("🧭", "Il mio turno", "Compila fino al cambio turno", 19),
@@ -835,6 +841,15 @@ class MainActivity : Activity() {
     /** Riquadro in cima: prossimo servizio, quanto manca ed esito dei controlli. */
     private fun prossimoServizio(dati: Dati) {
         val adesso = LocalDateTime.now()
+        if (dati.impostazioni.profiloIl(LocalDate.now()) == Profilo.UFFICIO) {
+            // In ufficio il riquadro mostra l'orario d'ufficio, non il prossimo treno.
+            val p = dati.impostazioni.ufficio
+            val uscita = p.entrataDa.plusMinutes((p.orarioMinuti + (if (p.orarioMinuti > p.pausaDaMinuti) p.pausaMinuti else 0)).toLong())
+            sezione("Ufficio · oggi")
+            testo("Orario ${fmtOra.format(p.entrataDa)} – ${fmtOra.format(uscita)}", Stile.testo, 16f, true)
+            testo("Orario ${ore(p.orarioMinuti.toLong())} con pausa. Timbra entrata e uscita in Agenda.", Stile.secondario, 14f)
+            return
+        }
         val ordinati = dati.servizi.sortedBy { it.turno.inizio }
         val i = ordinati.indexOfFirst { it.turno.fine.isAfter(adesso) }
         if (i < 0) return

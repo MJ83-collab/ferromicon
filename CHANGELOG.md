@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.67 (versionCode 67)
+- Menu e Strumenti mostrano solo le funzioni del profilo in corso: in ufficio spariscono Cerca treno, Abilitazioni, Orario e Rubrica stazioni, Premio biglietti; da capotreno e macchinista spariscono Entrata e uscita, Turni in terza e Cartellino SAP.
+- In ufficio il riquadro in cima all'app mostra l'orario d'ufficio. Widget Prossimo servizio: in ufficio (inidoneo) mostra l'orario d'ufficio (es. 08:15–16:21) invece dei treni.
+
 ## 0.0.66 (versionCode 66)
 - Perdita stipendiale: nel grafico a barre ogni mese ha anche la barra del netto (azzurra) accanto alla paga ordinaria lorda (gialla) e alla perdita (rossa), con la legenda dei colori.
 
