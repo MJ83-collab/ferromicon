@@ -71,7 +71,7 @@ class CassettoTest {
         assertEquals("Non hai timbrato", Cassetto.stato(oggi, LocalTime.of(7, 0), emptyList(), p).titolo)
         val dentro = Cassetto.stato(oggi, LocalTime.of(12, 0), listOf(ieri, Timbratura(oggi, LocalTime.of(8, 15))), p)
         assertEquals("Esci alle 16:21", dentro.titolo)
-        assertTrue(dentro.dettaglio.contains("mancano 4:06"))
+        assertTrue(dentro.dettaglio.contains("mancano 4:21"))
         assertTrue(dentro.dettaglio.contains("con il cassetto dalle 15:51"))
         val fatto = Cassetto.stato(oggi, LocalTime.of(17, 0), listOf(ieri, Timbratura(oggi, LocalTime.of(8, 15), LocalTime.of(16, 21))), p)
         assertEquals("Oggi 7:36", fatto.titolo)
