@@ -221,7 +221,13 @@ class MainActivity : Activity() {
     private class Strumento(val icona: String, val titolo: String, val nota: String, val id: Int)
 
     /** Gruppi di strumenti: usati dalla scheda Strumenti e dal menu laterale. */
-    private fun gruppi(): List<Pair<String, List<Strumento>>> = listOf(
+    private fun gruppi(): List<Pair<String, List<Strumento>>> {
+        val profilo = Archivio.caricaTutto(this).impostazioni.profiloAttivo
+        return tuttiGruppi().map { (nome, voci) -> nome to voci.filter { Funzioni.visibile(it.id, profilo) } }
+            .filter { it.second.isNotEmpty() }
+    }
+
+    private fun tuttiGruppi(): List<Pair<String, List<Strumento>>> = listOf(
         "Agenda" to listOf(
             Strumento("📍", "Vai a oggi", "Torna al mese corrente", 4),
             Strumento("🧭", "Il mio turno", "Compila fino al cambio turno", 19),
