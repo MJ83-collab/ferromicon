@@ -270,6 +270,7 @@ class DiarioActivity : Activity() {
         Toast.makeText(this, if (uris.size == 1) "Leggo il diario…" else "Leggo ${uris.size} diari…", Toast.LENGTH_SHORT).show()
         Thread {
             val righe = mutableListOf<String>()
+            val diariLetti = mutableListOf<Diario>()
             val letti = mutableSetOf<YearMonth>()
             var ultimo: YearMonth? = null
             uris.forEach { uri ->
@@ -285,7 +286,7 @@ class DiarioActivity : Activity() {
                             val m = d.mese!!
                             val doppio = m in letti
                             DiarioArchivio.salva(this, d)
-                            letti += m; ultimo = m
+                            letti += m; ultimo = m; diariLetti += d
                             righe += "✓ ${nomeMese(m)}: ${d.riepilogo().giorniServizio} giorni di servizio" +
                                 (if (d.totaliTornano) "" else " (i totali non tornano con quelli stampati)") +
                                 (if (doppio) " (sostituisce un altro file dello stesso mese)" else "")
@@ -297,6 +298,9 @@ class DiarioActivity : Activity() {
             }
             runOnUiThread {
                 inCorso = false
+                // Retroattivo: ogni diario letto riempie l'agenda dei giorni che mancano (senza toccare quelli già presenti).
+                val aggiunti = diariLetti.sumOf { completaAgenda(it) }
+                if (aggiunti > 0) righe += "→ Agenda: aggiunte $aggiunti voci dai diari (giorni già presenti non toccati)."
                 if (ultimo != null) selezionato = ultimo
                 mostra()
                 if (uris.size == 1) Toast.makeText(this, righe.first().drop(2), Toast.LENGTH_LONG).show()
@@ -304,6 +308,17 @@ class DiarioActivity : Activity() {
                     .setMessage(righe.joinToString("\n")).setPositiveButton("OK", null).show()
             }
         }.start()
+    }
+
+    /** Aggiunge in agenda i servizi e le assenze del diario che mancano. Fa prima una copia di sicurezza. */
+    private fun completaAgenda(d: Diario): Int {
+        val dati = Archivio.caricaTutto(this)
+        val profilo = d.profilo ?: dati.impostazioni.profiloAttivo
+        val (servizi, assenze) = ControlloDiario.giornateMancanti(d, dati, profilo, System.currentTimeMillis())
+        if (servizi.isEmpty() && assenze.isEmpty()) return 0
+        Archivio.copiaDiSicurezza(this)
+        Archivio.aggiungi(this, servizi, assenze)
+        return servizi.size + assenze.size
     }
 
     private fun nomeFile(uri: Uri): String {

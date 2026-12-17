@@ -1,4 +1,7 @@
-Novità della versione 0.0.72
+Novità della versione 0.0.73
+## 0.0.73 (versionCode 73)
+• Diario di bordo: dopo l'importazione l'agenda si completa da sola per i giorni che mancano (retroattivo). I giorni già in agenda non cambiano.
+
 ## 0.0.72 (versionCode 72)
 • Calendario agente: da inidoneo (ufficio) sabato e domenica sono riposo, nei feriali c'è l'orario d'ufficio previsto 08:15–16:21. L'orario reale si modifica dall'agenda (tocca la riga) e si aggiorna in widget e calendario.
 
