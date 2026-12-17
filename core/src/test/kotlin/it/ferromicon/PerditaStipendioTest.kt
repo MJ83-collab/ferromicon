@@ -14,7 +14,7 @@ class PerditaStipendioTest {
         numeri = mapOf("totCompetenze" to lordo), tfr = emptyMap(), fondoMese = emptyMap(), fondoAnno = emptyMap(),
         sommaCompetenze = lordo, sommaTrattenute = 0.0, controlloOk = true)
 
-    private val evento = LocalDate.of(2026, 3, 28)
+    private val evento = LocalDate.of(2026, 3, 10)
 
     private fun prima(): List<Cedolino> =
         (0 until 14).map { k -> // da gennaio 2025 a febbraio 2026
@@ -58,18 +58,18 @@ class PerditaStipendioTest {
 
     @Test fun statoIdoneitaPerData() {
         val imp = Impostazioni(profilo = Profilo.CAPOTRENO, cambiProfilo = listOf(
-            CambioProfilo(LocalDate.of(2026, 6, 16), Profilo.UFFICIO, "Inidoneo temporaneo"),
+            CambioProfilo(LocalDate.of(2026, 5, 20), Profilo.UFFICIO, "Inidoneo temporaneo"),
             CambioProfilo(LocalDate.of(2027, 2, 1), Profilo.UFFICIO, "Inidoneo definitivo")))
-        assertEquals(StatoIdoneita.IDONEO, imp.statoIdoneitaIl(LocalDate.of(2026, 6, 15)))
+        assertEquals(StatoIdoneita.IDONEO, imp.statoIdoneitaIl(LocalDate.of(2026, 5, 19)))
         assertEquals(StatoIdoneita.INIDONEO_TEMPORANEO, imp.statoIdoneitaIl(LocalDate.of(2026, 12, 1)))
         assertEquals(StatoIdoneita.INIDONEO_DEFINITIVO, imp.statoIdoneitaIl(LocalDate.of(2027, 3, 1)))
     }
 
     @Test fun avvisoVisita() {
-        val v = LocalDate.of(2027, 1, 11)
-        assertEquals(LocalDate.of(2027, 1, 4), VisitaMedica.giornoAvviso(v))
-        assertEquals("Visita medica tra 7 giorni.", VisitaMedica.testo(v, LocalDate.of(2027, 1, 4)))
-        assertEquals("Visita medica: domani.", VisitaMedica.testo(v, LocalDate.of(2027, 1, 10)))
-        assertEquals("Prossima visita medica tra 30 giorni.", VisitaMedica.testo(v, LocalDate.of(2026, 12, 12)))
+        val v = LocalDate.of(2027, 3, 8)
+        assertEquals(LocalDate.of(2027, 3, 1), VisitaMedica.giornoAvviso(v))
+        assertEquals("Visita medica tra 7 giorni.", VisitaMedica.testo(v, LocalDate.of(2027, 3, 1)))
+        assertEquals("Visita medica: domani.", VisitaMedica.testo(v, LocalDate.of(2027, 3, 7)))
+        assertEquals("Prossima visita medica tra 30 giorni.", VisitaMedica.testo(v, LocalDate.of(2027, 2, 6)))
     }
 }

@@ -25,35 +25,13 @@ object Archivio {
         val file = File(ctx.filesDir, NOME_FILE)
         if (!file.exists()) return Dati(emptyList(), emptyList())
         return try {
-            val d = daTesto(file.readText())
-            if (ctx.getSharedPreferences(STATO, Context.MODE_PRIVATE).getBoolean(KEY_IDONEITA_57, false)) d
-            else runCatching { sistemaIdoneita(ctx, d) }.getOrDefault(d)
+            daTesto(file.readText())
         } catch (e: Exception) {
             // File danneggiato: lo mettiamo da parte e lo segnaliamo, invece di perderlo in silenzio.
             file.renameTo(File(ctx.filesDir, "$NOME_FILE.danneggiato"))
             ctx.getSharedPreferences(STATO, Context.MODE_PRIVATE).edit().putBoolean(KEY_DANNEGGIATO, true).apply()
             Dati(emptyList(), emptyList())
         }
-    }
-
-    private const val KEY_IDONEITA_57 = "idoneita_0057"
-
-    /**
-     * Una sola volta (0.0.57): l'inidoneità temporanea non parte più dal 29 marzo 2026 ma dalla visita del 16 giugno;
-     * dal 28 marzo al 15 giugno 2026 c'è l'infortunio in agenda; la prossima visita è l'11 gennaio 2027.
-     */
-    private fun sistemaIdoneita(ctx: Context, d: Dati): Dati {
-        ctx.getSharedPreferences(STATO, Context.MODE_PRIVATE).edit().putBoolean(KEY_IDONEITA_57, true).apply()
-        val vecchio = d.impostazioni.cambiProfilo.firstOrNull {
-            it.dal == LocalDate.of(2026, 3, 29) && it.statoEffettivo == StatoIdoneita.INIDONEO_TEMPORANEO
-        } ?: return d
-        val cambi = d.impostazioni.cambiProfilo.filterNot { it == vecchio } +
-            CambioProfilo(LocalDate.of(2026, 6, 16), vecchio.profilo, "Inidoneo temporaneo", StatoIdoneita.INIDONEO_TEMPORANEO)
-        val imp = d.impostazioni.copy(cambiProfilo = cambi.sortedBy { it.dal },
-            prossimaVisita = d.impostazioni.prossimaVisita ?: LocalDate.of(2027, 1, 11))
-        val nuovo = Rigenera.assenzeSuGiorni(d.copy(impostazioni = imp), LocalDate.of(2026, 3, 28), LocalDate.of(2026, 6, 15),
-            TipoAssenza.INFORTUNIO, "aggressione 28/3/2026", System.currentTimeMillis(), LocalDateTime.now())
-        return runCatching { salvaTutto(ctx, nuovo); nuovo }.getOrDefault(nuovo)
     }
 
     /** True se l'archivio è stato messo da parte perché illeggibile e l'utente non è ancora stato avvisato. */
