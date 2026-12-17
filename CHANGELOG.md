@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.66 (versionCode 66)
+- Perdita stipendiale: nel grafico a barre ogni mese ha anche la barra del netto (azzurra) accanto alla paga ordinaria lorda (gialla) e alla perdita (rossa), con la legenda dei colori.
+
 ## 0.0.65 (versionCode 65)
 - Agenda: nei giorni in cui sei in ufficio (inidoneo temporaneo o definitivo) il riquadro «Fine giornata» con l'arrivo reale del treno e la ricerca su Trenord non compare più.
 

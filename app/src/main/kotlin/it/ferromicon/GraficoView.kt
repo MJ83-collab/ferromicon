@@ -18,8 +18,15 @@ class GraficoView(
     private val valori: List<Double>,
     private val perdite: List<Double>? = null,
     private val riferimento: Double? = null,
-    private val barre: Boolean = true
+    private val barre: Boolean = true,
+    private val netti: List<Double?>? = null
 ) : View(ctx) {
+    companion object {
+        const val COLORE_LORDO = 0xFFF6D64A.toInt()
+        const val COLORE_PERDITA = 0xFFE5534B.toInt()
+        const val COLORE_NETTO = 0xFF4FC3F7.toInt()
+    }
+
     private val d = resources.displayMetrics.density
     private val sp = resources.displayMetrics.scaledDensity
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -49,12 +56,17 @@ class GraficoView(
         valori.forEachIndexed { i, v ->
             val x0 = sx + i * passo
             if (barre) {
-                val b = passo * 0.7f
-                val xs = x0 + (passo - b) / 2
-                p.style = Paint.Style.FILL; p.color = Stile.primario
+                val doppia = netti != null
+                val b = passo * (if (doppia) 0.38f else 0.7f)
+                val xs = if (doppia) x0 + passo * 0.08f else x0 + (passo - b) / 2
+                p.style = Paint.Style.FILL; p.color = COLORE_LORDO
                 c.drawRect(xs, y(v), xs + b, y(0.0), p)
                 val per = perdite?.getOrNull(i) ?: 0.0
-                if (per > 0) { p.color = Stile.attenzione; c.drawRect(xs, y(v + per), xs + b, y(v), p) }
+                if (per > 0) { p.color = COLORE_PERDITA; c.drawRect(xs, y(v + per), xs + b, y(v), p) }
+                netti?.getOrNull(i)?.let { nt ->
+                    p.color = COLORE_NETTO
+                    c.drawRect(xs + b + passo * 0.04f, y(nt), xs + 2 * b + passo * 0.04f, y(0.0), p)
+                }
             }
         }
         if (!barre) {

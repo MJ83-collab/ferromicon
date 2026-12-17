@@ -48,7 +48,7 @@ object PerditaStipendio {
     )
 
     data class Riferimento(val media: Double, val mesi: Int)
-    data class Mese(val anno: Int, val mese: Int, val ordinario: Double, val riferimento: Double) {
+    data class Mese(val anno: Int, val mese: Int, val ordinario: Double, val riferimento: Double, val netto: Double? = null) {
         val perdita: Double get() = (riferimento - ordinario).coerceAtLeast(0.0)
     }
 
@@ -73,6 +73,6 @@ object PerditaStipendio {
         val limite = evento.year * 100 + evento.monthValue
         return cedolini.filter { it.ordinario && it.anno != null && chiave(it) > limite }
             .sortedBy { chiave(it) }
-            .map { Mese(it.anno!!, it.mese!!, ordinario(it), rif.media) }
+            .map { Mese(it.anno!!, it.mese!!, ordinario(it), rif.media, it.netto) }
     }
 }
