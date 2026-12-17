@@ -55,7 +55,16 @@ class WidgetProssimo : AppWidgetProvider() {
         val prossimo = ordinati.firstOrNull { it.turno.fine.isAfter(adesso) }
         val giorno = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)
         val ora = DateTimeFormatter.ofPattern("HH:mm")
-        if (prossimo == null) {
+        val oggiProfilo = dati.impostazioni.profiloIl(LocalDate.now())
+        if (oggiProfilo == Profilo.UFFICIO) {
+            // In ufficio (inidoneo) il widget mostra l'orario d'ufficio, non i treni.
+            val p = dati.impostazioni.ufficio
+            val uscita = p.entrataDa.plusMinutes((p.orarioMinuti + (if (p.orarioMinuti > p.pausaDaMinuti) p.pausaMinuti else 0)).toLong())
+            v.setTextViewText(R.id.w_etichetta, "Ufficio · oggi")
+            v.setTextViewText(R.id.w_titolo, "${ora.format(p.entrataDa)} – ${ora.format(uscita)}")
+            v.setTextViewText(R.id.w_dettaglio, "Orario ${Riepilogo.ore(p.orarioMinuti.toLong())} con pausa")
+            v.setTextViewText(R.id.w_nota, "Timbra entrata e uscita in Agenda.")
+        } else if (prossimo == null) {
             v.setTextViewText(R.id.w_etichetta, "Prossimo servizio")
             v.setTextViewText(R.id.w_titolo, "Nessun servizio")
             v.setTextViewText(R.id.w_dettaglio, "Non ci sono servizi in programma.")

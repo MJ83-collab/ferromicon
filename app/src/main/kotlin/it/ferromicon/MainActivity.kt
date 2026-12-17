@@ -835,6 +835,15 @@ class MainActivity : Activity() {
     /** Riquadro in cima: prossimo servizio, quanto manca ed esito dei controlli. */
     private fun prossimoServizio(dati: Dati) {
         val adesso = LocalDateTime.now()
+        if (dati.impostazioni.profiloIl(LocalDate.now()) == Profilo.UFFICIO) {
+            // In ufficio il riquadro mostra l'orario d'ufficio, non il prossimo treno.
+            val p = dati.impostazioni.ufficio
+            val uscita = p.entrataDa.plusMinutes((p.orarioMinuti + (if (p.orarioMinuti > p.pausaDaMinuti) p.pausaMinuti else 0)).toLong())
+            sezione("Ufficio · oggi")
+            testo("Orario ${fmtOra.format(p.entrataDa)} – ${fmtOra.format(uscita)}", Stile.testo, 16f, true)
+            testo("Orario ${ore(p.orarioMinuti.toLong())} con pausa. Timbra entrata e uscita in Agenda.", Stile.secondario, 14f)
+            return
+        }
         val ordinati = dati.servizi.sortedBy { it.turno.inizio }
         val i = ordinati.indexOfFirst { it.turno.fine.isAfter(adesso) }
         if (i < 0) return
