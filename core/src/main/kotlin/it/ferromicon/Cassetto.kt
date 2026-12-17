@@ -13,9 +13,10 @@ data class ParametriUfficio(
     /** Pausa detratta quando la presenza supera [pausaDaMinuti]. */
     val pausaMinuti: Int = 30,
     val pausaDaMinuti: Int = 360,
-    /** Finestra di entrata flessibile. */
-    val entrataDa: LocalTime = LocalTime.of(7, 30),
-    val entrataA: LocalTime = LocalTime.of(9, 0),
+    /** Entrata standard: se si timbra prima, il conto parte comunque da qui. */
+    val entrataDa: LocalTime = LocalTime.of(8, 15),
+    /** Ultima entrata consentita (flessibilità: i minuti dopo l'entrata standard si recuperano la sera). */
+    val entrataA: LocalTime = LocalTime.of(9, 15),
     /** Limite del cassetto ore, in più o in meno, in minuti; 0 = nessun limite. */
     val limiteCassettoMinuti: Int = 0
 )
@@ -26,9 +27,12 @@ data class Timbratura(val data: LocalDate, val entrata: LocalTime? = null, val u
 /** Cassetto ore: la differenza tra le ore fatte e l'orario giornaliero si accumula giorno dopo giorno. */
 object Cassetto {
 
+    /** Entrata che vale per il conto: prima dell'entrata standard si parte dall'entrata standard. */
+    fun entrataEffettiva(e: LocalTime, p: ParametriUfficio): LocalTime = if (e.isBefore(p.entrataDa)) p.entrataDa else e
+
     /** Minuti lavorati: presenza meno pausa. Null se manca l'entrata o l'uscita, o se l'uscita è prima dell'entrata. */
     fun lavorati(t: Timbratura, p: ParametriUfficio): Int? {
-        val e = t.entrata ?: return null
+        val e = t.entrata?.let { entrataEffettiva(it, p) } ?: return null
         val u = t.uscita ?: return null
         val presenza = (u.toSecondOfDay() - e.toSecondOfDay()) / 60
         if (presenza <= 0) return null
@@ -49,17 +53,35 @@ object Cassetto {
         return tot
     }
 
-    /** Uscita ordinaria: entrata + orario + pausa. */
+    /** Permesso del giorno: minuti dell'orario non lavorati (la pausa, se tagliata, è già fuori). Null se il giorno è incompleto. */
+    fun permessoGiorno(t: Timbratura, p: ParametriUfficio): Int? = lavorati(t, p)?.let { (p.orarioMinuti - it).coerceAtLeast(0) }
+
+    /** Uscita ordinaria (fine turno): entrata effettiva + orario + pausa. Con entrata 08:15 è 16:21; ogni minuto di ritardo sposta la fine di un minuto. */
     fun uscitaOrdinaria(entrata: LocalTime, p: ParametriUfficio): LocalTime =
-        entrata.plusMinutes((p.orarioMinuti + p.pausaMinuti).toLong())
+        entrataEffettiva(entrata, p).plusMinutes((p.orarioMinuti + p.pausaMinuti).toLong())
+
+    /** Ora di uscita per prendere [permessoMinuti] di permesso nel pomeriggio (la pausa si taglia solo se si lavora oltre [ParametriUfficio.pausaDaMinuti]). */
+    fun uscitaPerPermesso(entrata: LocalTime, permessoMinuti: Int, p: ParametriUfficio): LocalTime {
+        val lavoro = (p.orarioMinuti - permessoMinuti).coerceIn(0, p.orarioMinuti)
+        val presenza = if (lavoro > p.pausaDaMinuti) lavoro + p.pausaMinuti else lavoro
+        return entrataEffettiva(entrata, p).plusMinutes(presenza.toLong())
+    }
+
+    /** Minuti lavorati fino a [adesso], con la pausa tolta se la presenza supera il limite. */
+    fun lavoratiFinora(entrata: LocalTime, adesso: LocalTime, p: ParametriUfficio): Int {
+        val presenza = (adesso.toSecondOfDay() - entrataEffettiva(entrata, p).toSecondOfDay()) / 60
+        if (presenza <= 0) return 0
+        return if (presenza > p.pausaDaMinuti) presenza - p.pausaMinuti else presenza
+    }
 
     /** Prima uscita possibile usando il cassetto in positivo (non sotto la metà dell'orario); con il cassetto in negativo si esce più tardi. */
     fun uscitaConCassetto(entrata: LocalTime, p: ParametriUfficio, cassettoMinuti: Int): LocalTime {
         val da = (p.orarioMinuti - cassettoMinuti).coerceAtLeast(p.orarioMinuti / 2)
-        return entrata.plusMinutes((da + p.pausaMinuti).toLong())
+        return entrataEffettiva(entrata, p).plusMinutes((da + p.pausaMinuti).toLong())
     }
 
-    fun entrataInFinestra(e: LocalTime, p: ParametriUfficio) = !e.isBefore(p.entrataDa) && !e.isAfter(p.entrataA)
+    /** Vero se l'entrata non è oltre l'ultima consentita. Prima dell'entrata standard va bene: conta da quell'ora. */
+    fun entrataInFinestra(e: LocalTime, p: ParametriUfficio) = !e.isAfter(p.entrataA)
 
     /** "+1:05" o "-0:20". */
     fun testo(min: Int): String = (if (min < 0) "-" else "+") + Riepilogo.ore(kotlin.math.abs(min).toLong())
@@ -74,19 +96,23 @@ object Cassetto {
         val u = t?.uscita
         val hm = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
         if (e == null) return Stato("Non hai timbrato", "Cassetto ore ${testo(ieri)}", "Tocca \"Badge entrata\" quando entri.")
-        val avviso = if (entrataInFinestra(e, p)) "" else "Entrata fuori dalla finestra ${hm.format(p.entrataDa)}–${hm.format(p.entrataA)}. "
+        val avviso = when {
+            !entrataInFinestra(e, p) -> "Entrata fuori dalla finestra: oltre le ${hm.format(p.entrataA)}. "
+            e.isBefore(p.entrataDa) -> "Entrata prima delle ${hm.format(p.entrataDa)}: conta dalle ${hm.format(p.entrataDa)}. "
+            else -> ""
+        }
         if (u == null) {
             val ordinaria = uscitaOrdinaria(e, p)
             val mancano = (ordinaria.toSecondOfDay() - adesso.toSecondOfDay()) / 60
             val resto = if (mancano > 0) "mancano ${Riepilogo.ore(mancano.toLong())}" else "puoi uscire"
             val conCassetto = if (ieri != 0) " · con il cassetto dalle ${hm.format(uscitaConCassetto(e, p, ieri))}" else ""
             return Stato("Esci alle ${hm.format(ordinaria)}", "Entrata ${hm.format(e)} · $resto$conCassetto",
-                avviso + "Cassetto ore ${testo(ieri)}. Tocca \"Badge uscita\" quando esci.")
+                avviso + "Lavorate finora ${Riepilogo.ore(lavoratiFinora(e, adesso, p).toLong())}. Cassetto ore ${testo(ieri)}. Tocca \"Badge uscita\" quando esci.")
         }
         val s = saldoGiorno(t, p)
         val l = lavorati(t, p)
         if (l == null || s == null) return Stato("Controlla gli orari", "Entrata ${hm.format(e)} · uscita ${hm.format(u)}", "L'uscita è prima dell'entrata: correggi nell'app.")
         return Stato("Oggi ${Riepilogo.ore(l.toLong())}", "Entrata ${hm.format(e)} · uscita ${hm.format(u)} · giorno ${testo(s)}",
-            avviso + "Cassetto ore ${testo(ieri + s)}.")
+            avviso + (permessoGiorno(t, p)?.takeIf { it > 0 }?.let { "Permesso di oggi ${Riepilogo.ore(it.toLong())}. " } ?: "") + "Cassetto ore ${testo(ieri + s)}.")
     }
 }

@@ -517,11 +517,15 @@ object Archivio {
         },
         ufficio = o.optJSONObject("ufficio")?.let { u ->
             val d = ParametriUfficio()
+            val da = runCatching { java.time.LocalTime.parse(u.getString("entrataDa")) }.getOrDefault(d.entrataDa)
+            val a = runCatching { java.time.LocalTime.parse(u.getString("entrataA")) }.getOrDefault(d.entrataA)
+            // valori di partenza delle versioni 0.0.48–0.0.54 (7:30–9:00): passano a quelli del contratto (8:15–9:15)
+            val vecchi = da == java.time.LocalTime.of(7, 30) && a == java.time.LocalTime.of(9, 0)
             ParametriUfficio(
                 orarioMinuti = u.optInt("orario", d.orarioMinuti), pausaMinuti = u.optInt("pausa", d.pausaMinuti),
                 pausaDaMinuti = u.optInt("pausaDa", d.pausaDaMinuti),
-                entrataDa = runCatching { java.time.LocalTime.parse(u.getString("entrataDa")) }.getOrDefault(d.entrataDa),
-                entrataA = runCatching { java.time.LocalTime.parse(u.getString("entrataA")) }.getOrDefault(d.entrataA),
+                entrataDa = if (vecchi) d.entrataDa else da,
+                entrataA = if (vecchi) d.entrataA else a,
                 limiteCassettoMinuti = u.optInt("limite", d.limiteCassettoMinuti)
             )
         } ?: ParametriUfficio(),
