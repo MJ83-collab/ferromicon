@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.74"
+    const val VERSIONE = "0.0.75"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -93,6 +93,7 @@ object Guida {
         Voce("Entrata e uscita, cassetto ore (ufficio)", "Strumenti › Entrata e uscita; widget Badge",
             "Solo profilo ufficio. Tocca \"Badge entrata\" o \"Badge uscita\" (nell'app o nel widget) per memorizzare l'ora. " +
                 "L'app calcola a che ora esci e quanto manca. Entrata e uscita si correggono toccando il giorno. " +
+                "Nei giorni di permesso retribuito il widget mostra «AG retribuita, non devi timbrare» e i pulsanti non compaiono. " +
                 "Orario standard: entrata 08:15, uscita 16:21 (7:36 di lavoro e 30' di pausa). Puoi entrare fino alle 09:15: " +
                 "ogni minuto dopo le 08:15 si recupera la sera (entri 08:17, esci 16:23). Se timbri prima delle 08:15 il conto parte dalle 08:15. " +
                 "La pausa si toglie solo se resti oltre 6 ore. Se esci prima della fine del turno, la differenza è il permesso del giorno: " +
