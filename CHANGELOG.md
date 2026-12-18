@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.75 (versionCode 75)
+- Permesso retribuito: nei giorni di permesso il widget Badge mostra «AG retribuita, non devi timbrare» e nasconde i pulsanti di timbratura. Stesso testo nella scheda «Servizi e assenze».
+
 ## 0.0.74 (versionCode 74)
 - Importazione PDF: il diario viene riconosciuto da solo, o scelto dal menu «Che PDF è?», e si importa subito nel Diario.
 
