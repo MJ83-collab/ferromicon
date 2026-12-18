@@ -821,10 +821,19 @@ class MainActivity : Activity() {
             return
         }
 
+        // Macchinista e capotreno: prescritto e reale, ciascuno con i tempi accessori (valori fissi, modificabili in Impostazioni).
+        val accessori = if (t.profilo == Profilo.UFFICIO) "" else {
+            val imp = Archivio.caricaTutto(this).impostazioni
+            val p = imp.accessorioPartenzaMinuti.toLong()
+            val a = imp.accessorioArrivoMinuti.toLong()
+            val prescritto = "\n    Prescritto + accessori ${fmtOra.format(t.inizio.minusMinutes(p))}–${fmtOra.format(t.fine.plusMinutes(a))}"
+            val reale = arrivoReale(giorno)?.let { "\n    Reale + accessori: fine ${fmtOra.format(it.plusMinutes(a))}" } ?: ""
+            prescritto + reale
+        }
         voce(
             "$simbolo ${fmtGiorno.format(giorno)}  ${fmtOra.format(t.inizio)}–${fmtOra.format(t.fine)}" +
                 "  (${ore(durata)})$festivo" +
-                (if (etichette.isEmpty()) "" else "\n    $etichette") +
+                (if (etichette.isEmpty()) "" else "\n    $etichette") + accessori +
                 (if (s.note.isBlank()) "" else "\n    ${s.note}")
         , lungo = { azioniServizio(s) }) { dettaglio(s, esiti) }
     }

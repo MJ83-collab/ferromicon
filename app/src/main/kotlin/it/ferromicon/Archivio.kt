@@ -488,6 +488,8 @@ object Archivio {
         put("orarioSuSeiGiorni", i.orarioSuSeiGiorni)
         put("ferieResidueAnnoPrecedente", i.ferieResidueAnnoPrecedente)
         put("permessiAggiuntivi", i.permessiAggiuntivi)
+        put("accessorioPartenzaMinuti", i.accessorioPartenzaMinuti)
+        put("accessorioArrivoMinuti", i.accessorioArrivoMinuti)
         put("parentaliSpettanti", i.parentaliSpettanti)
         put("permessiSpettanti", i.permessiSpettanti)
         put("abilitazioniLinee", JSONArray(i.abilitazioniLinee))
@@ -559,6 +561,8 @@ object Archivio {
         orarioSuSeiGiorni = o.optBoolean("orarioSuSeiGiorni", false),
         ferieResidueAnnoPrecedente = o.optInt("ferieResidueAnnoPrecedente", 0),
         permessiAggiuntivi = o.optInt("permessiAggiuntivi", 0),
+        accessorioPartenzaMinuti = o.optInt("accessorioPartenzaMinuti", 20),
+        accessorioArrivoMinuti = o.optInt("accessorioArrivoMinuti", 10),
         parentaliSpettanti = o.optInt("parentaliSpettanti", 0),
         permessiSpettanti = o.optInt("permessiSpettanti", 0),
         abilitazioniLinee = o.optJSONArray("abilitazioniLinee")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
