@@ -1,5 +1,10 @@
 # Novità
 
+## 0.0.76 (versionCode 76)
+- Scritta «AZIENDA» al posto di Trenord nella ricerca treno.
+- Home: casella «Cerca» al posto di «Verifica e aggiorna»; cerca in Guida e Vademecum.
+- Vademecum: aggiunta la normativa orario e moduli M40/M229. Possono esserci errori: verifica sempre le fonti.
+
 ## 0.0.75 (versionCode 75)
 - Permesso retribuito: nei giorni di permesso il widget Badge mostra «AG retribuita, non devi timbrare» e nasconde i pulsanti di timbratura. Stesso testo nella scheda «Servizi e assenze».
 
