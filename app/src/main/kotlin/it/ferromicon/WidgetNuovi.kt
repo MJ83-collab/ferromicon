@@ -182,6 +182,13 @@ class WidgetBadge : AppWidgetProvider() {
             v.setTextViewText(R.id.w_titolo, "Solo ufficio")
             v.setTextViewText(R.id.w_dettaglio, "Questo widget è per il profilo ufficio.")
             v.setTextViewText(R.id.w_nota, "")
+        } else if (dati.assenze.any { it.data == LocalDate.now() && it.tipo == TipoAssenza.PERMESSO }) {
+            // Giorno di permesso retribuito: niente timbratura, niente pulsanti Badge.
+            v.setTextViewText(R.id.w_titolo, "AG retribuita")
+            v.setTextViewText(R.id.w_dettaglio, "Non devi timbrare")
+            v.setTextViewText(R.id.w_nota, "Art. 42 p. 1 CCNL Attività Ferroviarie: vedi contratto.")
+            v.setViewVisibility(R.id.w_entrata, View.GONE)
+            v.setViewVisibility(R.id.w_uscita, View.GONE)
         } else {
             val s = Cassetto.stato(LocalDate.now(), java.time.LocalTime.now(), dati.timbrature, dati.impostazioni.ufficio)
             v.setTextViewText(R.id.w_titolo, s.titolo)

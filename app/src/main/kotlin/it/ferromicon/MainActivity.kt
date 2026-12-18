@@ -995,8 +995,9 @@ class MainActivity : Activity() {
         val tim = if (a.tipo == TipoAssenza.PERMESSO_ORARIO) Archivio.caricaTutto(this).timbrature.firstOrNull { it.data == a.data } else null
         val orarioTesto = if (a.tipo != TipoAssenza.PERMESSO_ORARIO) "" else
             "\n    Entrata ${tim?.entrata?.let { fmtOra.format(it) } ?: "—"} · uscita ${tim?.uscita?.let { fmtOra.format(it) } ?: "—"}"
+        val retribuitaTesto = if (a.tipo != TipoAssenza.PERMESSO) "" else "\n    AG retribuita, non devi timbrare"
         voce(
-            "${a.tipo.simbolo} ${fmtGiorno.format(a.data)}  ${a.tipo.etichetta}$festivo$oreTesto" + orarioTesto +
+            "${a.tipo.simbolo} ${fmtGiorno.format(a.data)}  ${a.tipo.etichetta}$festivo$oreTesto" + orarioTesto + retribuitaTesto +
                 (if (a.note.isBlank()) "" else "\n    ${a.note}"),
             Stile.primario
         ) {
