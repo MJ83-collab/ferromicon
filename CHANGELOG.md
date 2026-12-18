@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.77 (versionCode 77)
+- Vademecum: tolti i nomi degli autori.
+
 ## 0.0.76 (versionCode 76)
 - Scritta «AZIENDA» al posto di Trenord nella ricerca treno.
 - Home: casella «Cerca» al posto di «Verifica e aggiorna»; cerca in Guida e Vademecum.
