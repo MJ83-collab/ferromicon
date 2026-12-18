@@ -11,7 +11,7 @@ object RiconosciPdf {
         ROTATIVO("Calendario rotativo dei riposi"),
         CEDOLINO("Cedolino"),
         CU("Certificazione Unica"),
-        DIARIO("Diario di bordo")
+        DIARIO("Diario di lavoro")
     }
 
     fun tipo(ctx: Context, uri: Uri): Tipo? {
