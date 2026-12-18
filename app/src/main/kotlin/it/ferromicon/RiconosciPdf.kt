@@ -10,10 +10,13 @@ object RiconosciPdf {
         TURNI("Turni del personale"),
         ROTATIVO("Calendario rotativo dei riposi"),
         CEDOLINO("Cedolino"),
-        CU("Certificazione Unica")
+        CU("Certificazione Unica"),
+        DIARIO("Diario di lavoro")
     }
 
     fun tipo(ctx: Context, uri: Uri): Tipo? {
+        // Il diario si riconosce da tutte le pagine: è un documento mensile lungo.
+        if (runCatching { DiarioBordo.èDiario(PdfTesto.pagine(ctx, uri)) }.getOrDefault(false)) return Tipo.DIARIO
         val pagine = PdfTesto.prime(ctx, uri, 4)
         val testo = pagine.joinToString(" ") { p -> p.joinToString(" ") { it.str } }.uppercase()
         if ("CERTIFICAZIONE UNICA" in testo) return Tipo.CU

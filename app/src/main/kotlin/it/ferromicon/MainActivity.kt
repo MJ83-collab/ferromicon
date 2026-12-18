@@ -1763,6 +1763,9 @@ class MainActivity : Activity() {
 
     private fun apriPdf(tipo: RiconosciPdf.Tipo, uri: Uri) {
         when (tipo) {
+            RiconosciPdf.Tipo.DIARIO -> startActivity(Intent(this, DiarioActivity::class.java)
+                .putExtra(DiarioActivity.EXTRA_FILE, uri.toString())
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
             RiconosciPdf.Tipo.CEDOLINO, RiconosciPdf.Tipo.CU ->
                 startActivity(Intent(this, CedoliniActivity::class.java).putExtra(CedoliniActivity.EXTRA_FILE, uri.toString()))
             else -> startActivity(Intent(this, AgenteActivity::class.java)
