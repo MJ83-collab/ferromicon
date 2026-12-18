@@ -48,6 +48,10 @@ class DiarioActivity : Activity() {
         radice.addView(ScrollView(this).apply { addView(contenuto) },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(radice)
+        if (savedInstanceState == null) intent.getStringExtra(EXTRA_FILE)?.let { u ->
+            intent.removeExtra(EXTRA_FILE)
+            importa(listOf(Uri.parse(u)))
+        }
     }
 
     override fun onResume() {
@@ -359,5 +363,6 @@ class DiarioActivity : Activity() {
 
     companion object {
         private const val RICHIESTA_PDF = 41
+        const val EXTRA_FILE = "file_diario"
     }
 }

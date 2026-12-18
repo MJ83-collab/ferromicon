@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.74 (versionCode 74)
+- Importazione PDF: il diario di bordo viene riconosciuto da solo, o scelto dal menu «Che PDF è?», e si importa subito nel Diario.
+
 ## 0.0.73 (versionCode 73)
 - Diario di bordo: dopo l'importazione l'agenda si completa da sola per i giorni che mancano (retroattivo). I giorni già in agenda non cambiano.
 
