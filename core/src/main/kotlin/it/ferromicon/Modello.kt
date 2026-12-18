@@ -237,6 +237,10 @@ data class Impostazioni(
     val ferieResidueAnnoPrecedente: Int = 0,
     /** Permessi retribuiti aggiuntivi riconosciuti (Altarail artt. 20.1 e 20.2). */
     val permessiAggiuntivi: Int = 0,
+    /** Tempi accessori in partenza, in minuti. Valore fisso modificabile: materiale ordinario 20'. */
+    val accessorioPartenzaMinuti: Int = 20,
+    /** Tempi accessori in arrivo, in minuti. Valore fisso modificabile: materiale ordinario 10'. */
+    val accessorioArrivoMinuti: Int = 10,
     /** Minuti di preavviso del promemoria prima del servizio; 0 = disattivato. */
     val promemoriaMinuti: Int = 60,
     /** Lettera del gruppo ferie (A–F) nel 2026; null = non impostata. */

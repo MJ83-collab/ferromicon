@@ -117,6 +117,17 @@ object ControlloDiario {
         return out
     }
 
+    /** Orario d'ufficio di un feriale: quello reale se c'è una timbratura, altrimenti quello previsto. */
+    private fun servizioUfficio(data: LocalDate, dati: Dati, id: Long): Servizio {
+        val p = dati.impostazioni.ufficio
+        val tim = dati.timbrature.firstOrNull { it.data == data }
+        val inizio = tim?.entrata ?: p.entrataDa
+        val fine = tim?.uscita ?: p.entrataDa.plusMinutes((p.orarioMinuti + (if (p.orarioMinuti > p.pausaDaMinuti) p.pausaMinuti else 0)).toLong())
+        return Servizio(id, Turno(data.atTime(inizio), data.atTime(fine), Profilo.UFFICIO),
+            note = "Orario d'ufficio previsto: 8:15–16:21. Il reale si mette da Entrata e uscita.",
+            origineTurno = BadgeAgenda.ORIGINE_UFFICIO)
+    }
+
     private fun num(v: Double) = if (v == Math.floor(v)) v.toInt().toString() else "%.2f".format(java.util.Locale.ITALIAN, v)
 
     /** Servizi e assenze da aggiungere all'agenda per le giornate del diario che mancano. */
@@ -135,7 +146,14 @@ object ControlloDiario {
                     note = "Dal diario di bordo: ${g.turno}", riserva = g.riserva, origineTurno = g.turno)
             } else {
                 if (dati.assenze.any { it.data == g.data } || dati.servizi.any { it.turno.inizio.toLocalDate() == g.data }) continue
-                assenze += Assenza(id++, g.data, g.tipoAssenza ?: TipoAssenza.ALTRO, g.descrizione)
+                val tipo = g.tipoAssenza ?: TipoAssenza.ALTRO
+                val feriale = g.data.dayOfWeek != java.time.DayOfWeek.SATURDAY && g.data.dayOfWeek != java.time.DayOfWeek.SUNDAY
+                if (profilo == Profilo.UFFICIO && tipo == TipoAssenza.ALTRO && feriale) {
+                    // Inidoneo (ufficio): nei feriali c'è l'orario d'ufficio, non un'altra assenza.
+                    servizi += servizioUfficio(g.data, dati, id++)
+                    continue
+                }
+                assenze += Assenza(id++, g.data, tipo, g.descrizione)
             }
         }
         return servizi to assenze

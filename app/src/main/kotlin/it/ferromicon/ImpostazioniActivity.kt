@@ -290,6 +290,16 @@ class ImpostazioniActivity : Activity() {
         col.addView(nota("Da 1 a 3 per il personale ex FS (Altarail art. 20). Lascia 0 se non ne hai."))
         col.addView(permessi)
 
+        val accPartenza = numero(imp.accessorioPartenzaMinuti)
+        col.addView(etichetta("Tempi accessori in partenza (minuti)"))
+        col.addView(nota("Per macchinista e capotreno, nell'agenda. Materiale ordinario: 20. Valore fisso, modificabile."))
+        col.addView(accPartenza)
+
+        val accArrivo = numero(imp.accessorioArrivoMinuti)
+        col.addView(etichetta("Tempi accessori in arrivo (minuti)"))
+        col.addView(nota("Materiale ordinario: 10. Valore fisso, modificabile. Lascia 0 per non calcolarli."))
+        col.addView(accArrivo)
+
         val parentali = numero(imp.parentaliSpettanti)
         col.addView(etichetta("Giorni parentali spettanti nell'anno"))
         col.addView(nota("Il riepilogo mostra quanti ne hai presi e quanti ne restano. Lascia 0 se non lo sai."))
@@ -434,6 +444,8 @@ class ImpostazioniActivity : Activity() {
                     orarioSuSeiGiorni = seiGiorni.isChecked,
                     ferieResidueAnnoPrecedente = ferieResidue.text.toString().toIntOrNull() ?: 0,
                     permessiAggiuntivi = permessi.text.toString().toIntOrNull() ?: 0,
+                    accessorioPartenzaMinuti = accPartenza.text.toString().toIntOrNull() ?: 0,
+                    accessorioArrivoMinuti = accArrivo.text.toString().toIntOrNull() ?: 0,
                     parentaliSpettanti = parentali.text.toString().toIntOrNull() ?: 0,
                     permessiSpettanti = permessiSpettantiCampo.text.toString().toIntOrNull() ?: 0,
                     promemoriaMinuti = opzioniPromemoria[promemoria.selectedItemPosition],

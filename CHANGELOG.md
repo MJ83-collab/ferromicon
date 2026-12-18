@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.78 (versionCode 78)
+- Agenda, macchinista e capotreno: prescritto e reale, ciascuno con i tempi accessori. Valori fissi (20 in partenza, 10 in arrivo) modificabili in Impostazioni.
+- Inidoneo: nei feriali del diario l'agenda mostra l'orario d'ufficio 8:15–16:21 invece di «A» (altra assenza), con il reale se c'è una timbratura.
+
 ## 0.0.77 (versionCode 77)
 - Vademecum: tolti i nomi degli autori.
 
