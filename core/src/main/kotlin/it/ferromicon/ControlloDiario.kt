@@ -117,8 +117,24 @@ object ControlloDiario {
         return out
     }
 
+    /**
+     * Giornate d'ufficio già in agenda come «altra assenza» (A) ma che il diario dà come servizio d'ufficio:
+     * da togliere (id) e da sostituire con l'orario d'ufficio.
+     */
+    fun correzioneUfficio(diario: Diario, dati: Dati, profilo: Profilo, primoId: Long): Pair<List<Long>, List<Servizio>> {
+        if (profilo != Profilo.UFFICIO) return emptyList<Long>() to emptyList()
+        val daCorreggere = dati.assenze.filter { a ->
+            a.tipo == TipoAssenza.ALTRO &&
+                a.data.dayOfWeek != java.time.DayOfWeek.SATURDAY && a.data.dayOfWeek != java.time.DayOfWeek.SUNDAY &&
+                diario.giorni.any { g -> !g.èServizio && g.data == a.data && (g.tipoAssenza ?: TipoAssenza.ALTRO) == TipoAssenza.ALTRO } &&
+                dati.servizi.none { it.turno.inizio.toLocalDate() == a.data }
+        }
+        var id = primoId
+        return daCorreggere.map { it.id } to daCorreggere.map { servizioUfficio(it.data, dati, id++) }
+    }
+
     /** Orario d'ufficio di un feriale: quello reale se c'è una timbratura, altrimenti quello previsto. */
-    private fun servizioUfficio(data: LocalDate, dati: Dati, id: Long): Servizio {
+    fun servizioUfficio(data: LocalDate, dati: Dati, id: Long): Servizio {
         val p = dati.impostazioni.ufficio
         val tim = dati.timbrature.firstOrNull { it.data == data }
         val inizio = tim?.entrata ?: p.entrataDa

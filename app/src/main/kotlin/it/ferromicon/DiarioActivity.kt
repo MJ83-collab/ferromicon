@@ -139,6 +139,26 @@ class DiarioActivity : Activity() {
         })
         val (mancServizi, mancAssenze) = ControlloDiario.giornateMancanti(diario, dati,
             dati.impostazioni.profiloAttivo, System.currentTimeMillis())
+        val correzione = ControlloDiario.correzioneUfficio(diario, dati, diario.profilo ?: dati.impostazioni.profiloAttivo, System.currentTimeMillis())
+        if (correzione.first.isNotEmpty()) {
+            contenuto.addView(Button(this).apply {
+                text = "Togli le «A» dalle giornate d'ufficio (${correzione.first.size})"
+                setOnClickListener {
+                    AlertDialog.Builder(this@DiarioActivity)
+                        .setTitle("Mettere l'orario d'ufficio?")
+                        .setMessage("Sostituisco ${correzione.first.size} «altra assenza» con l'orario d'ufficio 8:15–16:21, " +
+                            "o con il reale se c'è una timbratura. Prima faccio una copia di sicurezza.")
+                        .setPositiveButton("Sostituisci") { _, _ ->
+                            Archivio.copiaDiSicurezza(this@DiarioActivity)
+                            correzione.first.forEach { Archivio.eliminaAssenza(this@DiarioActivity, it) }
+                            Archivio.aggiungi(this@DiarioActivity, correzione.second, emptyList())
+                            recreate()
+                        }
+                        .setNegativeButton("Annulla", null)
+                        .show()
+                }
+            })
+        }
         if (mancServizi.isNotEmpty() || mancAssenze.isNotEmpty()) {
             contenuto.addView(Button(this).apply {
                 text = "Completa l'agenda dal diario (${mancServizi.size} servizi, ${mancAssenze.size} giornate)"
