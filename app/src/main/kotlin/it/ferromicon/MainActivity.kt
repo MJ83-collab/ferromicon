@@ -614,10 +614,19 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 0, 0, dp(12)) })
         }
-        contenuto.addView(Button(this).apply {
-            text = if (Aggiornamenti.novitaDisponibile(this@MainActivity) != null) "Aggiorna all'ultima versione" else "Verifica e aggiorna"
-            setOnClickListener { Aggiornamenti.controllaSubito(this@MainActivity) }
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        // Ricerca in tutta l'app: Guida e Vademecum
+        val cercaRiga = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val campoCerca = EditText(this).apply {
+            hint = "Cosa vuoi cercare?"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+            isSingleLine = true
+        }
+        cercaRiga.addView(campoCerca, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        cercaRiga.addView(Button(this).apply {
+            text = "Cerca"
+            setOnClickListener { cercaInApp(campoCerca.text.toString()) }
+        })
+        contenuto.addView(cercaRiga, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { setMargins(dp(24), dp(4), dp(24), 0) })
         // Versione installata e ricerca aggiornamenti, sempre a portata di mano
         contenuto.addView(TextView(this).apply {
@@ -1314,7 +1323,7 @@ class MainActivity : Activity() {
             } + ". Conferma o modifica.", Stile.testo, 14f)
             voce("Modifica l'arrivo reale", Stile.secondario) { chiediArrivoReale(oggi) }
         }
-        voce("Cerca il treno su Trenord", Stile.secondario) { cercaTrenord() }
+        voce("Cerca il treno su AZIENDA", Stile.secondario) { cercaTrenord() }
     }
 
     private fun chiediArrivoReale(giorno: LocalDate) {
@@ -1335,17 +1344,40 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /** Cerca le parole in Guida e Vademecum e mostra i risultati. */
+    private fun cercaInApp(testo: String) {
+        val domanda = testo.trim()
+        if (domanda.isEmpty()) {
+            Toast.makeText(this, "Scrivi cosa cercare.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val guida = Guida.cerca(domanda).map { "📘 ${it.titolo} (${it.dove})" }
+        val parole = domanda.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val vademecum = runCatching { assets.open("vademecum.txt").bufferedReader().use { it.readLines() } }
+            .getOrDefault(emptyList())
+            .filter { riga -> parole.all { riga.lowercase().contains(it) } }
+            .take(15)
+            .map { "📖 $it" }
+        val risultati = guida + vademecum
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Risultati per \"$domanda\"")
+            .setMessage(if (risultati.isEmpty()) "Nessun risultato in Guida e Vademecum."
+                else risultati.joinToString("\n\n") + "\n\nPossono esserci errori: verifica sempre le fonti.")
+            .setPositiveButton("Chiudi", null)
+            .show()
+    }
+
     /** Copia il numero del treno e apre la pagina Trenord: la ricerca la fai tu, l'app non legge il sito. */
     private fun cercaTrenord() {
         val campo = EditText(this).apply { hint = "Numero del treno, es. 25592" }
         android.app.AlertDialog.Builder(this)
-            .setTitle("Cerca il treno su Trenord")
+            .setTitle("Cerca il treno su AZIENDA")
             .setView(campo)
-            .setPositiveButton("Apri Trenord") { _, _ ->
+            .setPositiveButton("Apri AZIENDA") { _, _ ->
                 val numero = campo.text.toString().trim()
                 val appunti = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 appunti.setPrimaryClip(android.content.ClipData.newPlainText("numero treno", numero))
-                Toast.makeText(this, "Numero copiato: incollalo nella ricerca Trenord.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Numero copiato: incollalo nella ricerca AZIENDA.", Toast.LENGTH_LONG).show()
                 startActivity(Intent(Intent.ACTION_VIEW,
                     Uri.parse("https://www.trenord.it/linee-e-orari/circolazione/tempo-reale/")))
             }
