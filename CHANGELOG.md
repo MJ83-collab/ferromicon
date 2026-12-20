@@ -1,7 +1,12 @@
 # Novità
 
 ## 0.0.80 (versionCode 80)
-- Scarica cedolini e CU: l'app scrive da sola «matricola@dominio» (dalla matricola in Impostazioni) e preme Avanti. Password e Authenticator restano a te. Dopo l'accesso sceglie Cedolino o CU secondo le caselle.
+- App generica: nome azienda, portale cedolini, dominio mail e pagina treni li scrivi tu in Impostazioni. Nuova licenza MIT e informativa privacy.
+- Giustificativi: il modulo lo genera l'app (compilabile e scaricabile), non è un modulo ufficiale.
+- Scarica cedolini e CU: accesso automatico FACOLTATIVO, spento di default, con avviso prima di attivarlo (matricola@dominio e Avanti; password e Authenticator restano a te).
+- Cedolini e CU: «Rileggi tutto» dopo un aggiornamento dell'app, per rileggere i file salvati nella cartella.
+- Welfare: il nome è «Welfare» + il nome della tua azienda; nuova sezione «Consigli welfare»; tolti indirizzo e telefono di terzi.
+- Nuova schermata «Note legali e privacy» in Impostazioni.
 
 ## 0.0.79 (versionCode 79)
 - Diario: pulsante «Togli le A dalle giornate d'ufficio» per sostituire le «altra assenza» già in agenda con l'orario d'ufficio 8:15–16:21, o con il reale se c'è una timbratura.
