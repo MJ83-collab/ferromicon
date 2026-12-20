@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.80 (versionCode 80)
+- Scarica cedolini e CU: l'app scrive da sola «matricola@trenord.it» (dalla matricola in Impostazioni) e preme Avanti. Password e Authenticator restano a te. Dopo l'accesso sceglie Cedolino o CU secondo le caselle.
+
 ## 0.0.79 (versionCode 79)
 - Diario: pulsante «Togli le A dalle giornate d'ufficio» per sostituire le «altra assenza» già in agenda con l'orario d'ufficio 8:15–16:21, o con il reale se c'è una timbratura.
 

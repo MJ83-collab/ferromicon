@@ -210,6 +210,13 @@ class ScaricaCedoliniActivity : Activity() {
             }
             override fun onPageFinished(view: WebView, url: String?) {
                 CookieManager.getInstance().flush()
+                val host = runCatching { Uri.parse(url).host }.getOrNull() ?: return
+                if (host == "login.microsoftonline.com") compilaAccesso(view)
+                else if (host == "trenord.sharepoint.com" && !avvioAutomaticoFatto && albero != null && !inCorso) {
+                    // Dopo l'accesso (anche con Authenticator) sceglie Cedolino o CU come da caselle.
+                    avvioAutomaticoFatto = true
+                    view.postDelayed({ if (!inCorso) avvia() }, 4000)
+                }
             }
         }
         // Se il portale fa partire un download vero e proprio, lo scarico io con gli stessi cookie
@@ -229,6 +236,30 @@ class ScaricaCedoliniActivity : Activity() {
     }
 
     // ---------- comandi ----------
+
+    private var avvioAutomaticoFatto = false
+
+    /**
+     * Pagina di accesso: scrive solo «matricola@trenord.it» (la matricola è quella delle Impostazioni) e preme Avanti.
+     * Password e Authenticator restano all'utente.
+     */
+    private fun compilaAccesso(view: WebView) {
+        val cid = Archivio.caricaTutto(this).impostazioni.cid.trim()
+        if (cid.isEmpty()) { scrivi("Per l'accesso automatico inserisci la matricola (CID) in Impostazioni."); return }
+        val email = org.json.JSONObject.quote("$cid@trenord.it")
+        val js = """
+            (function(){
+              var c = document.querySelector('input[type=email], input[name=loginfmt]');
+              if (!c || c.value) return;
+              var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+              set.call(c, $email);
+              c.dispatchEvent(new Event('input', {bubbles:true}));
+              c.dispatchEvent(new Event('change', {bubbles:true}));
+              setTimeout(function(){ var b = document.getElementById('idSIButton9'); if (b) b.click(); }, 400);
+            })();
+        """.trimIndent()
+        view.postDelayed({ view.evaluateJavascript(js, null) }, 800)
+    }
 
     private fun avvia() {
         val a = albero
