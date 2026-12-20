@@ -27,7 +27,8 @@ class AlmaActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "Welfare ALMA FNM"
+        val welfare = "Welfare " + Archivio.caricaTutto(this).impostazioni.nomeAzienda.ifBlank { "AZIENDA" }
+        title = welfare
         val radice = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         radice.setOnApplyWindowInsetsListener { v, insets ->
             v.setPadding(0, if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(android.view.WindowInsets.Type.statusBars()).top else insets.systemWindowInsetTop, 0, if (android.os.Build.VERSION.SDK_INT >= 30)
@@ -50,14 +51,13 @@ class AlmaActivity : Activity() {
     }
 
     private fun costruisci() {
-        contenuto.addView(testo("ALMA FNM", 22f, Stile.testo, true))
-        contenuto.addView(testo("Il welfare FNM per le persone. ALMA è l'ente bilaterale del Gruppo FNM e delle " +
-            "organizzazioni sindacali: definisce ed eroga sussidi e iniziative di welfare per i lavoratori.", 13f, Stile.secondario))
+        contenuto.addView(testo(title.toString(), 22f, Stile.testo, true))
+        contenuto.addView(testo("Sussidi e iniziative di welfare per i lavoratori: consigli pratici, circolari, richieste e scadenze.", 13f, Stile.secondario))
 
-        contenuto.addView(titolo("Guida pratica"))
+        contenuto.addView(titolo("Consigli welfare"))
         contenuto.addView(testo("Riassunto della circolare del 17 novembre 2026: cerca per parola, schede delle " +
             "prestazioni, regole, domande frequenti e calcolatori. Funziona senza connessione.", 13f, Stile.secondario))
-        contenuto.addView(pulsante("Apri la guida alle prestazioni") {
+        contenuto.addView(pulsante("Apri i consigli welfare") {
             startActivity(Intent(this, AlmaGuidaActivity::class.java))
         })
 
@@ -73,9 +73,9 @@ class AlmaActivity : Activity() {
         contenuto.addView(pulsante("Richieste e scadenze") { startActivity(Intent(this, AlmaRichiesteActivity::class.java)) })
 
         contenuto.addView(titolo("Servizi e moduli"))
-        contenuto.addView(pulsante("Sito ALMA FNM") { apri("https://www.almafnm.it/") })
+        contenuto.addView(pulsante("Sito $title") { apri("https://www.almafnm.it/") })
         contenuto.addView(pulsante("Novità (News)") { apri("https://www.almafnm.it/news/") })
-        contenuto.addView(pulsante("ALMA per te: servizi e sussidi") {
+        contenuto.addView(pulsante("Servizi e sussidi") {
             apri("https://www.almafnm.it/soluzioni-per-te-servizi-e-sussidi-pensati-per-te-vantaggi-per-te/")
         })
         contenuto.addView(pulsante("Modulistica") { apri("https://www.almafnm.it/modulistica/") })
@@ -89,17 +89,9 @@ class AlmaActivity : Activity() {
         })
 
         contenuto.addView(titolo("Contatti"))
-        val c = scheda()
-        c.addView(testo("Piazzale Cadorna 14, 20123 Milano", 14f, Stile.testo))
-        c.addView(testo("Dal lunedì al venerdì, 10:00–12:30", 14f, Stile.testo))
-        c.addView(testo("Telefono: +39 02 8511 4911", 14f, Stile.testo))
-        contenuto.addView(c)
-        contenuto.addView(pulsante("Chiama ALMA") {
-            try { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:+390285114911"))) }
-            catch (e: ActivityNotFoundException) { Toast.makeText(this, "Nessuna app per telefonare", Toast.LENGTH_LONG).show() }
-        })
+        contenuto.addView(testo("Indirizzo, orari e telefono: vedi il sito ufficiale.", 13f, Stile.secondario))
         contenuto.addView(pulsante("Pagina dei contatti") { apri("https://www.almafnm.it/contatti-2/") })
-        contenuto.addView(testo("Ferromicon non è un'app di ALMA FNM: i link aprono il sito ufficiale.", 12f, Stile.secondario))
+        contenuto.addView(testo("Ferromicon non è un'app ufficiale: i link aprono il sito ufficiale.", 12f, Stile.secondario))
     }
 
     // ---------- circolari ----------
@@ -113,7 +105,7 @@ class AlmaActivity : Activity() {
                 if (trovate.isNotEmpty()) {
                     salva(trovate)
                     AlmaSito.segnaVista(this, trovate.first().url)
-                    mostraCircolari(trovate, "Elenco letto ora dal sito ALMA.")
+                    mostraCircolari(trovate, "Elenco letto ora dal sito ufficiale.")
                 } else {
                     nota.text = "Il sito non risponde: sono mostrate le ultime circolari salvate nell'app."
                 }

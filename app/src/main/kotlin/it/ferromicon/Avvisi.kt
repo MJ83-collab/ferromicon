@@ -54,9 +54,9 @@ object Avvisi {
             val base = BASE_ALMA + (r.id % 1000).toInt() * 2
             if (r.fatta) { annulla(ctx, base); annulla(ctx, base + 1); return@forEach }
             val scad = RichiesteAlma.scadenza(r)
-            programma(ctx, base, ora(scad.minusDays(30), 9), "ALMA: scadenza tra 30 giorni",
+            programma(ctx, base, ora(scad.minusDays(30), 9), "Welfare: scadenza tra 30 giorni",
                 "${r.descrizione}: carica la richiesta su oneCARE entro ${fmt.format(scad)}.", "richieste")
-            programma(ctx, base + 1, ora(scad.minusDays(7), 9), "ALMA: mancano 7 giorni",
+            programma(ctx, base + 1, ora(scad.minusDays(7), 9), "Welfare: mancano 7 giorni",
                 "${r.descrizione}: ultimo giorno ${fmt.format(scad)}.", "richieste")
         }
 

@@ -243,7 +243,7 @@ class MainActivity : Activity() {
             Strumento("📆", "Riepilogo dell'anno", "Mese per mese", 5),
             Strumento("🎌", "Recupero festivi", "Scadenze a 90 giorni", 14),
             Strumento("🧾", "Cedolini e CU", "Importa i PDF e confronta", 18),
-            Strumento("🤝", "Welfare ALMA FNM", "Circolare delle prestazioni, sussidi, contatti", 46),
+            Strumento("🤝", "Welfare " + Archivio.caricaTutto(this).impostazioni.nomeAzienda.ifBlank { "AZIENDA" }, "Consigli, circolari, richieste e scadenze", 46),
             Strumento("📔", "Diario di bordo", "Controlla diario, turno e cedolino", 23),
             Strumento("⬆️", "Aggiornamenti", Aggiornamenti.riga(this), 24),
             Strumento("💶", "Straordinario netto", "Quanto resta in tasca", 16),

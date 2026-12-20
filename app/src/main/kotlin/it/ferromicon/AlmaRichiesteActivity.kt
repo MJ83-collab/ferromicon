@@ -25,7 +25,7 @@ class AlmaRichiesteActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "Richieste ALMA"
+        title = "Richieste welfare"
         val radice = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         radice.setOnApplyWindowInsetsListener { v, insets ->
             v.setPadding(0, if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(android.view.WindowInsets.Type.statusBars()).top else insets.systemWindowInsetTop, 0, if (android.os.Build.VERSION.SDK_INT >= 30)
@@ -50,7 +50,7 @@ class AlmaRichiesteActivity : Activity() {
         contenuto.removeAllViews()
         contenuto.addView(testo("Le richieste di rimborso vanno caricate su oneCARE entro 120 giorni dalla data della " +
             "fattura a saldo. Qui segni la spesa: Ferromicon calcola l'ultimo giorno e ti avvisa 30 e 7 giorni prima. " +
-            "In caso di dubbio vale la circolare ufficiale di ALMA.", 13f, Stile.secondario))
+            "In caso di dubbio vale la circolare ufficiale.", 13f, Stile.secondario))
         contenuto.addView(Button(this).apply {
             text = "+ Nuova richiesta"
             setOnClickListener { nuova() }
