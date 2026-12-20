@@ -253,7 +253,7 @@ class MainActivity : Activity() {
             Strumento("⏱️", "Entrata e uscita", "Badge, flessibilità e cassetto ore (ufficio)", 49),
             Strumento("🔁", "Turni in terza", "Ufficio: ciclo di giornate che si ripete, in agenda", 51),
             Strumento("📉", "Perdita stipendiale", "Idoneità: quanto perdi ogni mese rispetto a da idoneo", 52),
-            Strumento("📝", "Modulo M2040", "Giustificativi del mese, precompilati", 47),
+            Strumento("📝", "Giustificativi assenze", "Giustificativi del mese, precompilati", 47),
             Strumento("📖", "Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi: senza connessione", 40),
             Strumento("🧮", "Cartellino SAP", "Importa il PDF: timbrature e flessibilità", 41)
         ),
@@ -442,7 +442,7 @@ class MainActivity : Activity() {
             23 -> startActivity(Intent(this, DiarioActivity::class.java))
             24 -> Aggiornamenti.controllaSubito(this)
             46 -> startActivity(Intent(this, AlmaActivity::class.java))
-            47 -> moduloM2040()
+            47 -> giustificativi()
             48 -> startActivity(Intent(this, GuidaActivity::class.java))
             49 -> startActivity(Intent(this, TimbratureActivity::class.java))
             51 -> startActivity(Intent(this, TurniTerzaActivity::class.java))
@@ -451,32 +451,32 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Modulo M2040: scegli il mese, controlla le righe, poi condividi o apri il PDF. */
-    private fun moduloM2040() {
+    /** Giustificativi assenze: scegli il mese, controlla le righe, poi condividi o apri il PDF. */
+    private fun giustificativi() {
         val mesi = listOf(mese, mese.minusMonths(1), mese.plusMonths(1))
         val fmtMese = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.ITALIAN)
-        AlertDialog.Builder(this).setTitle("M2040: quale mese?")
-            .setItems(mesi.map { fmtMese.format(it) }.toTypedArray()) { _, i -> anteprimaM2040(mesi[i]) }
+        AlertDialog.Builder(this).setTitle("Giustificativi: quale mese?")
+            .setItems(mesi.map { fmtMese.format(it) }.toTypedArray()) { _, i -> anteprimaGiustificativi(mesi[i]) }
             .setNegativeButton("Annulla", null).show()
     }
 
-    private fun anteprimaM2040(m: YearMonth) {
+    private fun anteprimaGiustificativi(m: YearMonth) {
         val dati = Archivio.caricaTutto(this)
         val imp = dati.impostazioni
-        val righe = Modulo2040.righe(dati.assenze, m)
+        val righe = Giustificativo.righe(dati.assenze, m)
         val testo = buildString {
             if (imp.cid.isBlank() || imp.nome.isBlank() || imp.impianto.isBlank())
                 append("⚠ Mancano CID, nome o impianto: impostali nelle Impostazioni.\n\n")
             if (righe.isEmpty()) append("Nessuna assenza da giustificare: il modulo avrà solo l'intestazione.")
             else righe.forEach { append("${it.dal}–${it.al}  ${it.codice}  ${it.descrizione}\n") }
-            if (righe.size > Modulo2040.RIGHE_MAX) append("\n⚠ Solo le prime ${Modulo2040.RIGHE_MAX} righe entrano nel modulo.")
+            if (righe.size > Giustificativo.RIGHE_MAX) append("\n⚠ Solo le prime ${Giustificativo.RIGHE_MAX} righe entrano nel modulo.")
             append("\nPermessi a ore, orari e motivo si completano sul PDF.")
         }
-        AlertDialog.Builder(this).setTitle("M2040 · ${m.monthValue}/${m.year}").setMessage(testo)
+        AlertDialog.Builder(this).setTitle("Giustificativi · ${m.monthValue}/${m.year}").setMessage(testo)
             .setPositiveButton("Crea PDF") { _, _ ->
                 try {
-                    val f = Modulo2040Pdf.crea(this, Modulo2040.campi(imp, m, righe, LocalDate.now()),
-                        "M2040_${m.year}_${"%02d".format(m.monthValue)}.pdf")
+                    val f = GiustificativoPdf.crea(this, Giustificativo.campi(imp, m, righe, LocalDate.now()),
+                        "Giustificativi_${m.year}_${"%02d".format(m.monthValue)}.pdf")
                     val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.aggiornamenti", f)
                     AlertDialog.Builder(this).setTitle("Modulo pronto")
                         .setMessage("Aprilo per completarlo e firmarlo, oppure condividilo (mail, WhatsApp, Drive).")
@@ -484,7 +484,7 @@ class MainActivity : Activity() {
                             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                                 type = "application/pdf"; putExtra(Intent.EXTRA_STREAM, uri)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }, "Condividi M2040"))
+                            }, "Condividi Giustificativi"))
                         }
                         .setNeutralButton("Apri") { _, _ ->
                             runCatching {

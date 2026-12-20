@@ -28,7 +28,7 @@ class GuidaActivity : Activity() {
             text = "Guida di Ferromicon ${Guida.VERSIONE}"; textSize = 20f; setTextColor(Stile.testo)
         })
         val campo = EditText(this).apply {
-            hint = "Scrivi l'argomento (es. ferie, riposi, M2040)"
+            hint = "Scrivi l'argomento (es. ferie, riposi, Giustificativi)"
             setSingleLine(true); imeOptions = EditorInfo.IME_ACTION_SEARCH
             setOnEditorActionListener { _, _, _ -> mostra(text.toString()); true }
         }
