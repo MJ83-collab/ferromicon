@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.81 (versionCode 81)
+- Welfare: sito, pagina delle circolari e portale delle richieste li scrivi tu in Impostazioni. L'app non punta più a nessun sito fisso. Le circolari compaiono solo se imposti la pagina.
+
 ## 0.0.80 (versionCode 80)
 - App generica: nome azienda, portale cedolini, dominio mail e pagina treni li scrivi tu in Impostazioni. Nuova licenza MIT e informativa privacy.
 - Giustificativi: il modulo lo genera l'app (compilabile e scaricabile), non è un modulo ufficiale.

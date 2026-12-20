@@ -282,6 +282,14 @@ class ImpostazioniActivity : Activity() {
         val treniCampo = campoTesto(imp.paginaTreni, "https://… (treni in tempo reale)")
         col.addView(etichetta("Pagina dei treni in tempo reale"))
         col.addView(treniCampo)
+        val welfareCampo = campoTesto(imp.sitoWelfare, "https://… (sito del welfare)")
+        col.addView(etichetta("Sito del welfare"))
+        col.addView(nota("Facoltativo: i tre indirizzi del welfare li scrivi tu. L'app li apre soltanto."))
+        col.addView(welfareCampo)
+        val circolariCampo = campoTesto(imp.paginaCircolari, "https://… (pagina delle circolari)")
+        col.addView(circolariCampo)
+        val richiesteCampo = campoTesto(imp.portaleRichieste, "https://… (portale delle richieste)")
+        col.addView(richiesteCampo)
 
         val btnAssunzione = Button(this)
         fun aggiornaAssunzione() {
@@ -482,6 +490,9 @@ class ImpostazioniActivity : Activity() {
                     dominioMail = dominioCampo.text.toString().trim().removePrefix("@"),
                     accessoAutomatico = accessoAuto,
                     paginaTreni = treniCampo.text.toString().trim(),
+                    sitoWelfare = welfareCampo.text.toString().trim(),
+                    paginaCircolari = circolariCampo.text.toString().trim(),
+                    portaleRichieste = richiesteCampo.text.toString().trim(),
                     nome = nomeCampo.text.toString().trim(),
                     dataAssunzione = assunzione,
                     livello = livello.selectedItemPosition.let { if (it == 0) null else Livello.values()[it - 1] },

@@ -281,6 +281,12 @@ data class Impostazioni(
     val accessoAutomatico: Boolean = false,
     /** Indirizzo della pagina dei treni in tempo reale della propria azienda. Vuoto = non impostato. */
     val paginaTreni: String = "",
+    /** Sito del welfare della propria azienda (https://...). Vuoto = non impostato. */
+    val sitoWelfare: String = "",
+    /** Pagina con le circolari delle prestazioni (elenco di PDF). Vuoto = non impostata. */
+    val paginaCircolari: String = "",
+    /** Portale dove si caricano le richieste di rimborso. Vuoto = non impostato. */
+    val portaleRichieste: String = "",
     /** Impianto di appartenenza, scelto da [Impianti.tutti]; vuoto = non impostato. */
     val impianto: String = "",
     /** Nome dell'utente: dà il nome al suo profilo (agenda, calendari, esportazioni). */

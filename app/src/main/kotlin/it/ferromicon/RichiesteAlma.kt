@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 class RichiestaAlma(val id: Long, val descrizione: String, val fattura: LocalDate, val fatta: Boolean)
 
-/** Le richieste di rimborso ALMA da caricare su oneCARE entro 120 giorni dalla fattura a saldo. */
+/** Le richieste di rimborso ALMA da caricare sul portale entro 120 giorni dalla fattura a saldo. */
 object RichiesteAlma {
     const val GIORNI = 120
 
