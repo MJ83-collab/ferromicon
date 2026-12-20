@@ -257,8 +257,28 @@ class ImpostazioniActivity : Activity() {
         col.addView(portaleCampo)
         val dominioCampo = campoTesto(imp.dominioMail, "esempio.it")
         col.addView(etichetta("Dominio della mail di accesso"))
-        col.addView(nota("Per l'accesso automatico: l'app scrive matricola@dominio e preme Avanti. Password e Authenticator restano a te."))
+        col.addView(nota("Serve solo se attivi l'accesso automatico qui sotto (facoltativo, spento di default). Password e Authenticator restano a te."))
         col.addView(dominioCampo)
+        var accessoAuto = imp.accessoAutomatico
+        val accessoCheck = CheckBox(this).apply {
+            text = "Accesso automatico al portale (facoltativo)"
+            isChecked = accessoAuto
+            setOnCheckedChangeListener { box, acceso ->
+                if (acceso && !accessoAuto) {
+                    box.isChecked = false // si accende solo dopo il consenso
+                    AlertDialog.Builder(this@ImpostazioniActivity)
+                        .setTitle("Prima di attivare")
+                        .setMessage("L'app scriverà da sola matricola e dominio nella pagina di accesso e premerà Avanti; dopo l'accesso sceglierà Cedolino o CU.\n\n" +
+                            "Password e codice di Authenticator li inserisci sempre tu: l'app non li vede e non li salva.\n\n" +
+                            "Alcuni portali aziendali possono vietare strumenti automatici. Controlla le regole della tua azienda: la responsabilità dell'uso è tua. " +
+                            "Se hai dubbi, lascia spento e fai l'accesso a mano.")
+                        .setPositiveButton("Ho capito, attiva") { _, _ -> accessoAuto = true; box.isChecked = true }
+                        .setNegativeButton("Lascia spento", null)
+                        .show()
+                } else accessoAuto = acceso
+            }
+        }
+        col.addView(accessoCheck)
         val treniCampo = campoTesto(imp.paginaTreni, "https://… (treni in tempo reale)")
         col.addView(etichetta("Pagina dei treni in tempo reale"))
         col.addView(treniCampo)
@@ -460,6 +480,7 @@ class ImpostazioniActivity : Activity() {
                     nomeAzienda = aziendaCampo.text.toString().trim().ifBlank { "AZIENDA" },
                     portaleCedolini = portaleCampo.text.toString().trim(),
                     dominioMail = dominioCampo.text.toString().trim().removePrefix("@"),
+                    accessoAutomatico = accessoAuto,
                     paginaTreni = treniCampo.text.toString().trim(),
                     nome = nomeCampo.text.toString().trim(),
                     dataAssunzione = assunzione,
@@ -499,6 +520,10 @@ class ImpostazioniActivity : Activity() {
             }
         })
 
+        col.addView(Button(this).apply {
+            text = "Note legali e privacy"
+            setOnClickListener { startActivity(Intent(this@ImpostazioniActivity, NoteLegaliActivity::class.java)) }
+        })
         col.addView(Button(this).apply {
             text = "Licenze open source"
             setOnClickListener { startActivity(Intent(this@ImpostazioniActivity, LicenzeActivity::class.java)) }

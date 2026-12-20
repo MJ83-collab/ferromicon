@@ -492,6 +492,7 @@ object Archivio {
         put("nomeAzienda", i.nomeAzienda)
         put("portaleCedolini", i.portaleCedolini)
         put("dominioMail", i.dominioMail)
+        put("accessoAutomatico", i.accessoAutomatico)
         put("paginaTreni", i.paginaTreni)
         put("accessorioArrivoMinuti", i.accessorioArrivoMinuti)
         put("parentaliSpettanti", i.parentaliSpettanti)
@@ -600,6 +601,7 @@ object Archivio {
         nomeAzienda = o.optString("nomeAzienda", "AZIENDA"),
         portaleCedolini = o.optString("portaleCedolini", ""),
         dominioMail = o.optString("dominioMail", ""),
+        accessoAutomatico = o.optBoolean("accessoAutomatico", false),
         paginaTreni = o.optString("paginaTreni", ""),
         impianto = o.optString("impianto", ""),
         nome = o.optString("nome", ""),

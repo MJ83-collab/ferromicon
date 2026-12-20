@@ -277,6 +277,8 @@ data class Impostazioni(
     val portaleCedolini: String = "",
     /** Dominio della mail di accesso, es. esempio.it: l'accesso automatico scrive matricola@dominio. */
     val dominioMail: String = "",
+    /** Accesso automatico al portale (scrive la mail e preme Avanti). Spento di default: lo attiva l'utente dopo l'avviso. */
+    val accessoAutomatico: Boolean = false,
     /** Indirizzo della pagina dei treni in tempo reale della propria azienda. Vuoto = non impostato. */
     val paginaTreni: String = "",
     /** Impianto di appartenenza, scelto da [Impianti.tutti]; vuoto = non impostato. */

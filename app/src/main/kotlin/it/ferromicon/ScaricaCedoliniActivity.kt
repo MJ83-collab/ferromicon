@@ -215,8 +215,10 @@ class ScaricaCedoliniActivity : Activity() {
             override fun onPageFinished(view: WebView, url: String?) {
                 CookieManager.getInstance().flush()
                 val host = runCatching { Uri.parse(url).host }.getOrNull() ?: return
+                val imp = Archivio.caricaTutto(this@ScaricaCedoliniActivity).impostazioni
+                if (!imp.accessoAutomatico) return // accesso e scelta li fa l'utente a mano
                 if (host == "login.microsoftonline.com") compilaAccesso(view)
-                else if (host == Uri.parse(Archivio.caricaTutto(this@ScaricaCedoliniActivity).impostazioni.portaleCedolini).host && !avvioAutomaticoFatto && albero != null && !inCorso) {
+                else if (host == Uri.parse(imp.portaleCedolini).host && !avvioAutomaticoFatto && albero != null && !inCorso) {
                     // Dopo l'accesso (anche con Authenticator) sceglie Cedolino o CU come da caselle.
                     avvioAutomaticoFatto = true
                     view.postDelayed({ if (!inCorso) avvia() }, 4000)
