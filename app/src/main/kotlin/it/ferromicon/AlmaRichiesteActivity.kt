@@ -48,7 +48,7 @@ class AlmaRichiesteActivity : Activity() {
 
     private fun mostra() {
         contenuto.removeAllViews()
-        contenuto.addView(testo("Le richieste di rimborso vanno caricate su oneCARE entro 120 giorni dalla data della " +
+        contenuto.addView(testo("Le richieste di rimborso vanno caricate sul portale entro 120 giorni dalla data della " +
             "fattura a saldo. Qui segni la spesa: Ferromicon calcola l'ultimo giorno e ti avvisa 30 e 7 giorni prima. " +
             "In caso di dubbio vale la circolare ufficiale.", 13f, Stile.secondario))
         contenuto.addView(Button(this).apply {
@@ -65,7 +65,7 @@ class AlmaRichiesteActivity : Activity() {
             val scad = RichiesteAlma.scadenza(r)
             val giorni = ChronoUnit.DAYS.between(oggi, scad)
             val stato = when {
-                r.fatta -> "Caricata su oneCARE"
+                r.fatta -> "Caricata sul portale"
                 giorni < 0 -> "SCADUTA da ${-giorni} giorni"
                 giorni == 0L -> "Scade OGGI"
                 else -> "Mancano $giorni giorni"

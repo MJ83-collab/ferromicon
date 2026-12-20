@@ -115,7 +115,7 @@
         <activity
             android:name=".AlmaGuidaActivity"
             android:exported="false"
-            android:label="Consigli welfare"
+            android:label="Bussola welfare"
             android:parentActivityName=".AlmaActivity" />
 
         <activity

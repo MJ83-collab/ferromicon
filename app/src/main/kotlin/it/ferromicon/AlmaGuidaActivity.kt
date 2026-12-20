@@ -16,7 +16,7 @@ class AlmaGuidaActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val nome = Archivio.caricaTutto(this).impostazioni.nomeAzienda.ifBlank { "AZIENDA" }
-        title = "Consigli welfare"
+        title = "Bussola welfare"
         val web = WebView(this).apply {
             settings.javaScriptEnabled = true
             webViewClient = object : WebViewClient() {
@@ -32,7 +32,7 @@ class AlmaGuidaActivity : Activity() {
             }
         }
         setContentView(web)
-        val html = assets.open("alma_guida.html").bufferedReader().use { it.readText() }
+        val html = assets.open("bussola_welfare.html").bufferedReader().use { it.readText() }
             .replace(Regex("(?i)\\balma(\\s+fnm)?\\b"), android.text.TextUtils.htmlEncode("Welfare $nome"))
         web.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "utf-8", null)
     }

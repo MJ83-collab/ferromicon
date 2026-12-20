@@ -15,9 +15,9 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * ALMA FNM, il welfare del Gruppo FNM: link utili e circolari delle prestazioni.
+ * Welfare della propria azienda: consigli, circolari, richieste e scadenze. Gli indirizzi li sceglie l'utente.
  * L'elenco delle circolari si legge dal sito ogni volta che si apre la pagina; se il sito non risponde si usa
- * l'ultimo elenco salvato, e in mancanza di quello un elenco di riserva scritto qui.
+ * l'ultimo elenco salvato.
  */
 class AlmaActivity : Activity() {
 
@@ -42,7 +42,7 @@ class AlmaActivity : Activity() {
         radice.addView(ScrollView(this).apply { addView(contenuto) }, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(radice)
         costruisci()
-        caricaCircolari()
+        if (Archivio.caricaTutto(this).impostazioni.paginaCircolari.startsWith("https://")) caricaCircolari()
     }
 
     override fun onResume() {
@@ -52,54 +52,43 @@ class AlmaActivity : Activity() {
 
     private fun costruisci() {
         contenuto.addView(testo(title.toString(), 22f, Stile.testo, true))
-        contenuto.addView(testo("Sussidi e iniziative di welfare per i lavoratori: consigli pratici, circolari, richieste e scadenze.", 13f, Stile.secondario))
+        contenuto.addView(testo("Sussidi e iniziative di welfare per i lavoratori: bussola, circolari, richieste e scadenze.", 13f, Stile.secondario))
 
-        contenuto.addView(titolo("Consigli welfare"))
+        contenuto.addView(titolo("Bussola welfare"))
         contenuto.addView(testo("Riassunto della circolare del 17 novembre 2026: cerca per parola, schede delle " +
             "prestazioni, regole, domande frequenti e calcolatori. Funziona senza connessione.", 13f, Stile.secondario))
-        contenuto.addView(pulsante("Apri i consigli welfare") {
+        contenuto.addView(pulsante("Apri la bussola welfare") {
             startActivity(Intent(this, AlmaGuidaActivity::class.java))
         })
 
-        contenuto.addView(titolo("Circolare delle prestazioni"))
-        schedaCircolari = scheda()
-        contenuto.addView(schedaCircolari)
-        nota = testo("", 12f, Stile.secondario)
-        contenuto.addView(nota)
-        contenuto.addView(pulsante("Apri la pagina delle circolari") { apri(AlmaSito.PAGINA) })
+        val imp = Archivio.caricaTutto(this).impostazioni
+        if (imp.paginaCircolari.startsWith("https://")) {
+            contenuto.addView(titolo("Circolari"))
+            schedaCircolari = scheda()
+            contenuto.addView(schedaCircolari)
+            nota = testo("", 12f, Stile.secondario)
+            contenuto.addView(nota)
+            contenuto.addView(pulsante("Apri la pagina delle circolari") { apri(imp.paginaCircolari) })
+        }
 
         contenuto.addView(titolo("Le mie richieste"))
         contenuto.addView(testo("Segna le spese da rimborsare: ti avviso prima della scadenza dei 120 giorni.", 13f, Stile.secondario))
         contenuto.addView(pulsante("Richieste e scadenze") { startActivity(Intent(this, AlmaRichiesteActivity::class.java)) })
 
-        contenuto.addView(titolo("Servizi e moduli"))
-        contenuto.addView(pulsante("Sito $title") { apri("https://www.almafnm.it/") })
-        contenuto.addView(pulsante("Novità (News)") { apri("https://www.almafnm.it/news/") })
-        contenuto.addView(pulsante("Servizi e sussidi") {
-            apri("https://www.almafnm.it/soluzioni-per-te-servizi-e-sussidi-pensati-per-te-vantaggi-per-te/")
-        })
-        contenuto.addView(pulsante("Modulistica") { apri("https://www.almafnm.it/modulistica/") })
-        contenuto.addView(pulsante("Documentale: statuto, regolamenti, bilanci") { apri("https://www.almafnm.it/documentale/") })
-
-        contenuto.addView(titolo("Richiedere un sussidio"))
-        contenuto.addView(testo("Le richieste si fanno sul portale OneCare di Aon.", 13f, Stile.secondario))
-        contenuto.addView(pulsante("Portale OneCare") { apri("http://portale.onecare.aon.it") })
-        contenuto.addView(pulsante("Guida all'accesso al portale") {
-            apri("https://www.almafnm.it/2025/01/29/accesso-al-portale-onecare-di-alma/")
-        })
-
-        contenuto.addView(titolo("Contatti"))
-        contenuto.addView(testo("Indirizzo, orari e telefono: vedi il sito ufficiale.", 13f, Stile.secondario))
-        contenuto.addView(pulsante("Pagina dei contatti") { apri("https://www.almafnm.it/contatti-2/") })
+        contenuto.addView(titolo("Siti ufficiali"))
+        if (imp.sitoWelfare.startsWith("https://")) contenuto.addView(pulsante("Sito $title") { apri(imp.sitoWelfare) })
+        if (imp.portaleRichieste.startsWith("https://")) contenuto.addView(pulsante("Portale delle richieste") { apri(imp.portaleRichieste) })
+        if (!imp.sitoWelfare.startsWith("https://") && !imp.portaleRichieste.startsWith("https://"))
+            contenuto.addView(testo("Scrivi gli indirizzi del welfare della tua azienda in Impostazioni.", 13f, Stile.secondario))
         contenuto.addView(testo("Ferromicon non è un'app ufficiale: i link aprono il sito ufficiale.", 12f, Stile.secondario))
     }
 
     // ---------- circolari ----------
 
     private fun caricaCircolari() {
-        mostraCircolari(letteSalvate() ?: RISERVA, "Sto cercando le circolari più recenti…")
+        mostraCircolari(letteSalvate() ?: emptyList(), "Sto cercando le circolari più recenti…")
         Thread {
-            val trovate = try { AlmaSito.leggi() } catch (e: Exception) { emptyList() }
+            val trovate = try { AlmaSito.leggi(Archivio.caricaTutto(this).impostazioni.paginaCircolari) } catch (e: Exception) { emptyList() }
             runOnUiThread {
                 if (!vivo()) return@runOnUiThread
                 if (trovate.isNotEmpty()) {
@@ -180,11 +169,4 @@ class AlmaActivity : Activity() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    companion object {
-        private val RISERVA = listOf(
-            CircolareAlma("Decorrenza 17 novembre 2026", "https://www.almafnm.it/wp-content/uploads/2026/12/ALMA-FNM-Circolare-2026-11.pdf"),
-            CircolareAlma("Decorrenza 1 ottobre 2026", "https://www.almafnm.it/wp-content/uploads/2026/10/ALMA-FNM-Circolare-2026-10.pdf"),
-            CircolareAlma("Decorrenza 1 maggio 2026", "https://www.almafnm.it/wp-content/uploads/2025/01/ALMA-FNM-Circolare-2026-1.pdf")
-        )
-    }
 }

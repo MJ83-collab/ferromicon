@@ -18,7 +18,7 @@ Privacy: vedi `PRIVACY.md`. Licenza: MIT (vedi `LICENSE`). Autore: Marco Jannino
 ## Funzioni principali
 
 - Agenda mensile con servizi e assenze, controlli sulle regole AZIENDA (durata, riposi, condotta, notturno, refezione) e stima delle competenze.
-- **Recupero festivi** con scadenza a 90 giorni, **perimetri di residenza** per le ore fuori residenza, **riepilogo completo** del mese e del giorno, **dormite** e profilo orario personalizzabile.
+- **Recupero festivi** con scadenza a 90 giorni, **residenza lavoro** per le ore fuori residenza, **riepilogo completo** del mese e del giorno, **dormite** e profilo orario personalizzabile.
 - Tema chiaro/scuro e due widget per la schermata iniziale (prossimo servizio, il mio mese).
 - **Profilo iniziale** (macchinista o capotreno) e **CID personale**: limiti, condotta o scorta e calendario si adattano a chi usa l'app.
 - **Il mio turno**: le giornate del turno dell'impianto compilano l'agenda fino al cambio turno; ogni giorno si può caricare la giornata di default e correggerla (treni in più o in meno) con ricalcolo di tutto.

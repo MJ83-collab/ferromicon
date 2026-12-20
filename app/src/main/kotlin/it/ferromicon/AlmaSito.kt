@@ -6,12 +6,10 @@ import java.net.URL
 
 class CircolareAlma(val etichetta: String, val url: String)
 
-/** Legge dal sito ALMA FNM l'elenco delle circolari delle prestazioni e avvisa quando ne esce una nuova. */
+/** Legge dalla pagina indicata dall'utente l'elenco delle circolari (PDF) e avvisa quando ne esce una nuova. */
 object AlmaSito {
-    const val PAGINA = "https://www.almafnm.it/circolare-delle-prestazioni/"
-
-    fun leggi(): List<CircolareAlma> {
-        val conn = URL(PAGINA).openConnection() as HttpURLConnection
+    fun leggi(pagina: String): List<CircolareAlma> {
+        val conn = URL(pagina).openConnection() as HttpURLConnection
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
         conn.setRequestProperty("User-Agent", "Ferromicon")
@@ -35,13 +33,15 @@ object AlmaSito {
 
     /** Una volta al giorno, all'apertura dell'app, controlla se c'è una circolare nuova. */
     fun controllaNovita(ctx: Context) {
+        val pagina = Archivio.caricaTutto(ctx).impostazioni.paginaCircolari
+        if (!pagina.startsWith("https://")) return
         val ora = System.currentTimeMillis()
         if (ora - p(ctx).getLong("controllo", 0L) < 24L * 3600 * 1000) return
         p(ctx).edit().putLong("controllo", ora).apply()
         val app = ctx.applicationContext
         Thread {
             try {
-                val prima = leggi().firstOrNull() ?: return@Thread
+                val prima = leggi(pagina).firstOrNull() ?: return@Thread
                 val vista = p(app).getString("vista", null)
                 p(app).edit().putString("vista", prima.url).apply()
                 if (vista != null && vista != prima.url)

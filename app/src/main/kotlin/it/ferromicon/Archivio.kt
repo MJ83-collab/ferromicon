@@ -494,6 +494,9 @@ object Archivio {
         put("dominioMail", i.dominioMail)
         put("accessoAutomatico", i.accessoAutomatico)
         put("paginaTreni", i.paginaTreni)
+        put("sitoWelfare", i.sitoWelfare)
+        put("paginaCircolari", i.paginaCircolari)
+        put("portaleRichieste", i.portaleRichieste)
         put("accessorioArrivoMinuti", i.accessorioArrivoMinuti)
         put("parentaliSpettanti", i.parentaliSpettanti)
         put("permessiSpettanti", i.permessiSpettanti)
@@ -603,6 +606,9 @@ object Archivio {
         dominioMail = o.optString("dominioMail", ""),
         accessoAutomatico = o.optBoolean("accessoAutomatico", false),
         paginaTreni = o.optString("paginaTreni", ""),
+        sitoWelfare = o.optString("sitoWelfare", ""),
+        paginaCircolari = o.optString("paginaCircolari", ""),
+        portaleRichieste = o.optString("portaleRichieste", ""),
         impianto = o.optString("impianto", ""),
         nome = o.optString("nome", ""),
         festiviForzati = o.optJSONArray("festiviForzati")?.let { a ->

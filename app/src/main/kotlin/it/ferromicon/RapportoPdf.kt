@@ -217,7 +217,7 @@ object RapportoPdf {
         f.scrivi("Stazioni (${d.stazioni.size})", f.sezione)
         if (d.stazioni.isNotEmpty()) f.tabella(listOf("Nome", "Sigla", "Telefono"), listOf(0f, 220f, 290f),
             d.stazioni.sortedBy { it.nome }.map { listOf(it.nome, it.sigla, it.telefono) })
-        f.scrivi("Perimetri di residenza (${d.perimetri.size})", f.sezione)
+        f.scrivi("Residenza lavoro (${d.perimetri.size})", f.sezione)
         if (d.perimetri.isNotEmpty()) f.tabella(listOf("Nome", "Stazioni", "Attivo"), listOf(0f, 220f, 290f),
             d.perimetri.map { listOf(it.nome, it.stazioni.size.toString(), if (it.attivo) "sì" else "no") })
         f.scrivi("Preferiti (${d.preferiti.size})", f.sezione)

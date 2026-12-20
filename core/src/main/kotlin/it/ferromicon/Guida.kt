@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.80"
+    const val VERSIONE = "0.0.81"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -139,7 +139,7 @@ object Guida {
         Voce("Straordinario netto", "Strumenti › Straordinario netto", "Quanto resta in tasca di un'ora di straordinario."),
         Voce("Diario di bordo", "Strumenti › Diario di bordo", "Controlla diario, turno e cedolino."),
         Voce("Cartellino SAP", "Strumenti › Cartellino SAP", "Importa il PDF: timbrature e flessibilità."),
-        Voce("Perimetri di residenza", "Strumenti › Perimetri di residenza", "Ore fuori residenza per la diaria."),
+        Voce("Residenza lavoro", "Strumenti › Residenza lavoro", "Ore fuori residenza per la diaria."),
         Voce("Welfare ALMA FNM", "Strumenti › Welfare ALMA FNM", "Prestazioni, sussidi e contatti."),
         Voce("Wiki Ferrovia", "Strumenti › Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi, regole del vademecum. Funziona senza connessione."),
         Voce("Abilitazioni", "Strumenti › Abilitazioni", "Linee e tipi di treno per cui sei abilitato, con avviso di scadenza."),
