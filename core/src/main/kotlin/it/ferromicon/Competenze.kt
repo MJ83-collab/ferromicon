@@ -12,7 +12,7 @@ data class VoceCompetenza(
     val etichetta: String,
     val importo: Double,
     val dettaglio: String,
-    /** Codici della voce nel ruolo paga Altarail, per il confronto con la busta. */
+    /** Codici della voce nel ruolo paga AZIENDA, per il confronto con la busta. */
     val codice: String = ""
 )
 
@@ -24,9 +24,9 @@ data class StimaCompetenze(val voci: List<VoceCompetenza>, val note: List<String
  * Stima indicativa delle competenze variabili del mese.
  *
  * Regole:
- *  - Incentivo condotta e scorta: art. 54 Altarail
+ *  - Incentivo condotta e scorta: art. 54 AZIENDA
  *    (12 €/h di condotta fino a 3 h, 18 €/h oltre; scorta 4 €/h e 4,50 €/h).
- *  - Regolarizzazioni: Contratto Altarail 2012, art. 54.2.2.
+ *  - Regolarizzazioni: Contratto AZIENDA 2012, art. 54.2.2.
  *  - Riserva e formazione: 20 € a prestazione PdM, 10 € PdB.
  *  - Indennità di turno 2,45 € per giornata di presenza (2,25 € prima dell'1/8/2025): CCNL art. 81.1.b.
  *  - Indennità notturna 2,50 €/h (2,40 € prima dell'1/8/2025), fascia 22-6: CCNL 2025, art. 75.
@@ -114,7 +114,7 @@ object Competenze {
         return mensile / 160.0
     }
 
-    // ---------- incentivi Altarail (art. 54) ----------
+    // ---------- incentivi AZIENDA (art. 54) ----------
 
     /**
      * Condotta: 12 €/h fino a 3 ore, 18 €/h oltre la terza.
@@ -188,7 +188,7 @@ object Competenze {
 
     /** Limite oltre il quale la prestazione è straordinario. */
     fun limiteStraordinario(t: Turno): Int {
-        val notturno = RegoleAltarail.èNotturno(t)
+        val notturno = RegoleContratto.èNotturno(t)
         return when (t.profilo) {
             Profilo.MACCHINISTA -> if (notturno) 7 * 60 else 8 * 60 + 30
             Profilo.CAPOTRENO -> if (notturno) 8 * 60 else 10 * 60
@@ -239,7 +239,7 @@ object Competenze {
         val inizioMese = mese.atDay(1)
         val pdm = profilo == Profilo.MACCHINISTA
 
-        // Incentivi Altarail (per servizio: le fasce si applicano turno per turno)
+        // Incentivi AZIENDA (per servizio: le fasce si applicano turno per turno)
         val macchina = servizi.filter { it.turno.profilo == Profilo.MACCHINISTA && it.turno.minutiCondotta > 0 }
         val bordo = servizi.filter { it.turno.profilo == Profilo.CAPOTRENO && it.turno.minutiCondotta > 0 }
         if (macchina.isNotEmpty()) {
@@ -362,7 +362,7 @@ object Competenze {
         if (conRfr.isNotEmpty() && fuori.isEmpty())
             note += "Per stimare l'assenza dalla residenza inserisci nei servizi le ore fuori residenza."
         note += "Stima indicativa di importi lordi. Fa fede la busta paga; i codici tra parentesi sono quelli " +
-            "del ruolo paga Altarail."
+            "del ruolo paga AZIENDA."
         return StimaCompetenze(voci, note)
     }
 

@@ -243,6 +243,46 @@ class ImpostazioniActivity : Activity() {
             if (Statistiche.cidBloccato(this) != null) " Bloccato: si cambia solo reinstallando l'app." else ""))
         col.addView(cidCampo)
 
+        fun campoTesto(valore: String, suggerimento: String) = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            hint = suggerimento; setText(valore)
+        }
+        val aziendaCampo = campoTesto(imp.nomeAzienda, "Nome della tua azienda")
+        col.addView(etichetta("La mia azienda"))
+        col.addView(nota("Il nome che l'app mostra al posto di AZIENDA. L'app non è collegata a nessuna azienda."))
+        col.addView(aziendaCampo)
+        val portaleCampo = campoTesto(imp.portaleCedolini, "https://… (portale dei cedolini)")
+        col.addView(etichetta("Indirizzo del portale cedolini"))
+        col.addView(nota("Lo scrivi tu: l'app lo apre per scaricare cedolini e CU. Resti tu a fare l'accesso."))
+        col.addView(portaleCampo)
+        val dominioCampo = campoTesto(imp.dominioMail, "esempio.it")
+        col.addView(etichetta("Dominio della mail di accesso"))
+        col.addView(nota("Serve solo se attivi l'accesso automatico qui sotto (facoltativo, spento di default). Password e Authenticator restano a te."))
+        col.addView(dominioCampo)
+        var accessoAuto = imp.accessoAutomatico
+        val accessoCheck = CheckBox(this).apply {
+            text = "Accesso automatico al portale (facoltativo)"
+            isChecked = accessoAuto
+            setOnCheckedChangeListener { box, acceso ->
+                if (acceso && !accessoAuto) {
+                    box.isChecked = false // si accende solo dopo il consenso
+                    AlertDialog.Builder(this@ImpostazioniActivity)
+                        .setTitle("Prima di attivare")
+                        .setMessage("L'app scriverà da sola matricola e dominio nella pagina di accesso e premerà Avanti; dopo l'accesso sceglierà Cedolino o CU.\n\n" +
+                            "Password e codice di Authenticator li inserisci sempre tu: l'app non li vede e non li salva.\n\n" +
+                            "Alcuni portali aziendali possono vietare strumenti automatici. Controlla le regole della tua azienda: la responsabilità dell'uso è tua. " +
+                            "Se hai dubbi, lascia spento e fai l'accesso a mano.")
+                        .setPositiveButton("Ho capito, attiva") { _, _ -> accessoAuto = true; box.isChecked = true }
+                        .setNegativeButton("Lascia spento", null)
+                        .show()
+                } else accessoAuto = acceso
+            }
+        }
+        col.addView(accessoCheck)
+        val treniCampo = campoTesto(imp.paginaTreni, "https://… (treni in tempo reale)")
+        col.addView(etichetta("Pagina dei treni in tempo reale"))
+        col.addView(treniCampo)
+
         val btnAssunzione = Button(this)
         fun aggiornaAssunzione() {
             btnAssunzione.text = assunzione?.let { fmt.format(it) } ?: "Non impostata"
@@ -287,7 +327,7 @@ class ImpostazioniActivity : Activity() {
 
         val permessi = numero(imp.permessiAggiuntivi)
         col.addView(etichetta("Permessi retribuiti aggiuntivi nell'anno"))
-        col.addView(nota("Da 1 a 3 per il personale ex FS (Altarail art. 20). Lascia 0 se non ne hai."))
+        col.addView(nota("Da 1 a 3 per il personale ex FS (AZIENDA art. 20). Lascia 0 se non ne hai."))
         col.addView(permessi)
 
         val accPartenza = numero(imp.accessorioPartenzaMinuti)
@@ -387,7 +427,7 @@ class ImpostazioniActivity : Activity() {
 
         val profiloOrario = Spinner(this).apply {
             adapter = ArrayAdapter(this@ImpostazioniActivity, android.R.layout.simple_spinner_dropdown_item,
-                listOf("Contratto Altarail (limiti standard)", "Personalizzato"))
+                listOf("Contratto AZIENDA (limiti standard)", "Personalizzato"))
             setSelection(if (imp.limitiOrario == null) 0 else 1)
         }
         val diurno = EditText(this).apply {
@@ -401,7 +441,7 @@ class ImpostazioniActivity : Activity() {
             setText(minutiAOre(imp.limitiOrario?.notturnoMinuti ?: 420))
         }
         col.addView(etichetta("Profilo orario"))
-        col.addView(nota("Il contratto Altarail prevede 8 h 30' (macchina) o 10 h (bordo) di giorno, 7 h o 8 h di notte. " +
+        col.addView(nota("Il contratto AZIENDA prevede 8 h 30' (macchina) o 10 h (bordo) di giorno, 7 h o 8 h di notte. " +
             "Con il profilo personalizzato i controlli di durata usano i tuoi limiti, uguali per tutti i servizi."))
         col.addView(profiloOrario); col.addView(diurno); col.addView(notturno)
 
@@ -437,6 +477,11 @@ class ImpostazioniActivity : Activity() {
                     prossimaVisita = visita,
                     impianto = if (impiantoScelto.selectedItemPosition == 0) "" else Impianti.tutti[impiantoScelto.selectedItemPosition - 1],
                     cid = cidCampo.text.toString().trim(),
+                    nomeAzienda = aziendaCampo.text.toString().trim().ifBlank { "AZIENDA" },
+                    portaleCedolini = portaleCampo.text.toString().trim(),
+                    dominioMail = dominioCampo.text.toString().trim().removePrefix("@"),
+                    accessoAutomatico = accessoAuto,
+                    paginaTreni = treniCampo.text.toString().trim(),
                     nome = nomeCampo.text.toString().trim(),
                     dataAssunzione = assunzione,
                     livello = livello.selectedItemPosition.let { if (it == 0) null else Livello.values()[it - 1] },
@@ -475,6 +520,10 @@ class ImpostazioniActivity : Activity() {
             }
         })
 
+        col.addView(Button(this).apply {
+            text = "Note legali e privacy"
+            setOnClickListener { startActivity(Intent(this@ImpostazioniActivity, NoteLegaliActivity::class.java)) }
+        })
         col.addView(Button(this).apply {
             text = "Licenze open source"
             setOnClickListener { startActivity(Intent(this@ImpostazioniActivity, LicenzeActivity::class.java)) }

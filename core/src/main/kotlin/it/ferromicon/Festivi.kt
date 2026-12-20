@@ -4,8 +4,8 @@ import java.time.LocalDate
 import java.time.Month
 
 /**
- * Festività per il personale Altarail.
- * Altarail art. 19.1: il 7 dicembre (S. Ambrogio) sostituisce il 29 giugno.
+ * Festività per il personale AZIENDA.
+ * AZIENDA art. 19.1: il 7 dicembre (S. Ambrogio) sostituisce il 29 giugno.
  * Dal 2026 il 4 ottobre (S. Francesco) è di nuovo festa nazionale.
  */
 object Festivi {

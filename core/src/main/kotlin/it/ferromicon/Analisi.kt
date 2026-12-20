@@ -80,7 +80,7 @@ object Analisi {
         limiti: LimitiOrario? = null
     ): List<Esito> {
         val corrente = ordinati[indice]
-        val esiti = RegoleAltarail.verificaTurno(corrente.turno, limiti).toMutableList()
+        val esiti = RegoleContratto.verificaTurno(corrente.turno, limiti).toMutableList()
 
         // Righe treno: sovrapposizioni e controlli con gli orari reali
         Righe.sovrapposte(corrente.righe).forEach { (x, y) ->
@@ -93,7 +93,7 @@ object Analisi {
                 if (ritardo > 0) "Ultimo treno arrivato con $ritardo' di ritardo: fine effettiva " +
                     "${corrente.turnoEffettivo().fine.toLocalTime()}."
                 else "Ultimo treno arrivato con ${-ritardo}' di anticipo.")
-            if (ritardo > 0) RegoleAltarail.verificaTurno(corrente.turnoEffettivo())
+            if (ritardo > 0) RegoleContratto.verificaTurno(corrente.turnoEffettivo())
                 .filter { it.gravita == Gravita.VIOLAZIONE || it.gravita == Gravita.ATTENZIONE }
                 .forEach { esiti += it.copy(messaggio = "Con gli orari reali: ${it.messaggio}") }
         }
@@ -114,13 +114,13 @@ object Analisi {
             Intervallo.SETTIMANALE ->
                 verificaRiposoSettimanale(precedente.turno.fine, corrente.turno.inizio)
             Intervallo.GIORNALIERO ->
-                if (precedente.rfrDopo) RegoleAltarail.verificaRfr(precedente.turno, corrente.turno)
-                else RegoleAltarail.verificaRiposo(precedente.turno, corrente.turno)
+                if (precedente.rfrDopo) RegoleContratto.verificaRfr(precedente.turno, corrente.turno)
+                else RegoleContratto.verificaRiposo(precedente.turno, corrente.turno)
         }
         return esiti
     }
 
-    /** Altarail art. 17.6.2: almeno 62 h consecutive con 2 giornate solari intere. */
+    /** AZIENDA art. 17.6.2: almeno 62 h consecutive con 2 giornate solari intere. */
     fun verificaRiposoSettimanale(da: LocalDateTime, a: LocalDateTime): List<Esito> {
         val minuti = Duration.between(da, a).toMinutes()
         val giornate = giornateIntere(da, a)
@@ -129,7 +129,7 @@ object Analisi {
         else
             listOf(Esito(Gravita.VIOLAZIONE,
                 "Riposo settimanale di ${ore(minuti)} con $giornate giornate intere: servono " +
-                    "almeno 62 h e 2 giornate solari intere (Altarail art. 17.6.2)."))
+                    "almeno 62 h e 2 giornate solari intere (AZIENDA art. 17.6.2)."))
     }
 
     /** Divide i servizi in periodi separati da riposi settimanali. */
@@ -151,14 +151,14 @@ object Analisi {
             "al ${periodo.last().turno.fine.toLocalDate()}"
 
         val lunghe = periodo.count {
-            it.turno.profilo == Profilo.MACCHINISTA && !RegoleAltarail.èNotturno(it.turno) &&
+            it.turno.profilo == Profilo.MACCHINISTA && !RegoleContratto.èNotturno(it.turno) &&
                 durata(it) > 8 * 60 + 30
         }
         if (lunghe > 1) esiti += Esito(Gravita.VIOLAZIONE,
             "$etichetta: $lunghe prestazioni oltre 8 h 30'. Le 10 h sono ammesse una sola volta " +
-                "tra due riposi settimanali (Altarail art. 17.2.2).")
+                "tra due riposi settimanali (AZIENDA art. 17.2.2).")
 
-        val notturni = periodo.count { RegoleAltarail.contaComeNotturno(it.turno) }
+        val notturni = periodo.count { RegoleContratto.contaComeNotturno(it.turno) }
         if (notturni > 2) esiti += Esito(Gravita.VIOLAZIONE,
             "$etichetta: $notturni servizi notturni, massimo 2 tra due riposi settimanali (CCNL SP2 B.5).")
 
@@ -194,7 +194,7 @@ object Analisi {
         val profilo = delMese.firstOrNull()?.turno?.profilo ?: Profilo.MACCHINISTA
 
         // Limiti mensili
-        val notturni = delMese.count { RegoleAltarail.contaComeNotturno(it.turno) }
+        val notturni = delMese.count { RegoleContratto.contaComeNotturno(it.turno) }
         if (notturni > 11) esiti += Esito(Gravita.VIOLAZIONE,
             "$notturni servizi notturni nel mese: massimo 11 (CCNL SP2 B.5).")
         val rfr = delMese.count { it.rfrDopo }
@@ -202,7 +202,7 @@ object Analisi {
         if (rfr > maxRfr) esiti += Esito(Gravita.VIOLAZIONE,
             "$rfr riposi fuori residenza nel mese: massimo $maxRfr (CCNL SP2 B.3.b).")
 
-        // Ore settimanali: massimo 44 h nella settimana (Altarail art. 17.1.1)
+        // Ore settimanali: massimo 44 h nella settimana (AZIENDA art. 17.1.1)
         val inizioSettimana = mese.atDay(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         var lunedi = inizioSettimana
         while (!lunedi.isAfter(mese.atEndOfMonth())) {
@@ -211,12 +211,12 @@ object Analisi {
                 .filter { !it.turno.inizio.toLocalDate().isBefore(lunedi) && it.turno.inizio.toLocalDate().isBefore(fineSett) }
                 .sumOf { durata(it) }
             if (minuti > 44 * 60) esiti += Esito(Gravita.VIOLAZIONE,
-                "Settimana dal $lunedi: ${ore(minuti)} di lavoro, oltre 44 h (Altarail art. 17.1.1).")
+                "Settimana dal $lunedi: ${ore(minuti)} di lavoro, oltre 44 h (AZIENDA art. 17.1.1).")
             lunedi = fineSett
         }
 
         val minutiLavoro = delMese.sumOf { durata(it) }
-        // Monte ore del mese: giorni × 38 / 7 (Altarail art. 17.1.1).
+        // Monte ore del mese: giorni × 38 / 7 (AZIENDA art. 17.1.1).
         // Ferie, permessi, malattia e disponibilità valgono 1/5 dell'orario settimanale (7 h 36').
         val assenzeDelMese = assenze.filter { YearMonth.from(it.data) == mese }
         val valorizzate = assenzeDelMese.filter { valorizzata(it) }
@@ -231,12 +231,12 @@ object Analisi {
 
         // Limiti annui
         val anno = ordinati.filter { it.turno.inizio.year == mese.year && !YearMonth.from(it.turno.inizio).isAfter(mese) }
-        val notturniAnno = anno.count { RegoleAltarail.contaComeNotturno(it.turno) }
+        val notturniAnno = anno.count { RegoleContratto.contaComeNotturno(it.turno) }
         if (notturniAnno > 79) esiti += Esito(Gravita.VIOLAZIONE,
             "$notturniAnno servizi notturni da inizio anno: massimo 79 (CCNL SP2 B.5).")
-        val minutiNotteAnno = anno.sumOf { RegoleAltarail.minutiInFasciaNotturna(it.turno.inizio, it.turno.fine) }
+        val minutiNotteAnno = anno.sumOf { RegoleContratto.minutiInFasciaNotturna(it.turno.inizio, it.turno.fine) }
         if (minutiNotteAnno > 320 * 60) esiti += Esito(Gravita.VIOLAZIONE,
-            "${ore(minutiNotteAnno)} nella fascia 0-5 da inizio anno: massimo 320 h (Altarail art. 17.3.3, stima).")
+            "${ore(minutiNotteAnno)} nella fascia 0-5 da inizio anno: massimo 320 h (AZIENDA art. 17.3.3, stima).")
 
         // Limiti tra riposi settimanali, per i periodi che toccano il mese
         periodiTraRiposi(ordinati, assenze)
@@ -283,7 +283,7 @@ object Analisi {
             if (YearMonth.from(corr.turno.inizio) != mese || prec.rfrDopo) continue
             if (tipoIntervallo(prec, corr, assenze) != Intervallo.GIORNALIERO) continue
             val margine = Duration.between(prec.turno.fine, corr.turno.inizio).toMinutes() -
-                RegoleAltarail.minimoRiposoDopo(prec.turno).first * 60L
+                RegoleContratto.minimoRiposoDopo(prec.turno).first * 60L
             val q = when {
                 margine < 0 -> QualitaRiposo.INSUFFICIENTE
                 margine < 60 -> QualitaRiposo.AL_LIMITE

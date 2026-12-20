@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Stile: fondo bianco, verde Altarail, bordi verdi arrotondati, rosso per avvisi e link. -->
+    <!-- Stile: fondo bianco, verde AZIENDA, bordi verdi arrotondati, rosso per avvisi e link. -->
     <color name="primario">#2E9E44</color>
     <color name="primario_scuro">#1F7A33</color>
     <color name="primario_testo">#1F7A33</color>

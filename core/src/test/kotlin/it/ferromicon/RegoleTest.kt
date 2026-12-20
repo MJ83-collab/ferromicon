@@ -24,70 +24,70 @@ class RegoleTest {
     // ---------- servizio singolo ----------
 
     @Test fun pdmCheFinisceTraMezzanotteEUnaEDiurno() {
-        assertFalse(RegoleAltarail.èNotturno(pdm("2026-11-09T16:00", "2026-11-10T00:30")))
-        assertFalse(RegoleAltarail.èNotturno(pdm("2026-11-09T16:00", "2026-11-10T01:00")))
-        assertTrue(RegoleAltarail.èNotturno(pdm("2026-11-09T16:00", "2026-11-10T01:01")))
-        assertTrue(RegoleAltarail.èNotturno(pdb("2026-11-09T16:00", "2026-11-10T00:30")))
-        assertTrue(RegoleAltarail.èNotturno(pdm("2026-11-09T22:00", "2026-11-10T04:00")))
+        assertFalse(RegoleContratto.èNotturno(pdm("2026-11-09T16:00", "2026-11-10T00:30")))
+        assertFalse(RegoleContratto.èNotturno(pdm("2026-11-09T16:00", "2026-11-10T01:00")))
+        assertTrue(RegoleContratto.èNotturno(pdm("2026-11-09T16:00", "2026-11-10T01:01")))
+        assertTrue(RegoleContratto.èNotturno(pdb("2026-11-09T16:00", "2026-11-10T00:30")))
+        assertTrue(RegoleContratto.èNotturno(pdm("2026-11-09T22:00", "2026-11-10T04:00")))
         // per il conteggio dei notturni vale 00:00-05:00 anche per il PdM
-        assertTrue(RegoleAltarail.contaComeNotturno(pdm("2026-11-09T16:00", "2026-11-10T00:30")))
+        assertTrue(RegoleContratto.contaComeNotturno(pdm("2026-11-09T16:00", "2026-11-10T00:30")))
     }
 
     @Test fun refezione() {
-        val pranzo = RegoleAltarail.verificaTurno(pdm("2026-11-09T10:00", "2026-11-09T17:00"))
+        val pranzo = RegoleContratto.verificaTurno(pdm("2026-11-09T10:00", "2026-11-09T17:00"))
         assertTrue(pranzo.any { it.messaggio.contains("refezione") && it.messaggio.contains("11-15") })
-        val mattina = RegoleAltarail.verificaTurno(pdm("2026-11-09T05:00", "2026-11-09T12:00"))
+        val mattina = RegoleContratto.verificaTurno(pdm("2026-11-09T05:00", "2026-11-09T12:00"))
         assertTrue(mattina.any { it.messaggio.contains("pausa di 30'") })
     }
 
     @Test fun durataMacchinista() {
-        assertEquals(Gravita.OK, peggiore(RegoleAltarail.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T14:30"))))
-        assertEquals(Gravita.ATTENZIONE, peggiore(RegoleAltarail.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T15:30"))))
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T16:30"))))
+        assertEquals(Gravita.OK, peggiore(RegoleContratto.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T14:30"))))
+        assertEquals(Gravita.ATTENZIONE, peggiore(RegoleContratto.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T15:30"))))
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T16:30"))))
         // notturno oltre 7 h
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaTurno(pdm("2026-11-09T21:00", "2026-11-10T04:30"))))
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaTurno(pdm("2026-11-09T21:00", "2026-11-10T04:30"))))
     }
 
     @Test fun durataCapotreno() {
-        assertTrue(peggiore(RegoleAltarail.verificaTurno(pdb("2026-11-09T06:00", "2026-11-09T16:00"))) < Gravita.ATTENZIONE)
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaTurno(pdb("2026-11-09T06:00", "2026-11-09T16:30"))))
+        assertTrue(peggiore(RegoleContratto.verificaTurno(pdb("2026-11-09T06:00", "2026-11-09T16:00"))) < Gravita.ATTENZIONE)
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaTurno(pdb("2026-11-09T06:00", "2026-11-09T16:30"))))
     }
 
     @Test fun condotta() {
-        assertEquals(Gravita.OK, peggiore(RegoleAltarail.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T14:00", condotta = 330))))
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T14:00", condotta = 331))))
+        assertEquals(Gravita.OK, peggiore(RegoleContratto.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T14:00", condotta = 330))))
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaTurno(pdm("2026-11-09T06:00", "2026-11-09T14:00", condotta = 331))))
         val consecutiva = Turno(dt("2026-11-09T06:00"), dt("2026-11-09T14:00"), Profilo.MACCHINISTA, 300, 301)
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaTurno(consecutiva)))
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaTurno(consecutiva)))
     }
 
     // ---------- riposi ----------
 
     @Test fun riposoDopoDiurno11Ore() {
         val a = pdm("2026-11-09T06:00", "2026-11-09T14:00")
-        assertEquals(Gravita.OK, peggiore(RegoleAltarail.verificaRiposo(a, pdm("2026-11-10T01:00", "2026-11-10T06:00"))))
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaRiposo(a, pdm("2026-11-10T00:59", "2026-11-10T06:00"))))
+        assertEquals(Gravita.OK, peggiore(RegoleContratto.verificaRiposo(a, pdm("2026-11-10T01:00", "2026-11-10T06:00"))))
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaRiposo(a, pdm("2026-11-10T00:59", "2026-11-10T06:00"))))
     }
 
     @Test fun riposoDopoFineTraMezzanotteEUna14Ore() {
         val a = pdm("2026-11-09T16:00", "2026-11-10T00:30")
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaRiposo(a, pdm("2026-11-10T14:00", "2026-11-10T20:00"))))
-        assertTrue(peggiore(RegoleAltarail.verificaRiposo(a, pdm("2026-11-10T14:30", "2026-11-10T20:00"))) < Gravita.ATTENZIONE)
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaRiposo(a, pdm("2026-11-10T14:00", "2026-11-10T20:00"))))
+        assertTrue(peggiore(RegoleContratto.verificaRiposo(a, pdm("2026-11-10T14:30", "2026-11-10T20:00"))) < Gravita.ATTENZIONE)
     }
 
     @Test fun riposoDopoNotturno16OppureZeta14() {
         val notte = pdm("2026-11-09T22:00", "2026-11-10T04:00")
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaRiposo(notte, pdm("2026-11-10T19:00", "2026-11-11T01:00"))))
-        assertTrue(peggiore(RegoleAltarail.verificaRiposo(notte, pdm("2026-11-10T20:00", "2026-11-11T01:00"))) < Gravita.ATTENZIONE)
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaRiposo(notte, pdm("2026-11-10T19:00", "2026-11-11T01:00"))))
+        assertTrue(peggiore(RegoleContratto.verificaRiposo(notte, pdm("2026-11-10T20:00", "2026-11-11T01:00"))) < Gravita.ATTENZIONE)
         val zeta = pdm("2026-11-09T22:00", "2026-11-10T04:00", zeta = true)
-        assertTrue(peggiore(RegoleAltarail.verificaRiposo(zeta, pdm("2026-11-10T18:00", "2026-11-10T23:00"))) < Gravita.ATTENZIONE)
+        assertTrue(peggiore(RegoleContratto.verificaRiposo(zeta, pdm("2026-11-10T18:00", "2026-11-10T23:00"))) < Gravita.ATTENZIONE)
     }
 
     @Test fun riposoFuoriResidenza() {
         val andata = pdm("2026-11-09T17:00", "2026-11-09T23:00")
-        assertTrue(peggiore(RegoleAltarail.verificaRfr(andata, pdm("2026-11-10T06:00", "2026-11-10T09:00"))) < Gravita.ATTENZIONE)
+        assertTrue(peggiore(RegoleContratto.verificaRfr(andata, pdm("2026-11-10T06:00", "2026-11-10T09:00"))) < Gravita.ATTENZIONE)
         // 6 h ma solo 3 nella fascia 0-5
         val tardi = pdm("2026-11-09T17:00", "2026-11-10T02:00")
-        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleAltarail.verificaRfr(tardi, pdm("2026-11-10T08:00", "2026-11-10T10:00"))))
+        assertEquals(Gravita.VIOLAZIONE, peggiore(RegoleContratto.verificaRfr(tardi, pdm("2026-11-10T08:00", "2026-11-10T10:00"))))
     }
 
     // ---------- più servizi ----------
@@ -299,7 +299,7 @@ class RegoleTest {
     }
 
     @Test fun condottaOltreLaDurataEUnDatoSbagliato() {
-        val e = RegoleAltarail.verificaTurno(pdm("2026-11-10T06:00", "2026-11-10T08:00", condotta = 200))
+        val e = RegoleContratto.verificaTurno(pdm("2026-11-10T06:00", "2026-11-10T08:00", condotta = 200))
         assertTrue(e.any { it.gravita == Gravita.ATTENZIONE && it.messaggio.contains("superano la durata") })
     }
 
@@ -410,9 +410,9 @@ class RegoleTest {
     }
 
     @Test fun ripresaMinima() {
-        assertEquals(dt("2026-11-11T01:00"), RegoleAltarail.ripresaMinima(pdm("2026-11-10T06:00", "2026-11-10T14:00")))
-        assertEquals(dt("2026-11-11T20:00"), RegoleAltarail.ripresaMinima(pdm("2026-11-10T22:00", "2026-11-11T04:00")))
-        assertEquals(dt("2026-11-11T11:00"), RegoleAltarail.ripresaMinima(pdm("2026-11-10T22:00", "2026-11-11T04:00"), true))
+        assertEquals(dt("2026-11-11T01:00"), RegoleContratto.ripresaMinima(pdm("2026-11-10T06:00", "2026-11-10T14:00")))
+        assertEquals(dt("2026-11-11T20:00"), RegoleContratto.ripresaMinima(pdm("2026-11-10T22:00", "2026-11-11T04:00")))
+        assertEquals(dt("2026-11-11T11:00"), RegoleContratto.ripresaMinima(pdm("2026-11-10T22:00", "2026-11-11T04:00"), true))
     }
 
     // ---------- righe treno, orari reali, cestino, rubrica, qualità riposi, doppioni ----------
@@ -506,10 +506,10 @@ class RegoleTest {
         val g = LocalDate.of(2026, 10, 14)
         for (p in Profilo.values()) {
             val t = Turno(g.atTime(18, 0), g.plusDays(1).atTime(0, 30), p)
-            assertEquals(14, RegoleAltarail.minimoRiposoDopo(t).first)
+            assertEquals(14, RegoleContratto.minimoRiposoDopo(t).first)
         }
         // Fine dopo l'01:00: per il PdB resta notturno con 16 h
         val n = Turno(g.atTime(18, 0), g.plusDays(1).atTime(1, 30), Profilo.CAPOTRENO)
-        assertEquals(16, RegoleAltarail.minimoRiposoDopo(n).first)
+        assertEquals(16, RegoleContratto.minimoRiposoDopo(n).first)
     }
 }

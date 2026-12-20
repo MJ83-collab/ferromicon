@@ -45,7 +45,7 @@ object AlmaSito {
                 val vista = p(app).getString("vista", null)
                 p(app).edit().putString("vista", prima.url).apply()
                 if (vista != null && vista != prima.url)
-                    Avvisi.mostra(app, 50100, "Nuova circolare ALMA", prima.etichetta, "alma")
+                    Avvisi.mostra(app, 50100, "Nuova circolare welfare", prima.etichetta, "alma")
             } catch (_: Exception) { }
         }.start()
     }

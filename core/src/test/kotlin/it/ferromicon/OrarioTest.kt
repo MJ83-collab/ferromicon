@@ -38,7 +38,7 @@ class OrarioTest {
         return file
     }
 
-    private val orario by lazy { Gtfs.leggiZip(gtfsDiProva(), "Regione Lombardia - Altarail (prova)") }
+    private val orario by lazy { Gtfs.leggiZip(gtfsDiProva(), "Regione Lombardia - AZIENDA (prova)") }
 
     @Test fun leggeCorseFermateEValidita() {
         assertEquals(3, orario.numeroCorse)

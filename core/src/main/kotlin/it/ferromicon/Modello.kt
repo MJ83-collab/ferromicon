@@ -17,9 +17,9 @@ data class Servizio(
     /** Il riposo che segue questo servizio è fuori residenza (RFR). */
     val rfrDopo: Boolean = false,
     val note: String = "",
-    /** Regolarizzazioni effettuate (Altarail art. 54.2.2.a). */
+    /** Regolarizzazioni effettuate (AZIENDA art. 54.2.2.a). */
     val regolarizzazioni: Int = 0,
-    /** Somme riscosse come sovrattassa, in euro (Altarail art. 54.2.2.b). */
+    /** Somme riscosse come sovrattassa, in euro (AZIENDA art. 54.2.2.b). */
     val sovrattasse: Double = 0.0,
     /** Prestazione di riserva o formazione (indennità a prestazione). */
     val riserva: Boolean = false,
@@ -114,7 +114,7 @@ object Righe {
         return out
     }
 
-    /** Soste inferiori a 15 minuti tra due treni contano come condotta continuativa (Altarail art. 17.7.1). */
+    /** Soste inferiori a 15 minuti tra due treni contano come condotta continuativa (AZIENDA art. 17.7.1). */
     const val SOSTA_MINIMA = 15L
 
     private fun inizio(r: RigaTreno, reali: Boolean) = if (reali) r.inizioEffettivo else r.partenza
@@ -235,7 +235,7 @@ data class Impostazioni(
     val orarioSuSeiGiorni: Boolean = false,
     /** Ferie dell'anno precedente ancora da godere (entro il 30/9, art. 30.4). */
     val ferieResidueAnnoPrecedente: Int = 0,
-    /** Permessi retribuiti aggiuntivi riconosciuti (Altarail artt. 20.1 e 20.2). */
+    /** Permessi retribuiti aggiuntivi riconosciuti (AZIENDA artt. 20.1 e 20.2). */
     val permessiAggiuntivi: Int = 0,
     /** Tempi accessori in partenza, in minuti. Valore fisso modificabile: materiale ordinario 20'. */
     val accessorioPartenzaMinuti: Int = 20,
@@ -245,7 +245,7 @@ data class Impostazioni(
     val promemoriaMinuti: Int = 60,
     /** Lettera del gruppo ferie (A–F) nel 2026; null = non impostata. */
     val letteraGruppoFerie: Char? = null,
-    /** Limiti di prestazione personalizzati; null = limiti del contratto Altarail. */
+    /** Limiti di prestazione personalizzati; null = limiti del contratto AZIENDA. */
     val limitiOrario: LimitiOrario? = null,
     /** Scelte manuali sul recupero delle festività: vero = recuperabile, falso = non recuperabile. */
     val festiviForzati: Map<LocalDate, Boolean> = emptyMap(),
@@ -271,6 +271,16 @@ data class Impostazioni(
     val cambiProfilo: List<CambioProfilo> = emptyList(),
     /** CID (matricola) dell'utente: serve a trovare il suo calendario nei PDF dell'impianto. */
     val cid: String = "",
+    /** Nome dell'azienda, mostrato nell'app. Lo sceglie l'utente. */
+    val nomeAzienda: String = "AZIENDA",
+    /** Indirizzo del portale dei cedolini della propria azienda (https://...). Vuoto = non impostato. */
+    val portaleCedolini: String = "",
+    /** Dominio della mail di accesso, es. esempio.it: l'accesso automatico scrive matricola@dominio. */
+    val dominioMail: String = "",
+    /** Accesso automatico al portale (scrive la mail e preme Avanti). Spento di default: lo attiva l'utente dopo l'avviso. */
+    val accessoAutomatico: Boolean = false,
+    /** Indirizzo della pagina dei treni in tempo reale della propria azienda. Vuoto = non impostato. */
+    val paginaTreni: String = "",
     /** Impianto di appartenenza, scelto da [Impianti.tutti]; vuoto = non impostato. */
     val impianto: String = "",
     /** Nome dell'utente: dà il nome al suo profilo (agenda, calendari, esportazioni). */
@@ -470,7 +480,7 @@ object Csv {
                     righe += listOf(
                         data, "Servizio", t.inizio.toLocalTime(), t.fine.toLocalTime(), t.profilo.name,
                         Duration.between(t.inizio, t.fine).toMinutes(), t.minutiCondotta,
-                        if (RegoleAltarail.èNotturno(t)) "si" else "no",
+                        if (RegoleContratto.èNotturno(t)) "si" else "no",
                         if (e.rfrDopo) "si" else "no", festivo, e.regolarizzazioni,
                         String.format(java.util.Locale.ITALIAN, "%.2f", e.sovrattasse),
                         if (e.riserva) "si" else "no", pulisci(e.note)

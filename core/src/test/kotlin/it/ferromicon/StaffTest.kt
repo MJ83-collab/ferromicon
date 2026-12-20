@@ -32,13 +32,13 @@ class StaffTest {
 
     @Test
     fun ufficioOltreLOrarioOrdinarioEStraordinario() {
-        val esiti = RegoleAltarail.verificaTurno(Turno(dt(2, 8, 0), dt(2, 17, 0), Profilo.UFFICIO))
+        val esiti = RegoleContratto.verificaTurno(Turno(dt(2, 8, 0), dt(2, 17, 0), Profilo.UFFICIO))
         assertTrue(esiti.any { it.gravita == Gravita.INFO && it.messaggio.contains("straordinario") })
     }
 
     @Test
     fun ufficioNotturnoSegnalato() {
-        val esiti = RegoleAltarail.verificaTurno(Turno(dt(2, 22, 0), dt(3, 4, 0), Profilo.UFFICIO))
+        val esiti = RegoleContratto.verificaTurno(Turno(dt(2, 22, 0), dt(3, 4, 0), Profilo.UFFICIO))
         assertTrue(esiti.any { it.gravita == Gravita.ATTENZIONE })
     }
 

@@ -109,9 +109,9 @@ class NovitaTest {
 
     @Test fun limitiPersonalizzatiSostituisconoQuelliDelContratto() {
         val t = Turno(dt("2026-11-10T06:00"), dt("2026-11-10T15:00"), Profilo.CAPOTRENO)
-        assertTrue(RegoleAltarail.verificaTurno(t).none { it.gravita == Gravita.VIOLAZIONE })
+        assertTrue(RegoleContratto.verificaTurno(t).none { it.gravita == Gravita.VIOLAZIONE })
         val stretti = LimitiOrario(8 * 60 + 30, 7 * 60)
-        val esiti = RegoleAltarail.verificaTurno(t, stretti)
+        val esiti = RegoleContratto.verificaTurno(t, stretti)
         assertTrue(esiti.any { it.gravita == Gravita.VIOLAZIONE && it.messaggio.contains("personalizzato") })
         assertEquals(LimitiOrario(10 * 60, 8 * 60), LimitiOrario.contratto(Profilo.CAPOTRENO))
         assertEquals(LimitiOrario(8 * 60 + 30, 7 * 60), LimitiOrario.contratto(Profilo.MACCHINISTA))

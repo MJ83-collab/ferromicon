@@ -73,6 +73,10 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".NoteLegaliActivity"
+            android:exported="false"
+            android:parentActivityName=".ImpostazioniActivity" />
+        <activity
             android:name=".LicenzeActivity"
             android:exported="false"
             android:parentActivityName=".ImpostazioniActivity" />
@@ -111,7 +115,7 @@
         <activity
             android:name=".AlmaGuidaActivity"
             android:exported="false"
-            android:label="Guida prestazioni ALMA"
+            android:label="Consigli welfare"
             android:parentActivityName=".AlmaActivity" />
 
         <activity
@@ -123,7 +127,7 @@
         <activity
             android:name=".AlmaRichiesteActivity"
             android:exported="false"
-            android:label="Le mie richieste ALMA"
+            android:label="Richieste welfare"
             android:parentActivityName=".AlmaActivity" />
 
         <activity

@@ -74,9 +74,9 @@ class AbilitazioniActivity : Activity() {
         })
         sezione(col, "Tipi di treno (macchine)", MACCHINE_BASE, imp.abilitazioniMacchine, macchineBox, "M")
         if (imp.profiloAttivo != Profilo.UFFICIO) sezione(col, "Tratte (si perde dopo 365 giorni senza farla)",
-            Abilitazioni.TRATTE_TRENORD.map { it.nome }, imp.abilitazioniLinee, lineeBox, "L")
+            Abilitazioni.TRATTE_RETE.map { it.nome }, imp.abilitazioniLinee, lineeBox, "L")
         col.addView(TextView(this).apply {
-            text = "Tratte dai quadri dell'orario Trenord. Un treno conta per una tratta dalle sue fermate reali (ViaggiaTreno, " +
+            text = "Tratte dai quadri dell'orario AZIENDA. Un treno conta per una tratta dalle sue fermate reali (ViaggiaTreno, " +
                 "fonte libera come nell'app Binario): deve fermare in tutte le stazioni della tratta tra partenza e arrivo. " +
                 "ViaggiaTreno conosce solo i treni del giorno e può non avere la rete FerrovieNord: per quei treni " +
                 "scrivi i numeri (tocca la tratta › \"Numeri dei treni\"). In dubbio il treno non conta. Il conteggio riparte ogni volta che fai la tratta (andata o ritorno). " +
@@ -158,7 +158,7 @@ class AbilitazioniActivity : Activity() {
     }
 
     private fun tratta(nome: String): Tratta = trattePers[nome]
-        ?: Abilitazioni.TRATTE_TRENORD.firstOrNull { it.nome == nome }
+        ?: Abilitazioni.TRATTE_RETE.firstOrNull { it.nome == nome }
         ?: Tratta(nome, nome.split('-').map { it.trim() }.filter { it.isNotEmpty() })
 
     private fun aggiorna(prefisso: String, nome: String) {

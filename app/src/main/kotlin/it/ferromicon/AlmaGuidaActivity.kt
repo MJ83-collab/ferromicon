@@ -9,13 +9,14 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
-/** Guida pratica alle prestazioni ALMA FNM: la pagina sta dentro l'app (assets/alma_guida.html), senza connessione. */
+/** Guida pratica alle prestazioni del proprio ente: la pagina sta dentro l'app, senza connessione. Il nome è quello scelto in Impostazioni. */
 class AlmaGuidaActivity : Activity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "Guida prestazioni ALMA"
+        val nome = Archivio.caricaTutto(this).impostazioni.nomeAzienda.ifBlank { "AZIENDA" }
+        title = "Consigli welfare"
         val web = WebView(this).apply {
             settings.javaScriptEnabled = true
             webViewClient = object : WebViewClient() {
@@ -31,6 +32,8 @@ class AlmaGuidaActivity : Activity() {
             }
         }
         setContentView(web)
-        web.loadUrl("file:///android_asset/alma_guida.html")
+        val html = assets.open("alma_guida.html").bufferedReader().use { it.readText() }
+            .replace(Regex("(?i)\\balma(\\s+fnm)?\\b"), android.text.TextUtils.htmlEncode("Welfare $nome"))
+        web.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "utf-8", null)
     }
 }

@@ -18,7 +18,7 @@ data class VoceCedolino(
 )
 
 /**
- * Cedolino Altarail (modulo SAP ZHRPY_CEDOLINO_3NORD) letto da un PDF.
+ * Cedolino AZIENDA (modulo SAP ZHRPY_CEDOLINO_3NORD) letto da un PDF.
  * I valori sparsi (INPS, IRPEF, imponibili, netto, totali) stanno in [numeri] con le stesse chiavi
  * del cedolino: "inps", "irpef", "tassSep", "fondi", "imponibile_inps", "imponibileMese_irpef",
  * "imponibileAnno_irpef", "totCompetenze", "totTrattenute", "totaleRetribuzione", "netto",

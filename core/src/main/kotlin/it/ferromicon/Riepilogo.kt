@@ -10,7 +10,7 @@ import java.time.temporal.TemporalAdjusters
 data class RiepilogoCompleto(
     val mese: YearMonth,
     val profilo: Profilo,
-    /** Monte ore del mese: giorni × 38 / 7 (Altarail art. 17.1.1). */
+    /** Monte ore del mese: giorni × 38 / 7 (AZIENDA art. 17.1.1). */
     val monteOreMinuti: Long,
     val lavoroMinuti: Long,
     /** Lavoro più le giornate di assenza valorizzate (ore della giornata di turno prevista, o 7 h 36'). */
@@ -129,7 +129,7 @@ object Riepilogo {
             presenzeComplessive = giorniServizio.size + presenzaRetribuita.size,
             giorniDelMese = mese.lengthOfMonth(),
             dormite = delMese.count { (i, _) -> èDormita(ordinati, i) },
-            serviziNotturni = servizi.count { RegoleAltarail.contaComeNotturno(it.turno) },
+            serviziNotturni = servizi.count { RegoleContratto.contaComeNotturno(it.turno) },
             minutiFascia22_6 = servizi.sumOf { Competenze.minutiNotturni(it.turno.inizio, it.turno.fine) },
             condottaMinuti = condotta,
             condottaFinoA3hMinuti = sotto,
@@ -171,7 +171,7 @@ object Riepilogo {
             straordinarioMinuti = servizi.sumOf { s ->
                 val (a, b, c) = Competenze.straordinario(s.turnoEffettivo()); a + b + c
             },
-            notturno = servizi.any { RegoleAltarail.èNotturno(it.turno) },
+            notturno = servizi.any { RegoleContratto.èNotturno(it.turno) },
             dormita = deiGiorno.any { èDormita(ordinati, it.index) },
             riposoDopoMinuti = riposo,
             riposoSettimanale = riposo != null && riposo >= RIPOSO_SETTIMANALE_MIN,

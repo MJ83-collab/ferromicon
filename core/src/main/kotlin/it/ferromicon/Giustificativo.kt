@@ -5,8 +5,8 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Modulo M2040 (giustificativi): righe precompilate dalle assenze del mese. I dati restano sul telefono. */
-object Modulo2040 {
+/** Giustificativi di assenza: righe precompilate dalle assenze del mese. I dati restano sul telefono. */
+object Giustificativo {
 
     /** Una riga del modulo: giorni dal..al dello stesso mese, voce del menu "Descrizione" e codice. */
     data class Riga(val dal: Int, val al: Int, val descrizione: String, val codice: String)

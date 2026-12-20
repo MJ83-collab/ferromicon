@@ -243,7 +243,7 @@ class MainActivity : Activity() {
             Strumento("📆", "Riepilogo dell'anno", "Mese per mese", 5),
             Strumento("🎌", "Recupero festivi", "Scadenze a 90 giorni", 14),
             Strumento("🧾", "Cedolini e CU", "Importa i PDF e confronta", 18),
-            Strumento("🤝", "Welfare ALMA FNM", "Circolare delle prestazioni, sussidi, contatti", 46),
+            Strumento("🤝", "Welfare " + Archivio.caricaTutto(this).impostazioni.nomeAzienda.ifBlank { "AZIENDA" }, "Consigli, circolari, richieste e scadenze", 46),
             Strumento("📔", "Diario di bordo", "Controlla diario, turno e cedolino", 23),
             Strumento("⬆️", "Aggiornamenti", Aggiornamenti.riga(this), 24),
             Strumento("💶", "Straordinario netto", "Quanto resta in tasca", 16),
@@ -253,7 +253,7 @@ class MainActivity : Activity() {
             Strumento("⏱️", "Entrata e uscita", "Badge, flessibilità e cassetto ore (ufficio)", 49),
             Strumento("🔁", "Turni in terza", "Ufficio: ciclo di giornate che si ripete, in agenda", 51),
             Strumento("📉", "Perdita stipendiale", "Idoneità: quanto perdi ogni mese rispetto a da idoneo", 52),
-            Strumento("📝", "Modulo M2040", "Giustificativi del mese, precompilati", 47),
+            Strumento("📝", "Giustificativi assenze", "Giustificativi del mese, precompilati", 47),
             Strumento("📖", "Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi: senza connessione", 40),
             Strumento("🧮", "Cartellino SAP", "Importa il PDF: timbrature e flessibilità", 41)
         ),
@@ -429,7 +429,7 @@ class MainActivity : Activity() {
             10 -> backupAutomatici()
             11 -> cestino()
             12 -> startActivity(Intent(this, StazioniActivity::class.java))
-            13 -> orarioAltarail()
+            13 -> orarioAzienda()
             14 -> startActivity(Intent(this, RecuperoFestiviActivity::class.java))
             15 -> startActivity(Intent(this, PerimetriActivity::class.java))
             16 -> startActivity(Intent(this, StraordinarioActivity::class.java))
@@ -442,7 +442,7 @@ class MainActivity : Activity() {
             23 -> startActivity(Intent(this, DiarioActivity::class.java))
             24 -> Aggiornamenti.controllaSubito(this)
             46 -> startActivity(Intent(this, AlmaActivity::class.java))
-            47 -> moduloM2040()
+            47 -> giustificativi()
             48 -> startActivity(Intent(this, GuidaActivity::class.java))
             49 -> startActivity(Intent(this, TimbratureActivity::class.java))
             51 -> startActivity(Intent(this, TurniTerzaActivity::class.java))
@@ -451,32 +451,32 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Modulo M2040: scegli il mese, controlla le righe, poi condividi o apri il PDF. */
-    private fun moduloM2040() {
+    /** Giustificativi assenze: scegli il mese, controlla le righe, poi condividi o apri il PDF. */
+    private fun giustificativi() {
         val mesi = listOf(mese, mese.minusMonths(1), mese.plusMonths(1))
         val fmtMese = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.ITALIAN)
-        AlertDialog.Builder(this).setTitle("M2040: quale mese?")
-            .setItems(mesi.map { fmtMese.format(it) }.toTypedArray()) { _, i -> anteprimaM2040(mesi[i]) }
+        AlertDialog.Builder(this).setTitle("Giustificativi: quale mese?")
+            .setItems(mesi.map { fmtMese.format(it) }.toTypedArray()) { _, i -> anteprimaGiustificativi(mesi[i]) }
             .setNegativeButton("Annulla", null).show()
     }
 
-    private fun anteprimaM2040(m: YearMonth) {
+    private fun anteprimaGiustificativi(m: YearMonth) {
         val dati = Archivio.caricaTutto(this)
         val imp = dati.impostazioni
-        val righe = Modulo2040.righe(dati.assenze, m)
+        val righe = Giustificativo.righe(dati.assenze, m)
         val testo = buildString {
             if (imp.cid.isBlank() || imp.nome.isBlank() || imp.impianto.isBlank())
                 append("⚠ Mancano CID, nome o impianto: impostali nelle Impostazioni.\n\n")
             if (righe.isEmpty()) append("Nessuna assenza da giustificare: il modulo avrà solo l'intestazione.")
             else righe.forEach { append("${it.dal}–${it.al}  ${it.codice}  ${it.descrizione}\n") }
-            if (righe.size > Modulo2040.RIGHE_MAX) append("\n⚠ Solo le prime ${Modulo2040.RIGHE_MAX} righe entrano nel modulo.")
+            if (righe.size > Giustificativo.RIGHE_MAX) append("\n⚠ Solo le prime ${Giustificativo.RIGHE_MAX} righe entrano nel modulo.")
             append("\nPermessi a ore, orari e motivo si completano sul PDF.")
         }
-        AlertDialog.Builder(this).setTitle("M2040 · ${m.monthValue}/${m.year}").setMessage(testo)
+        AlertDialog.Builder(this).setTitle("Giustificativi · ${m.monthValue}/${m.year}").setMessage(testo)
             .setPositiveButton("Crea PDF") { _, _ ->
                 try {
-                    val f = Modulo2040Pdf.crea(this, Modulo2040.campi(imp, m, righe, LocalDate.now()),
-                        "M2040_${m.year}_${"%02d".format(m.monthValue)}.pdf")
+                    val f = GiustificativoPdf.crea(this, Giustificativo.campi(imp, m, righe, LocalDate.now()),
+                        "Giustificativi_${m.year}_${"%02d".format(m.monthValue)}.pdf")
                     val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.aggiornamenti", f)
                     AlertDialog.Builder(this).setTitle("Modulo pronto")
                         .setMessage("Aprilo per completarlo e firmarlo, oppure condividilo (mail, WhatsApp, Drive).")
@@ -484,7 +484,7 @@ class MainActivity : Activity() {
                             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                                 type = "application/pdf"; putExtra(Intent.EXTRA_STREAM, uri)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }, "Condividi M2040"))
+                            }, "Condividi Giustificativi"))
                         }
                         .setNeutralButton("Apri") { _, _ ->
                             runCatching {
@@ -734,7 +734,7 @@ class MainActivity : Activity() {
             "Parentali: presi $parentaliPresi su $parentaliSpettanti, restano ${(parentaliSpettanti - parentaliPresi).coerceAtLeast(0)}"
             else "Parentali: presi $parentaliPresi (imposta i giorni spettanti nelle Impostazioni)", Stile.secondario)
 
-        // Da inizio anno: 52 riposi settimanali e 52 giornate di riposo (Altarail art. 17.6.1)
+        // Da inizio anno: 52 riposi settimanali e 52 giornate di riposo (AZIENDA art. 17.6.1)
         val a = r.assenzeAnno
         testo(
             "Da inizio anno: riposi settimanali ${a[TipoAssenza.RIPOSO_SETTIMANALE] ?: 0}/52, " +
@@ -797,7 +797,7 @@ class MainActivity : Activity() {
         val giorno = t.inizio.toLocalDate()
         val festivo = Festivi.nome(giorno)?.let { " · $it" } ?: ""
         val etichette = buildList {
-            if (RegoleAltarail.èNotturno(t)) add("notturno")
+            if (RegoleContratto.èNotturno(t)) add("notturno")
             if (s.rfrDopo) add("RFR dopo")
             if (t.turnoAZeta) add("zeta")
             if (s.riserva) add("riserva/formazione")
@@ -1063,7 +1063,7 @@ class MainActivity : Activity() {
     }
 
     private fun dettaglio(s: Servizio, esiti: List<Esito>) {
-        val ripresa = RegoleAltarail.ripresaMinima(s.turno, s.rfrDopo)
+        val ripresa = RegoleContratto.ripresaMinima(s.turno, s.rfrDopo)
         val testoRipresa = "🕑 Servizio successivo possibile dalle ${fmtOra.format(ripresa)} di " +
             fmtGiornoLungo.format(ripresa) + if (s.rfrDopo) " (riposo fuori residenza)" else " (riposo in residenza)"
         AlertDialog.Builder(this)
@@ -1311,7 +1311,7 @@ class MainActivity : Activity() {
     /** Countdown alla fine prescritta della giornata di oggi, poi arrivo reale e ritardo da confermare. */
     private fun pannelloFineGiornata(dati: Dati) {
         val oggi = LocalDate.now()
-        // In ufficio (inidoneo, temporaneo o definitivo) non c'è un treno: niente arrivo reale né ricerca su Trenord.
+        // In ufficio (inidoneo, temporaneo o definitivo) non c'è un treno: niente arrivo reale né ricerca su AZIENDA.
         if (dati.impostazioni.profiloIl(oggi) == Profilo.UFFICIO) return
         val servizio = dati.servizi.filter { it.turno.inizio.toLocalDate() == oggi }
             .minByOrNull { it.turno.inizio } ?: return
@@ -1332,7 +1332,7 @@ class MainActivity : Activity() {
             } + ". Conferma o modifica.", Stile.testo, 14f)
             voce("Modifica l'arrivo reale", Stile.secondario) { chiediArrivoReale(oggi) }
         }
-        voce("Cerca il treno su AZIENDA", Stile.secondario) { cercaTrenord() }
+        voce("Cerca il treno su AZIENDA", Stile.secondario) { cercaTreno() }
     }
 
     private fun chiediArrivoReale(giorno: LocalDate) {
@@ -1376,8 +1376,8 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** Copia il numero del treno e apre la pagina Trenord: la ricerca la fai tu, l'app non legge il sito. */
-    private fun cercaTrenord() {
+    /** Copia il numero del treno e apre la pagina AZIENDA: la ricerca la fai tu, l'app non legge il sito. */
+    private fun cercaTreno() {
         val campo = EditText(this).apply { hint = "Numero del treno, es. 25592" }
         android.app.AlertDialog.Builder(this)
             .setTitle("Cerca il treno su AZIENDA")
@@ -1387,8 +1387,9 @@ class MainActivity : Activity() {
                 val appunti = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 appunti.setPrimaryClip(android.content.ClipData.newPlainText("numero treno", numero))
                 Toast.makeText(this, "Numero copiato: incollalo nella ricerca AZIENDA.", Toast.LENGTH_LONG).show()
-                startActivity(Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://www.trenord.it/linee-e-orari/circolazione/tempo-reale/")))
+                val pagina = Archivio.caricaTutto(this).impostazioni.paginaTreni
+                if (pagina.startsWith("https://")) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(pagina)))
+                else Toast.makeText(this, "Scrivi l'indirizzo della pagina treni in Impostazioni.", Toast.LENGTH_LONG).show()
             }
             .setNegativeButton("Annulla", null)
             .show()
@@ -1696,10 +1697,10 @@ class MainActivity : Activity() {
             .show()
     }
 
-    // ---------- orario Altarail da Regione Lombardia ----------
+    // ---------- orario AZIENDA da Regione Lombardia ----------
 
-    private fun orarioAltarail() {
-        val orario = OrarioAltarail.carica(this)
+    private fun orarioAzienda() {
+        val orario = OrarioAzienda.carica(this)
         val fmt = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN)
         val stato = if (orario == null) "Nessun orario importato." else buildString {
             append("Orario importato: ${orario.numeroCorse} corse, ${orario.stazioni.size} stazioni.")
@@ -1712,7 +1713,7 @@ class MainActivity : Activity() {
             .setMessage("$stato\n\nL'orario ufficiale dei treni dell'Azienda è pubblicato da Regione Lombardia sul " +
                 "portale Open Data in formato GTFS. Scarica lo zip dal portale, poi importalo: nelle righe " +
                 "del servizio potrai cercare un treno per numero e avere stazioni e orari del giorno.\n\n" +
-                "Fonte: ${OrarioAltarail.FONTE}.")
+                "Fonte: ${OrarioAzienda.FONTE}.")
             .setPositiveButton("Importa lo zip") { _, _ ->
                 startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
@@ -1720,7 +1721,7 @@ class MainActivity : Activity() {
                 }, RICHIESTA_GTFS)
             }
             .setNeutralButton("Scarica dal portale") { _, _ ->
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(OrarioAltarail.DOWNLOAD_ZIP)))
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(OrarioAzienda.DOWNLOAD_ZIP)))
             }
             .setNegativeButton(if (orario == null) "Chiudi" else "Stazioni in rubrica") { _, _ ->
                 if (orario != null) stazioniDallOrario(orario)
@@ -1836,7 +1837,7 @@ class MainActivity : Activity() {
             .setCancelable(false)
             .show()
         Thread {
-            val esito = runCatching { OrarioAltarail.importa(applicationContext, uri) }
+            val esito = runCatching { OrarioAzienda.importa(applicationContext, uri) }
             runOnUiThread {
                 try { attesa.dismiss() } catch (_: Exception) { }
                 if (!vivo()) return@runOnUiThread

@@ -69,7 +69,7 @@ object CalendarioIcs {
                 if (t.minutiCondotta > 0) add(
                     (if (t.profilo == Profilo.MACCHINISTA) "Condotta" else "Scorta") +
                         " ${t.minutiCondotta / 60} h ${t.minutiCondotta % 60}'")
-                if (RegoleAltarail.èNotturno(t)) add("Notturno")
+                if (RegoleContratto.èNotturno(t)) add("Notturno")
                 if (s.rfrDopo) add("Riposo fuori residenza dopo il servizio")
                 if (s.riserva) add("Riserva o formazione")
                 if (s.note.isNotBlank()) add(s.note)

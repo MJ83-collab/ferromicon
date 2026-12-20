@@ -157,7 +157,11 @@ class ScaricaCedoliniActivity : Activity() {
         setContentView(radice)
         aggiornaCartella()
         preparaWeb()
-        if (savedInstanceState == null) web.loadUrl(INDIRIZZO)
+        if (savedInstanceState == null) {
+            val portale = Archivio.caricaTutto(this).impostazioni.portaleCedolini
+            if (portale.startsWith("https://")) web.loadUrl(portale)
+            else { stato.text = "Scrivi l'indirizzo del portale cedolini in Impostazioni."; return }
+        }
     }
 
     override fun onResume() {
@@ -210,6 +214,15 @@ class ScaricaCedoliniActivity : Activity() {
             }
             override fun onPageFinished(view: WebView, url: String?) {
                 CookieManager.getInstance().flush()
+                val host = runCatching { Uri.parse(url).host }.getOrNull() ?: return
+                val imp = Archivio.caricaTutto(this@ScaricaCedoliniActivity).impostazioni
+                if (!imp.accessoAutomatico) return // accesso e scelta li fa l'utente a mano
+                if (host == "login.microsoftonline.com") compilaAccesso(view)
+                else if (host == Uri.parse(imp.portaleCedolini).host && !avvioAutomaticoFatto && albero != null && !inCorso) {
+                    // Dopo l'accesso (anche con Authenticator) sceglie Cedolino o CU come da caselle.
+                    avvioAutomaticoFatto = true
+                    view.postDelayed({ if (!inCorso) avvia() }, 4000)
+                }
             }
         }
         // Se il portale fa partire un download vero e proprio, lo scarico io con gli stessi cookie
@@ -229,6 +242,31 @@ class ScaricaCedoliniActivity : Activity() {
     }
 
     // ---------- comandi ----------
+
+    private var avvioAutomaticoFatto = false
+
+    /**
+     * Pagina di accesso: scrive solo «matricola@dominio» (la matricola è quella delle Impostazioni) e preme Avanti.
+     * Password e Authenticator restano all'utente.
+     */
+    private fun compilaAccesso(view: WebView) {
+        val imp = Archivio.caricaTutto(this).impostazioni
+        val cid = imp.cid.trim()
+        if (cid.isEmpty() || imp.dominioMail.isBlank()) { scrivi("Per l'accesso automatico inserisci matricola (CID) e dominio mail in Impostazioni."); return }
+        val email = org.json.JSONObject.quote("$cid@${imp.dominioMail}")
+        val js = """
+            (function(){
+              var c = document.querySelector('input[type=email], input[name=loginfmt]');
+              if (!c || c.value) return;
+              var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+              set.call(c, $email);
+              c.dispatchEvent(new Event('input', {bubbles:true}));
+              c.dispatchEvent(new Event('change', {bubbles:true}));
+              setTimeout(function(){ var b = document.getElementById('idSIButton9'); if (b) b.click(); }, 400);
+            })();
+        """.trimIndent()
+        view.postDelayed({ view.evaluateJavascript(js, null) }, 800)
+    }
 
     private fun avvia() {
         val a = albero
@@ -396,6 +434,5 @@ class ScaricaCedoliniActivity : Activity() {
     companion object {
         private const val PREFS = "scarico_cedolini"
         private const val RICHIESTA_CARTELLA = 41
-        private const val INDIRIZZO = "https://trenord.sharepoint.com/sites/PeoplePortal/SitePages/DocumentiRetributivi.aspx"
     }
 }

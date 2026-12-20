@@ -43,7 +43,7 @@ object Annuale {
                 servizi = servizi.size,
                 minutiLavoro = servizi.sumOf { Duration.between(it.turno.inizio, it.turno.fine).toMinutes() },
                 minutiCondotta = servizi.sumOf { it.turno.minutiCondotta.toLong() },
-                notturni = servizi.count { RegoleAltarail.contaComeNotturno(it.turno) },
+                notturni = servizi.count { RegoleContratto.contaComeNotturno(it.turno) },
                 rfr = servizi.count { it.rfrDopo },
                 ferie = dati.assenze.count { YearMonth.from(it.data) == mese && it.tipo == TipoAssenza.FERIE },
                 stimaCompetenze = Competenze.stimaMese(dati, mese).totale,
