@@ -5,10 +5,10 @@ import android.net.Uri
 import java.io.File
 
 /**
- * Orario ufficiale Altarail (GTFS) pubblicato da Regione Lombardia sul portale Open Data.
+ * Orario ufficiale AZIENDA (GTFS) pubblicato da Regione Lombardia sul portale Open Data.
  * L'utente scarica lo zip dal portale e lo importa; l'app ne salva un indice compatto.
  */
-object OrarioAltarail {
+object OrarioAzienda {
 
     /** Pagina del dataset sul portale Open Data di Regione Lombardia. */
     const val PAGINA_DATASET = "https://www.dati.lombardia.it/d/3z4k-mxz9"
@@ -16,7 +16,7 @@ object OrarioAltarail {
     const val DOWNLOAD_ZIP = "https://www.dati.lombardia.it/download/3z4k-mxz9/application%2Fzip"
     const val FONTE = "Regione Lombardia – Open Data, orario Azienda in formato GTFS"
 
-    private const val FILE_INDICE = "orario-altarail.idx"
+    private const val FILE_INDICE = "orario-azienda.idx"
     @Volatile private var inMemoria: Orario? = null
 
     private fun fileIndice(ctx: Context) = File(ctx.filesDir, FILE_INDICE)

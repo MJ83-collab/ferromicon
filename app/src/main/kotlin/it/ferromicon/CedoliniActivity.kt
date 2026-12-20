@@ -84,12 +84,12 @@ class CedoliniActivity : Activity() {
         if (!bloccato) mostra()
     }
 
-    /** Prima di aprire il portale Trenord mostra le avvertenze; si prosegue solo con "Ho capito". */
+    /** Prima di aprire il portale AZIENDA mostra le avvertenze; si prosegue solo con "Ho capito". */
     private fun conDisclaimer(prosegui: () -> Unit) {
         AlertDialog.Builder(this)
             .setTitle("Prima di continuare")
             .setMessage(
-                "Il portale Trenord si apre dentro Ferromicon, ma Ferromicon non è un'app Trenord ufficiale.\n\n" +
+                "Il portale AZIENDA si apre dentro Ferromicon, ma Ferromicon non è un'app AZIENDA ufficiale.\n\n" +
                 "• Accedi con il tuo account aziendale. Ferromicon non vede e non salva la tua password.\n" +
                 "• I PDF scaricati restano sul telefono, nella cartella che scegli. Ferromicon non li invia a nessuno.\n" +
                 "• La pagina del portale può cambiare: in quel caso lo scaricamento può smettere di funzionare.\n" +
@@ -99,10 +99,10 @@ class CedoliniActivity : Activity() {
             .show()
     }
 
-    /** Apre nel browser del telefono la pagina Trenord da cui si scaricano i cedolini. */
-    private fun apriSitoTrenord() {
+    /** Apre nel browser del telefono la pagina AZIENDA da cui si scaricano i cedolini. */
+    private fun apriPortale() {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITO_TRENORD)))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Archivio.caricaTutto(this).impostazioni.portaleCedolini.ifBlank { "about:blank" })))
         } catch (e: android.content.ActivityNotFoundException) {
             Toast.makeText(this, "Nessun browser trovato sul telefono", Toast.LENGTH_LONG).show()
         }
@@ -114,7 +114,7 @@ class CedoliniActivity : Activity() {
         contenuto.removeAllViews()
         val dati = Archivio.caricaTutto(this)
 
-        contenuto.addView(testo("Scarica da solo tutti i cedolini e le CU dal portale Trenord in una cartella a tua scelta. " +
+        contenuto.addView(testo("Scarica da solo tutti i cedolini e le CU dal portale AZIENDA in una cartella a tua scelta. " +
             "Fai tu il login; poi l'app fa il resto.", 13f, Stile.secondario))
         contenuto.addView(Button(this).apply {
             text = "Scarica i tuoi cedolini e CU"
@@ -125,7 +125,7 @@ class CedoliniActivity : Activity() {
         contenuto.addView(Button(this).apply {
             text = "Apri il sito nel browser"
             textSize = 12f
-            setOnClickListener { conDisclaimer { apriSitoTrenord() } }
+            setOnClickListener { conDisclaimer { apriPortale() } }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         contenuto.addView(testo("I PDF restano sul telefono: l'app li legge qui, senza inviarli da nessuna parte. " +
             "Con il primo pulsante leggi in un colpo solo tutti i cedolini e le CU di una cartella, " +
@@ -690,6 +690,5 @@ class CedoliniActivity : Activity() {
         private const val RICHIESTA_CARTELLA_PDF = 32
         private const val RICHIESTA_BLOCCO = 33
         private const val RICHIESTA_CSV = 34
-        private const val SITO_TRENORD = "https://trenord.sharepoint.com/"
     }
 }

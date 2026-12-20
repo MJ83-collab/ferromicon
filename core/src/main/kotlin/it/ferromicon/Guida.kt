@@ -46,7 +46,7 @@ object Guida {
                 "(senza tredicesima, quattordicesima, premio, arretrati, rimborsi e indennizzi): sono importi lordi e servono i cedolini già letti.",
             "idoneità inidoneo temporaneo definitivo infortunio visita medica sanitario perdita stipendio cedolini avviso"),
         Voce("Ferie, permessi e festività: cosa dice il contratto", "Agenda › Ferie e permessi; Impostazioni",
-            "Il contratto Trenord (22/6/2012) rimanda al CCNL Attività Ferroviarie per ferie (art. 20), festività e riposi (art. 19) e permessi (art. 31); " +
+            "Il contratto AZIENDA (22/6/2012) rimanda al CCNL Attività Ferroviarie per ferie (art. 20), festività e riposi (art. 19) e permessi (art. 31); " +
                 "cambia solo che il 7 dicembre (S. Ambrogio) sostituisce il 29 giugno. " +
                 "FERIE (CCNL art. 30): 20 giorni su 5 giorni settimanali (24 su 6), 25 (29) oltre 8 anni di servizio. " +
                 "Servono almeno 15 giorni di calendario di fila, di norma tra il 15/6 e il 15/9: l'app ti avvisa se non li hai ancora. " +
@@ -54,12 +54,12 @@ object Guida {
                 "La malattia sospende le ferie, se avvisi e mandi il certificato. Per il personale di turno una giornata di ferie è di 24 ore libere dal servizio, " +
                 "e per riprendere il turno si può spezzare a mezza giornata. " +
                 "PERMESSI EX FESTIVITÀ (art. 29.4): 4 giornate l'anno, non frazionabili; fino a 8 anni di servizio una si può fare a ore (7:36 su 5 giorni, 6:20 su 6). " +
-                "PERMESSI PER ANZIANITÀ (contratto FS art. 14.1, da verificare per Trenord): 3 giornate se in forza all'1/8/2003; altrimenti 1 dall'8° anno, 2 dal 10°, 3 dal 12° " +
+                "PERMESSI PER ANZIANITÀ (contratto FS art. 14.1, da verificare per AZIENDA): 3 giornate se in forza all'1/8/2003; altrimenti 1 dall'8° anno, 2 dal 10°, 3 dal 12° " +
                 "(metà se l'anzianità si compie nel secondo semestre). L'app li calcola dalla data di assunzione; se scrivi un numero in Impostazioni vale il tuo. " +
                 "PERMESSI RETRIBUILI (art. 42, non scalano le ferie): lutto 3 giorni per ogni decesso di coniuge, convivente o parente fino al 2° grado; " +
                 "grave infermità documentata degli stessi familiari 3 giorni l'anno; matrimonio o unione civile 15 giorni di calendario di fila, con preavviso di 15 giorni. " +
                 "Donazione di sangue (art. 43): giornata intera retribuita, preavviso 48 ore. Si segnano come tipi di assenza in agenda. " +
-                "RIPOSI (Trenord art. 17.6): 52 giornate di riposo e 52 giornate libere dal servizio l'anno, riposo minimo settimanale 62 ore consecutive con 2 giornate solari complete.",
+                "RIPOSI (AZIENDA art. 17.6): 52 giornate di riposo e 52 giornate libere dal servizio l'anno, riposo minimo settimanale 62 ore consecutive con 2 giornate solari complete.",
             "ferie permessi festività contratto ccnl lutto matrimonio grave infermità donazione sangue anzianità 30 settembre quindici giorni continuativi"),
         Voce("Recupero delle festività: scadenze e riposi", "Agenda › Festività",
             "Festa che cade nel tuo turno programmato (art. 29.2.2): riposo entro 30 giorni, che puoi prorogare con richiesta scritta fatta entro i 30; " +

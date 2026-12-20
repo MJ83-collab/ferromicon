@@ -15,7 +15,7 @@ object ElencoFuoriNorma {
         }
         for (s in strisce) appendLine(listOf("Striscia lavorativa", "Fuori norma", s.turno, s.profilo, "${s.agente.nome} (CID ${s.agente.cid})",
             "${s.dal} - ${s.al}", "", "${s.giorni} giorni di fila", "",
-            "Oltre ${NormeCalendario.MAX_LAVORO} giornate di lavoro tra due riposi (D.Lgs. 66/2003 art. 9; Altarail art. 17.6.2)").joinToString(";") { c(it) })
+            "Oltre ${NormeCalendario.MAX_LAVORO} giornate di lavoro tra due riposi (D.Lgs. 66/2003 art. 9; AZIENDA art. 17.6.2)").joinToString(";") { c(it) })
         if (strisce.isEmpty() && giornate.isEmpty()) appendLine(c("Nessun fuori norma trovato."))
     }
 }

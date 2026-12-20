@@ -27,7 +27,7 @@ Novità della versione 0.0.74
 • Perdita stipendiale: nel grafico a barre ogni mese ha anche la barra del netto (azzurra) accanto alla paga ordinaria lorda (gialla) e alla perdita (rossa), con la legenda dei colori.
 
 ## 0.0.65 (versionCode 65)
-• Agenda: nei giorni in cui sei in ufficio (inidoneo temporaneo o definitivo) il riquadro «Fine giornata» con l'arrivo reale del treno e la ricerca su Trenord non compare più.
+• Agenda: nei giorni in cui sei in ufficio (inidoneo temporaneo o definitivo) il riquadro «Fine giornata» con l'arrivo reale del treno e la ricerca su AZIENDA non compare più.
 
 ## 0.0.64 (versionCode 64)
 • Perdita stipendiale: due grafici (barre con la perdita rispetto alla media da idoneo, e linea della paga ordinaria). Nuovo «Rapporto di tutti i cedolini», anche di anni diversi: grafico, totali per anno, tabella mese per mese e voci principali (scorta, notturno, straordinario, indennità).
@@ -48,7 +48,7 @@ Novità della versione 0.0.74
 • Pulizia: tolti dall'app i riferimenti a date personali usati per una correzione una tantum. Nessun cambiamento per te.
 
 ## 0.0.58 (versionCode 58)
-• Contratto: nuovi permessi retribuiti in agenda (lutto 3 giorni, grave infermità 3 giorni l'anno, matrimonio 15 giorni, donazione di sangue), che non scalano le ferie. I permessi per anzianità si calcolano dalla data di assunzione (da verificare per Trenord sul cedolino; se scrivi un numero in Impostazioni vale il tuo). Recupero festività: accanto alla scadenza a 90 giorni compare quella a 30 giorni per la festa nel turno programmato. Ferie: avviso se non hai ancora 15 giorni di calendario di fila tra il 15 giugno e il 15 settembre. Nuova scheda in Guida con ferie, permessi e festività secondo il contratto.
+• Contratto: nuovi permessi retribuiti in agenda (lutto 3 giorni, grave infermità 3 giorni l'anno, matrimonio 15 giorni, donazione di sangue), che non scalano le ferie. I permessi per anzianità si calcolano dalla data di assunzione (da verificare per AZIENDA sul cedolino; se scrivi un numero in Impostazioni vale il tuo). Recupero festività: accanto alla scadenza a 90 giorni compare quella a 30 giorni per la festa nel turno programmato. Ferie: avviso se non hai ancora 15 giorni di calendario di fila tra il 15 giugno e il 15 settembre. Nuova scheda in Guida con ferie, permessi e festività secondo il contratto.
 
 ## 0.0.57 (versionCode 57)
 • Idoneità: ora l'app distingue idoneo, inidoneo temporaneo (resti capotreno, lavori in ufficio 08:15-16:21, paga fissa senza le voci dei turni), inidoneo definitivo (ufficio/staff, resti B1 senza indennità da capotreno) e infortunio in agenda. Prossima visita al sanitario in Impostazioni, con avviso una settimana prima e il giorno prima. Strumenti › Perdita stipendiale: quanto perdi ogni mese rispetto alla media degli ultimi 12 cedolini da idoneo. Nel menu laterale, accanto a Ferromicon, compaiono versione e "by Marco Jannino".
@@ -76,7 +76,7 @@ Novità della versione 0.0.74
 • Tratte: un treno conta per una tratta solo dal suo numero (non più da partenza e arrivo). Per ogni tratta si impostano i numeri dei treni: esatti, intervalli o serie (es. 24xxx). Treni con numero non elencato non contano.
 
 ## 0.0.49 (versionCode 49)
-• Abilitazioni › Tratte (capotreno e macchinista): si perde dopo 365 giorni senza fare la tratta, il conteggio riparte quando la rifai. Elenco dai quadri dell'orario Trenord, stazioni modificabili, tratte personalizzate.
+• Abilitazioni › Tratte (capotreno e macchinista): si perde dopo 365 giorni senza fare la tratta, il conteggio riparte quando la rifai. Elenco dai quadri dell'orario AZIENDA, stazioni modificabili, tratte personalizzate.
 • Confronto tra tratte fatte (agenda) e turno scaricato: avvisa se il turno non prevede la tratta prima della scadenza.
 • Patente B1 (macchinista): data di scadenza, aggiornabile dopo il rinnovo.
 • Avvisi 2 mesi, 1 mese e 1 settimana prima della scadenza di patente e tratte.

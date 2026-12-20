@@ -1,10 +1,14 @@
 # Ferromicon
 
-Il "libro delle regole" del ferroviere: agenda dei turni e controlli contrattuali per il personale mobile Altarail (macchinista e capo treno), per Android, in Kotlin.
+App Android (Kotlin) per organizzare turni, ferie, riposi e controlli sulle regole di lavoro del personale ferroviario mobile.
 
-Versione **0.0.6** (versionCode 6) · app non ufficiale, non collegata a Altarail né ad altre app. Funziona solo sul telefono: niente account, niente cloud. L'app si collega a internet solo per cercare le nuove versioni su GitHub (si può disattivare dagli Strumenti → Aggiornamenti); l'orario dei treni si scarica dal portale di Regione Lombardia con il browser e poi si importa.
+**Progetto personale, sperimentale e non ufficiale.** Non è collegata, approvata né sostenuta da nessuna azienda. I calcoli sono stime di aiuto e **possono contenere errori**: verifica sempre le fonti ufficiali (turno assegnato, comunicazioni aziendali, cedolino, contratto).
 
-Icona: tomo antico in pelle con fregi dorati e una ruota ferroviaria.
+**Dati e privacy:** tutto resta sul telefono. Niente account, niente cloud. L'app si collega a internet solo per cercare nuove versioni su GitHub (si disattiva da Strumenti › Aggiornamenti) e, se lo chiedi tu, per aprire il portale della tua azienda. Nome azienda, indirizzo del portale e dominio della mail li scrivi tu in Impostazioni. Password e Authenticator non vengono mai memorizzati né compilati dall'app.
+
+**Documenti aziendali:** il repository non contiene moduli, circolari o testi riservati di nessuna azienda. Chi li usa li aggiunge dal proprio telefono.
+
+Licenza: MIT (vedi `LICENSE`). Autore: Marco Jannino.
 
 ## Requisiti
 
@@ -13,7 +17,7 @@ Icona: tomo antico in pelle con fregi dorati e una ruota ferroviaria.
 
 ## Funzioni principali
 
-- Agenda mensile con servizi e assenze, controlli sulle regole Altarail (durata, riposi, condotta, notturno, refezione) e stima delle competenze.
+- Agenda mensile con servizi e assenze, controlli sulle regole AZIENDA (durata, riposi, condotta, notturno, refezione) e stima delle competenze.
 - **Recupero festivi** con scadenza a 90 giorni, **perimetri di residenza** per le ore fuori residenza, **riepilogo completo** del mese e del giorno, **dormite** e profilo orario personalizzabile.
 - Tema chiaro/scuro e due widget per la schermata iniziale (prossimo servizio, il mio mese).
 - **Profilo iniziale** (macchinista o capotreno) e **CID personale**: limiti, condotta o scorta e calendario si adattano a chi usa l'app.
@@ -55,15 +59,15 @@ In alternativa: apri la cartella con Android Studio e premi *Run*. Al primo avvi
 
 **Agenda**
 - Mese con **calendario a griglia** colorato (servizio, violazioni, ferie, riposi, altre assenze), **prossimo servizio** in cima, riepilogo, controlli, elenco delle voci.
-- Servizi con **righe treno e attività**: numero, stazioni, orari previsti e **reali**, tipo (condotta, scorta, in vettura, altro). Condotta e condotta continuativa si calcolano dalle righe, con le soste sotto 15' che non interrompono il tratto (Altarail art. 17.7.1). Il ritardo dell'ultimo treno sposta la fine effettiva e i controlli vengono ripetuti sugli orari reali.
+- Servizi con **righe treno e attività**: numero, stazioni, orari previsti e **reali**, tipo (condotta, scorta, in vettura, altro). Condotta e condotta continuativa si calcolano dalle righe, con le soste sotto 15' che non interrompono il tratto (AZIENDA art. 17.7.1). Il ritardo dell'ultimo treno sposta la fine effettiva e i controlli vengono ripetuti sugli orari reali.
 - **Materiale rotabile** e **collega di equipaggio** per ogni servizio.
 - **Servizi preferiti** (anche con le righe treno), **duplicazione** al giorno o alla settimana dopo, **generatore di turni ciclici**, **importazione da testo** incollato. I servizi già presenti con gli stessi orari non vengono duplicati.
 - Assenze e riposi: riposo settimanale, giornata di riposo, recupero festività, ferie, permessi, disponibilità, malattia.
 - **Cestino**: ciò che elimini resta recuperabile per 30 giorni, con **annullamento** immediato.
 - **Rubrica stazioni** con sigla, telefono (chiamata con un tocco) e note; i nomi vengono suggeriti nelle righe treno.
-- **Orario ufficiale Altarail** (Regione Lombardia, Open Data, formato GTFS): dal menu *Orario Altarail* si apre il portale per scaricare lo zip e lo si importa. Nella riga treno, *Cerca il treno nell'orario* trova il treno per numero nel giorno del servizio (o in quello dopo, per i treni dopo mezzanotte), fa scegliere salita e discesa e compila stazioni e orari. Le stazioni dell'orario si possono aggiungere alla rubrica e vengono suggerite. L'app avvisa quando l'orario importato è scaduto. I dati non sono inclusi nell'app: vanno importati.
+- **Orario ufficiale AZIENDA** (Regione Lombardia, Open Data, formato GTFS): dal menu *Orario AZIENDA* si apre il portale per scaricare lo zip e lo si importa. Nella riga treno, *Cerca il treno nell'orario* trova il treno per numero nel giorno del servizio (o in quello dopo, per i treni dopo mezzanotte), fa scegliere salita e discesa e compila stazioni e orari. Le stazioni dell'orario si possono aggiungere alla rubrica e vengono suggerite. L'app avvisa quando l'orario importato è scaduto. I dati non sono inclusi nell'app: vanno importati.
 
-**Controlli** (contratto Altarail 2012 con l'adeguamento al CCNL 2012, CCNL Mobilità/AF 22/05/2025)
+**Controlli** (contratto AZIENDA 2012 con l'adeguamento al CCNL 2012, CCNL Mobilità/AF 22/05/2025)
 - Prestazione massima diurna e notturna, prolungamento a 10 h una volta tra due riposi settimanali, condotta giornaliera e continuativa, refezione e pause.
 - Riposo giornaliero in residenza (11 h; 14 h dopo un servizio terminato tra 00:01 e 01:00, per macchinista e capo treno; 16 h dopo un notturno, 14 h nei turni a zeta), riposo fuori residenza, riposo settimanale (62 h e 2 giornate), con **ora minima di ripresa** per ogni servizio.
 - Limiti tra due riposi settimanali, mensili (11 notturni, 5 o 4 RFR, 44 h settimanali, monte ore = giorni × 38 / 7) e annui (79 notturni, 320 h).
@@ -87,7 +91,7 @@ Il salvataggio JSON (in `app/`) usa `org.json` di Android e non rientra nei test
 
 ## Cosa resta da verificare
 
-- **Interpretazioni dell'app** (segnalate anche nel codice): frazioni d'ora degli incentivi calcolate al minuto; 25 giorni di ferie dall'anno in cui si compiono 8 anni; un intervallo di almeno 48 h tra due servizi trattato come riposo settimanale; regola Altarail prevalente sul CCNL per gli orari (CCNL art. 4.7).
+- **Interpretazioni dell'app** (segnalate anche nel codice): frazioni d'ora degli incentivi calcolate al minuto; 25 giorni di ferie dall'anno in cui si compiono 8 anni; un intervallo di almeno 48 h tra due servizi trattato come riposo settimanale; regola AZIENDA prevalente sul CCNL per gli orari (CCNL art. 4.7).
 - **Orario GTFS non provato con il file vero**: il sandbox di sviluppo non raggiunge il portale; la lettura è provata con un file di prova nello stesso formato.
 - **Non presenti:** orari *reali* (ritardi) scaricati da internet (vanno inseriti a mano), import dai portali aziendali, sincronizzazione cloud, tempi accessori per materiale, trasferta, premio di risultato annuale.
 - Il CCNL scade il 31/12/2026: i valori del 2027 andranno aggiornati.

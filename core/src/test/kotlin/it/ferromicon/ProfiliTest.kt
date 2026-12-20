@@ -15,7 +15,7 @@ class ProfiliTest {
     private fun turno(p: Profilo, dal: String, al: String) =
         Turno(LocalDateTime.parse(dal), LocalDateTime.parse(al), p)
 
-    private fun esiti(t: Turno) = RegoleAltarail.verificaTurno(t)
+    private fun esiti(t: Turno) = RegoleContratto.verificaTurno(t)
 
     private fun gravita(t: Turno, g: Gravita) = esiti(t).any { it.gravita == g }
 

@@ -8,8 +8,8 @@ import org.junit.Test
 import java.time.LocalDate
 
 class AbilitazioniTest {
-    private val varese = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("165") }.copy(treni = listOf("24xxx"))
-    private val saronno = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("166") }.copy(treni = listOf("25000-25999"))
+    private val varese = Abilitazioni.TRATTE_RETE.first { it.nome.startsWith("165") }.copy(treni = listOf("24xxx"))
+    private val saronno = Abilitazioni.TRATTE_RETE.first { it.nome.startsWith("166") }.copy(treni = listOf("25000-25999"))
     private val g = LocalDate.of(2027, 3, 10)
     private fun riga(da: String, a: String, tipo: TipoRiga = TipoRiga.SCORTA, n: String = "24101") =
         RigaTreno(n, da, a, g.atTime(8, 0), g.atTime(9, 0), tipo)
@@ -18,7 +18,7 @@ class AbilitazioniTest {
 
     @Test fun catalogoLetto() {
         assertEquals(listOf("Porto Ceresio", "Varese", "Gallarate", "Milano"), varese.stazioni)
-        assertTrue(Abilitazioni.TRATTE_TRENORD.size > 50)
+        assertTrue(Abilitazioni.TRATTE_RETE.size > 50)
     }
 
     @Test fun contaLaLineaDalNumero() {
@@ -81,8 +81,8 @@ class AbilitazioniTest {
     }
 
     @Test fun fermateRealiDistinguonoLaLinea() {
-        val l165 = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("165") }
-        val l166 = Abilitazioni.TRATTE_TRENORD.first { it.nome.startsWith("166") }
+        val l165 = Abilitazioni.TRATTE_RETE.first { it.nome.startsWith("165") }
+        val l166 = Abilitazioni.TRATTE_RETE.first { it.nome.startsWith("166") }
         val viaGallarate = listOf("VARESE", "GAZZADA", "CASTRONNO", "ALBIZZATE", "GALLARATE", "BUSTO ARSIZIO", "RHO", "MILANO PORTA GARIBALDI")
         val viaSaronno = listOf("VARESE NORD", "MALNATE", "TRADATE", "SARONNO", "MILANO BOVISA", "MILANO CADORNA")
         val r = RigaTreno("1", "Varese", "Milano P.ta Garibaldi", g.atTime(8, 0), g.atTime(9, 0), TipoRiga.SCORTA)

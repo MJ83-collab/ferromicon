@@ -75,7 +75,7 @@ class ServizioActivity : Activity() {
         val prefs = getPreferences(MODE_PRIVATE)
         val archivio = Archivio.caricaTutto(this)
         nomiStazioni = (archivio.stazioni.flatMap { listOf(it.nome, it.sigla) } +
-            (OrarioAltarail.carica(this)?.stazioni ?: emptyList())).filter { it.isNotBlank() }.distinct()
+            (OrarioAzienda.carica(this)?.stazioni ?: emptyList())).filter { it.isNotBlank() }.distinct()
 
         intent.getStringExtra(EXTRA_DATA)?.let { runCatching { data = LocalDate.parse(it) } }
         val id = intent.getLongExtra(EXTRA_ID, -1L)
@@ -487,7 +487,7 @@ class ServizioActivity : Activity() {
      * treni dopo mezzanotte), poi fa scegliere la stazione di salita e quella di discesa.
      */
     private fun cercaNellOrario(numero: String, usa: (RigaTreno) -> Unit) {
-        val orario = OrarioAltarail.carica(this)
+        val orario = OrarioAzienda.carica(this)
         if (orario == null) {
             AlertDialog.Builder(this)
                 .setMessage("Nessun orario importato. Dal menu principale scegli \"Orario Azienda (Regione " +

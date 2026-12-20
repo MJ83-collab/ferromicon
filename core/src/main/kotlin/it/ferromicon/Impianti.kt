@@ -1,6 +1,6 @@
 package it.ferromicon
 
-/** Impianti del personale mobile Trenord, ricavati dai turni PdC (dic. 2026) e PdA (ott. 2026). */
+/** Impianti del personale mobile AZIENDA, ricavati dai turni PdC (dic. 2026) e PdA (ott. 2026). */
 object Impianti {
     val tutti: List<String> = listOf(
         "Alessandria", "Arona", "Bergamo", "Brescia", "Colico", "Como RFI", "Cremona", "Domodossola",

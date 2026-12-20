@@ -19,8 +19,8 @@ object Abilitazioni {
 
     private fun t(nome: String) = Tratta(nome, nome.substringAfter(' ').split('-').map { it.trim() }.filter { it.isNotEmpty() })
 
-    /** Tratte dei quadri dell'orario Trenord (pagina "Orario ferroviario"); l'utente può cambiarle o aggiungerne. */
-    val TRATTE_TRENORD: List<Tratta> = listOf(
+    /** Tratte dei quadri dell'orario AZIENDA (pagina "Orario ferroviario"); l'utente può cambiarle o aggiungerne. */
+    val TRATTE_RETE: List<Tratta> = listOf(
         "11 Torino-Novara-Milano", "12 Milano-Treviglio-Brescia-Verona", "26 Genova-Voghera-Pavia-Milano",
         "27 Milano-Como-Chiasso", "40 Domodossola-Arona-Gallarate-Milano", "45 Milano-Lodi-Piacenza-Bologna",
         "50 Brennero-Verona-Bologna", "133 Arona-Novara", "134 Laveno-Sesto Calende", "136 Novara-Mortara-Alessandria",
@@ -142,7 +142,7 @@ object Abilitazioni {
 
     /** Tratta con quel nome: quella modificata dall'utente, altrimenti quella del catalogo, altrimenti senza stazioni. */
     fun tratta(imp: Impostazioni, nome: String): Tratta =
-        imp.tratte.firstOrNull { it.nome == nome } ?: TRATTE_TRENORD.firstOrNull { it.nome == nome } ?: Tratta(nome, emptyList())
+        imp.tratte.firstOrNull { it.nome == nome } ?: TRATTE_RETE.firstOrNull { it.nome == nome } ?: Tratta(nome, emptyList())
 
     /** Tratte per cui l'utente è abilitato. */
     fun scelte(imp: Impostazioni): List<Tratta> = imp.abilitazioniLinee.map { tratta(imp, it) }

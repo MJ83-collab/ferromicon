@@ -207,7 +207,7 @@ class BenvenutoActivity : Activity() {
 
         private const val AVVISO =
             "Ferromicon è un progetto personale, sperimentale e non ufficiale. Non è affiliata, approvata né " +
-                "collegata a Trenord, Altarail o ad altre aziende.\n\n" +
+                "collegata a nessuna azienda.\n\n" +
                 "Turni, orari, ore, ferie, permessi, paghe, widget e avvisi mostrati dall'app sono calcoli e stime " +
                 "di aiuto. Possono contenere errori, ritardi o dati non aggiornati.\n\n" +
                 "Verifica sempre le fonti ufficiali: turno assegnato, comunicazioni aziendali, cedolino, " +

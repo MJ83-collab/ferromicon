@@ -87,7 +87,7 @@ class WidgetProssimo : AppWidgetProvider() {
                 "Durata ${minuti / 60} h ${"%02d".format(minuti % 60)}'" +
                     (if (treni.isEmpty()) "" else " · treni ${treni.joinToString(", ")}")
             )
-            val ripresa = RegoleAltarail.ripresaMinima(t, prossimo.rfrDopo)
+            val ripresa = RegoleContratto.ripresaMinima(t, prossimo.rfrDopo)
             v.setTextViewText(R.id.w_nota, "Dopo: riposo fino alle ${ora.format(ripresa)} del ${DateTimeFormatter.ofPattern("d/M").format(ripresa)}")
         }
         apriApp(ctx, v)

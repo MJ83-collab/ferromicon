@@ -243,6 +243,26 @@ class ImpostazioniActivity : Activity() {
             if (Statistiche.cidBloccato(this) != null) " Bloccato: si cambia solo reinstallando l'app." else ""))
         col.addView(cidCampo)
 
+        fun campoTesto(valore: String, suggerimento: String) = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            hint = suggerimento; setText(valore)
+        }
+        val aziendaCampo = campoTesto(imp.nomeAzienda, "Nome della tua azienda")
+        col.addView(etichetta("La mia azienda"))
+        col.addView(nota("Il nome che l'app mostra al posto di AZIENDA. L'app non è collegata a nessuna azienda."))
+        col.addView(aziendaCampo)
+        val portaleCampo = campoTesto(imp.portaleCedolini, "https://… (portale dei cedolini)")
+        col.addView(etichetta("Indirizzo del portale cedolini"))
+        col.addView(nota("Lo scrivi tu: l'app lo apre per scaricare cedolini e CU. Resti tu a fare l'accesso."))
+        col.addView(portaleCampo)
+        val dominioCampo = campoTesto(imp.dominioMail, "esempio.it")
+        col.addView(etichetta("Dominio della mail di accesso"))
+        col.addView(nota("Per l'accesso automatico: l'app scrive matricola@dominio e preme Avanti. Password e Authenticator restano a te."))
+        col.addView(dominioCampo)
+        val treniCampo = campoTesto(imp.paginaTreni, "https://… (treni in tempo reale)")
+        col.addView(etichetta("Pagina dei treni in tempo reale"))
+        col.addView(treniCampo)
+
         val btnAssunzione = Button(this)
         fun aggiornaAssunzione() {
             btnAssunzione.text = assunzione?.let { fmt.format(it) } ?: "Non impostata"
@@ -287,7 +307,7 @@ class ImpostazioniActivity : Activity() {
 
         val permessi = numero(imp.permessiAggiuntivi)
         col.addView(etichetta("Permessi retribuiti aggiuntivi nell'anno"))
-        col.addView(nota("Da 1 a 3 per il personale ex FS (Altarail art. 20). Lascia 0 se non ne hai."))
+        col.addView(nota("Da 1 a 3 per il personale ex FS (AZIENDA art. 20). Lascia 0 se non ne hai."))
         col.addView(permessi)
 
         val accPartenza = numero(imp.accessorioPartenzaMinuti)
@@ -387,7 +407,7 @@ class ImpostazioniActivity : Activity() {
 
         val profiloOrario = Spinner(this).apply {
             adapter = ArrayAdapter(this@ImpostazioniActivity, android.R.layout.simple_spinner_dropdown_item,
-                listOf("Contratto Altarail (limiti standard)", "Personalizzato"))
+                listOf("Contratto AZIENDA (limiti standard)", "Personalizzato"))
             setSelection(if (imp.limitiOrario == null) 0 else 1)
         }
         val diurno = EditText(this).apply {
@@ -401,7 +421,7 @@ class ImpostazioniActivity : Activity() {
             setText(minutiAOre(imp.limitiOrario?.notturnoMinuti ?: 420))
         }
         col.addView(etichetta("Profilo orario"))
-        col.addView(nota("Il contratto Altarail prevede 8 h 30' (macchina) o 10 h (bordo) di giorno, 7 h o 8 h di notte. " +
+        col.addView(nota("Il contratto AZIENDA prevede 8 h 30' (macchina) o 10 h (bordo) di giorno, 7 h o 8 h di notte. " +
             "Con il profilo personalizzato i controlli di durata usano i tuoi limiti, uguali per tutti i servizi."))
         col.addView(profiloOrario); col.addView(diurno); col.addView(notturno)
 
@@ -437,6 +457,10 @@ class ImpostazioniActivity : Activity() {
                     prossimaVisita = visita,
                     impianto = if (impiantoScelto.selectedItemPosition == 0) "" else Impianti.tutti[impiantoScelto.selectedItemPosition - 1],
                     cid = cidCampo.text.toString().trim(),
+                    nomeAzienda = aziendaCampo.text.toString().trim().ifBlank { "AZIENDA" },
+                    portaleCedolini = portaleCampo.text.toString().trim(),
+                    dominioMail = dominioCampo.text.toString().trim().removePrefix("@"),
+                    paginaTreni = treniCampo.text.toString().trim(),
                     nome = nomeCampo.text.toString().trim(),
                     dataAssunzione = assunzione,
                     livello = livello.selectedItemPosition.let { if (it == 0) null else Livello.values()[it - 1] },

@@ -1,7 +1,7 @@
 package it.ferromicon
 
 /**
- * Premio biglietti del capotreno (voci Trenord 1A28, 1A86, 1A87, 1A99).
+ * Premio biglietti del capotreno (voci AZIENDA 1A28, 1A86, 1A87, 1A99).
  * Stima indicativa: gli importi del mese vanno inseriti a mano, l'app non li legge dai sistemi aziendali.
  */
 object PremioBiglietti {

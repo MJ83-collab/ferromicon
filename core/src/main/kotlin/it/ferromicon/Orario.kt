@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /*
- * Orario ufficiale Altarail in formato GTFS, pubblicato da Regione Lombardia sul portale
+ * Orario ufficiale AZIENDA in formato GTFS, pubblicato da Regione Lombardia sul portale
  * Open Data (dati.lombardia.it). Il file non è incluso nell'app: lo importa l'utente.
  *
  * Dallo zip GTFS si costruisce un indice compatto in testo, salvato nell'app, con:

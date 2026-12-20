@@ -71,7 +71,7 @@ object Ferie {
         Math.round(4 * mesiNellAnno(imp.dataAssunzione, anno) / 12.0).toInt()
 
     /**
-     * Permessi annui per anzianità (contratto aziendale FS 22/5/2025, art. 14.1, da verificare per Trenord):
+     * Permessi annui per anzianità (contratto aziendale FS 22/5/2025, art. 14.1, da verificare per AZIENDA):
      * 3 giornate se già in forza all'1/8/2003; altrimenti 1 dal compimento dell'8° anno di servizio,
      * 2 dal 10°, 3 dal 12°. Nell'anno in cui si compie l'anzianità valgono per intero se il compimento è nel
      * 1° semestre, a metà se nel 2°. Ritorna giornate (può finire con 0,5).
@@ -171,7 +171,7 @@ object Ferie {
         val anz = permessiAnzianita(imp.dataAssunzione, anno)
         if (imp.permessiAggiuntivi == 0 && anz > 0)
             note += "Permessi per anzianità: ${if (anz % 1.0 == 0.0) anz.toInt().toString() else "%.1f".format(anz)} giornate " +
-                "(contratto FS art. 14.1: da verificare per Trenord sul cedolino). Se non valgono per te, mettili a 0 in Impostazioni."
+                "(contratto FS art. 14.1: da verificare per AZIENDA sul cedolino). Se non valgono per te, mettili a 0 in Impostazioni."
         val oggi = LocalDate.now()
         if (anno == oggi.year && !oggi.isAfter(LocalDate.of(anno, Month.SEPTEMBER, 15)) && imp.profiloIl(oggi) != Profilo.UFFICIO) {
             val c = ferieContinuative(dati.assenze, anno)

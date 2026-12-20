@@ -1,7 +1,7 @@
 # Novità
 
 ## 0.0.80 (versionCode 80)
-- Scarica cedolini e CU: l'app scrive da sola «matricola@trenord.it» (dalla matricola in Impostazioni) e preme Avanti. Password e Authenticator restano a te. Dopo l'accesso sceglie Cedolino o CU secondo le caselle.
+- Scarica cedolini e CU: l'app scrive da sola «matricola@dominio» (dalla matricola in Impostazioni) e preme Avanti. Password e Authenticator restano a te. Dopo l'accesso sceglie Cedolino o CU secondo le caselle.
 
 ## 0.0.79 (versionCode 79)
 - Diario: pulsante «Togli le A dalle giornate d'ufficio» per sostituire le «altra assenza» già in agenda con l'orario d'ufficio 8:15–16:21, o con il reale se c'è una timbratura.
@@ -14,7 +14,7 @@
 - Vademecum: tolti i nomi degli autori.
 
 ## 0.0.76 (versionCode 76)
-- Scritta «AZIENDA» al posto di Trenord nella ricerca treno.
+- Scritta «AZIENDA» al posto di AZIENDA nella ricerca treno.
 - Home: casella «Cerca» al posto di «Verifica e aggiorna»; cerca in Guida e Vademecum.
 - Vademecum: aggiunta la normativa orario e moduli M40/M229. Possono esserci errori: verifica sempre le fonti.
 
@@ -50,7 +50,7 @@
 - Perdita stipendiale: nel grafico a barre ogni mese ha anche la barra del netto (azzurra) accanto alla paga ordinaria lorda (gialla) e alla perdita (rossa), con la legenda dei colori.
 
 ## 0.0.65 (versionCode 65)
-- Agenda: nei giorni in cui sei in ufficio (inidoneo temporaneo o definitivo) il riquadro «Fine giornata» con l'arrivo reale del treno e la ricerca su Trenord non compare più.
+- Agenda: nei giorni in cui sei in ufficio (inidoneo temporaneo o definitivo) il riquadro «Fine giornata» con l'arrivo reale del treno e la ricerca su AZIENDA non compare più.
 
 ## 0.0.64 (versionCode 64)
 - Perdita stipendiale: due grafici (barre con la perdita rispetto alla media da idoneo, e linea della paga ordinaria). Nuovo «Rapporto di tutti i cedolini», anche di anni diversi: grafico, totali per anno, tabella mese per mese e voci principali (scorta, notturno, straordinario, indennità).
@@ -71,7 +71,7 @@
 - Pulizia: tolti dall'app i riferimenti a date personali usati per una correzione una tantum. Nessun cambiamento per te.
 
 ## 0.0.58 (versionCode 58)
-- Contratto: nuovi permessi retribuiti in agenda (lutto 3 giorni, grave infermità 3 giorni l'anno, matrimonio 15 giorni, donazione di sangue), che non scalano le ferie. I permessi per anzianità si calcolano dalla data di assunzione (da verificare per Trenord sul cedolino; se scrivi un numero in Impostazioni vale il tuo). Recupero festività: accanto alla scadenza a 90 giorni compare quella a 30 giorni per la festa nel turno programmato. Ferie: avviso se non hai ancora 15 giorni di calendario di fila tra il 15 giugno e il 15 settembre. Nuova scheda in Guida con ferie, permessi e festività secondo il contratto.
+- Contratto: nuovi permessi retribuiti in agenda (lutto 3 giorni, grave infermità 3 giorni l'anno, matrimonio 15 giorni, donazione di sangue), che non scalano le ferie. I permessi per anzianità si calcolano dalla data di assunzione (da verificare per AZIENDA sul cedolino; se scrivi un numero in Impostazioni vale il tuo). Recupero festività: accanto alla scadenza a 90 giorni compare quella a 30 giorni per la festa nel turno programmato. Ferie: avviso se non hai ancora 15 giorni di calendario di fila tra il 15 giugno e il 15 settembre. Nuova scheda in Guida con ferie, permessi e festività secondo il contratto.
 
 ## 0.0.57 (versionCode 57)
 - Idoneità: ora l'app distingue idoneo, inidoneo temporaneo (resti capotreno, lavori in ufficio 08:15-16:21, paga fissa senza le voci dei turni), inidoneo definitivo (ufficio/staff, resti B1 senza indennità da capotreno) e infortunio in agenda. Prossima visita al sanitario in Impostazioni, con avviso una settimana prima e il giorno prima. Strumenti › Perdita stipendiale: quanto perdi ogni mese rispetto alla media degli ultimi 12 cedolini da idoneo. Nel menu laterale, accanto a Ferromicon, compaiono versione e "by Marco Jannino".
@@ -99,7 +99,7 @@
 - Tratte: un treno conta per una tratta solo dal suo numero (non più da partenza e arrivo). Per ogni tratta si impostano i numeri dei treni: esatti, intervalli o serie (es. 24xxx). Treni con numero non elencato non contano.
 
 ## 0.0.49 (versionCode 49)
-- Abilitazioni › Tratte (capotreno e macchinista): si perde dopo 365 giorni senza fare la tratta, il conteggio riparte quando la rifai. Elenco dai quadri dell'orario Trenord, stazioni modificabili, tratte personalizzate.
+- Abilitazioni › Tratte (capotreno e macchinista): si perde dopo 365 giorni senza fare la tratta, il conteggio riparte quando la rifai. Elenco dai quadri dell'orario AZIENDA, stazioni modificabili, tratte personalizzate.
 - Confronto tra tratte fatte (agenda) e turno scaricato: avvisa se il turno non prevede la tratta prima della scadenza.
 - Patente B1 (macchinista): data di scadenza, aggiornabile dopo il rinnovo.
 - Avvisi 2 mesi, 1 mese e 1 settimana prima della scadenza di patente e tratte.
@@ -195,18 +195,18 @@
 - Scaricatore: avviso a schermo per tenere app e schermo accesi fino a "Finito".
 
 ## 0.0.33 (versionCode 33)
-- Cedolini: il pulsante che apre il sito Trenord ora si chiama "Scarica i tuoi cedolini e CU", con un testo che spiega la differenza con lo scaricamento automatico.
+- Cedolini: il pulsante che apre il sito AZIENDA ora si chiama "Scarica i tuoi cedolini e CU", con un testo che spiega la differenza con lo scaricamento automatico.
 - Scarica tutto in una cartella: prima di dire "Non trovo i pulsanti" aspetta fino a 20 secondi che la pagina sia pronta; se non li trova, nel registro compaiono pagina, titolo e pulsanti visibili.
 
 ## 0.0.32 (versionCode 32)
 - Scarica cedolini: la tastiera non copre più il campo di accesso del portale; i comandi si possono nascondere.
 
 ## 0.0.31 (versionCode 31)
-- Cedolini: prima di aprire il portale Trenord compaiono le avvertenze (account aziendale, dove restano i PDF, pagina che può cambiare).
+- Cedolini: prima di aprire il portale AZIENDA compaiono le avvertenze (account aziendale, dove restano i PDF, pagina che può cambiare).
 - Cedolini: "Scarica tutto in una cartella" ora permette di scegliere il periodo (dal mese/anno al mese/anno). Di default scarica tutto.
 
 ## 0.0.29 (versionCode 29)
-- Cedolini: pulsante "Scarica cedolini dal sito Trenord" che apre il portale nel browser.
+- Cedolini: pulsante "Scarica cedolini dal sito AZIENDA" che apre il portale nel browser.
 - Cedolini: "Scarica tutto in una cartella". Fai il login (account aziendale e Authenticator) nella finestra del portale, scegli la cartella e l'app scarica cedolini e CU in anno/mese, saltando quelli già presenti; poi si caricano nel lettore.
 - Schermata principale: riga con la versione installata; toccandola si cercano gli aggiornamenti.
 - Impostazioni: "Condividi Ferromicon" invia il nome dell'app, il numero di versione e il link per scaricarla.
@@ -326,7 +326,7 @@ Versione 0.0.19 (versionCode 19). Ogni voce è una funzione aggiunta; il modulo 
 - Straordinario: «Segna come straordinario» sul servizio del giorno; nel calendario compare S accanto all'orario.
 - Parentali: riepilogo dei giorni presi e di quelli che restano; il numero spettante si imposta nelle Impostazioni.
 - Calendario agente: i tre caricamenti sono in una scheda unica.
-- Testi visibili: «Altarail» sostituito con «Azienda» (riferimenti normativi invariati).
+- Testi visibili: «AZIENDA» sostituito con «Azienda» (riferimenti normativi invariati).
 
 ## 0.0.10
 - Aggiornamenti: ogni esito dell'installazione viene mostrato (conferma, successo, errore con codice). Se la conferma di Android non si apre, l'app lo dice.

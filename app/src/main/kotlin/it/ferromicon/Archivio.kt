@@ -489,6 +489,10 @@ object Archivio {
         put("ferieResidueAnnoPrecedente", i.ferieResidueAnnoPrecedente)
         put("permessiAggiuntivi", i.permessiAggiuntivi)
         put("accessorioPartenzaMinuti", i.accessorioPartenzaMinuti)
+        put("nomeAzienda", i.nomeAzienda)
+        put("portaleCedolini", i.portaleCedolini)
+        put("dominioMail", i.dominioMail)
+        put("paginaTreni", i.paginaTreni)
         put("accessorioArrivoMinuti", i.accessorioArrivoMinuti)
         put("parentaliSpettanti", i.parentaliSpettanti)
         put("permessiSpettanti", i.permessiSpettanti)
@@ -593,6 +597,10 @@ object Archivio {
             }.sortedBy { it.dal }
         } ?: emptyList(),
         cid = o.optString("cid", ""),
+        nomeAzienda = o.optString("nomeAzienda", "AZIENDA"),
+        portaleCedolini = o.optString("portaleCedolini", ""),
+        dominioMail = o.optString("dominioMail", ""),
+        paginaTreni = o.optString("paginaTreni", ""),
         impianto = o.optString("impianto", ""),
         nome = o.optString("nome", ""),
         festiviForzati = o.optJSONArray("festiviForzati")?.let { a ->

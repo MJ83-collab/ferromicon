@@ -16,7 +16,7 @@ data class GiornataFuoriNorma(val giornata: GiornataDefinita, val gravita: Gravi
     }.trim()
 }
 
-/** Controlla le giornate del PDF dei turni con le regole Altarail e CCNL già usate per l'agenda. */
+/** Controlla le giornate del PDF dei turni con le regole AZIENDA e CCNL già usate per l'agenda. */
 object NormeTurni {
 
     private fun profilo(g: GiornataDefinita) = if (g.profilo.equals("Condotta", true)) Profilo.MACCHINISTA else Profilo.CAPOTRENO
@@ -29,17 +29,17 @@ object NormeTurni {
             TipoGiorno.FESTIVO -> LocalDate.of(2026, 1, 18)
         }
         val s = CalendarioAgente.servizioDa(g, g.codice, data, profilo(g), 0)
-        val esiti = RegoleAltarail.verificaTurno(s.turno)
+        val esiti = RegoleContratto.verificaTurno(s.turno)
             .filter { it.gravita == Gravita.VIOLAZIONE || it.gravita == Gravita.ATTENZIONE }
             .toMutableList()
         if (g.riposoMin in 1 until 24 * 60) {
-            val (minOre, motivo) = RegoleAltarail.minimoRiposoDopo(s.turno)
+            val (minOre, motivo) = RegoleContratto.minimoRiposoDopo(s.turno)
             val ore = g.riposoMin / 60.0
             when {
                 g.riposoMin < 7 * 60 -> esiti += Esito(Gravita.VIOLAZIONE,
                     "Riposo dopo la giornata di ${"%.1f".format(ore)} h: sotto le 7 h, il minimo anche fuori residenza (CCNL SP2 B.3).")
                 g.riposoMin < minOre * 60 -> esiti += Esito(Gravita.ATTENZIONE,
-                    "Riposo dopo la giornata di ${"%.1f".format(ore)} h: in residenza servono $minOre h $motivo (Altarail art. 17.4). " +
+                    "Riposo dopo la giornata di ${"%.1f".format(ore)} h: in residenza servono $minOre h $motivo (AZIENDA art. 17.4). " +
                         "Va bene solo se è un riposo fuori residenza (almeno 7 h).")
             }
         }

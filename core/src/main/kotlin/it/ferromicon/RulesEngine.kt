@@ -5,11 +5,11 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /*
- * Motore delle regole Altarail per il personale mobile.
+ * Motore delle regole AZIENDA per il personale mobile.
  *
- * Due livelli di limite: quello aziendale Altarail e quello del CCNL Mobilità/AF
+ * Due livelli di limite: quello aziendale AZIENDA e quello del CCNL Mobilità/AF
  * (servizi passeggeri regionali e locali), che vale anche dove l'azienda non dispone.
- * Quando i due danno valori diversi, il limite Altarail produce
+ * Quando i due danno valori diversi, il limite AZIENDA produce
  * VIOLAZIONE/ATTENZIONE e il valore CCNL viene mostrato come INFO.
  */
 
@@ -40,7 +40,7 @@ enum class Gravita { OK, INFO, ATTENZIONE, VIOLAZIONE }
  */
 data class LimitiOrario(val diurnoMinuti: Int, val notturnoMinuti: Int) {
     companion object {
-        /** Limiti del contratto Altarail (art. 17.2.2 e 17.3.2); il macchinista ha 10 h una volta tra due riposi. */
+        /** Limiti del contratto AZIENDA (art. 17.2.2 e 17.3.2); il macchinista ha 10 h una volta tra due riposi. */
         fun contratto(p: Profilo) = when (p) {
             Profilo.MACCHINISTA -> LimitiOrario(8 * 60 + 30, 7 * 60)
             Profilo.CAPOTRENO -> LimitiOrario(10 * 60, 8 * 60)
@@ -51,7 +51,7 @@ data class LimitiOrario(val diurnoMinuti: Int, val notturnoMinuti: Int) {
 
 data class Esito(val gravita: Gravita, val messaggio: String)
 
-object RegoleAltarail {
+object RegoleContratto {
 
     private val MEZZANOTTE: LocalTime = LocalTime.MIDNIGHT
     private val ORE_5: LocalTime = LocalTime.of(5, 0)
@@ -84,9 +84,9 @@ object RegoleAltarail {
     }
 
     /**
-     * Servizio notturno: interessa la fascia 00:00-05:00 (Altarail art. 16.3).
+     * Servizio notturno: interessa la fascia 00:00-05:00 (AZIENDA art. 16.3).
      * Per il PdM la prestazione che termina tra 00:01 e 01:00 è equiparata
-     * a una diurna (Altarail art. 17.3.1).
+     * a una diurna (AZIENDA art. 17.3.1).
      */
     fun èNotturno(t: Turno): Boolean = when (t.profilo) {
         // PdM: ai fini dell'orario massimo conta la fascia 01:00-05:00 (art. 17.3.1;
@@ -134,7 +134,7 @@ object RegoleAltarail {
         esiti += Esito(Gravita.INFO,
             "Durata ${ore(durata)}, servizio ${if (notturno) "notturno" else "diurno"}" +
                 if (t.profilo == Profilo.MACCHINISTA && fineTraMezzanotteEUna(t))
-                    " (fine tra 00:01 e 01:00: equiparato a diurno, Altarail art. 17.3.1)." else ".")
+                    " (fine tra 00:01 e 01:00: equiparato a diurno, AZIENDA art. 17.3.1)." else ".")
 
         esiti += if (limiti != null) verificaDurataPersonalizzata(durata, notturno, limiti)
             else verificaDurata(t, durata, notturno)
@@ -152,21 +152,21 @@ object RegoleAltarail {
             else Esito(Gravita.OK, "Prestazione $tipo entro ${ore(limite.toLong())} (profilo personalizzato)."))
     }
 
-    /** Altarail artt. 17.2.2 e 17.3.2; confronto con CCNL 2025 SP2 punto B.1. */
+    /** AZIENDA artt. 17.2.2 e 17.3.2; confronto con CCNL 2025 SP2 punto B.1. */
     private fun verificaDurata(t: Turno, durata: Long, notturno: Boolean): List<Esito> {
         val esiti = mutableListOf<Esito>()
         when (t.profilo) {
             Profilo.MACCHINISTA -> if (notturno) {
                 if (durata > 7 * 60) esiti += Esito(Gravita.VIOLAZIONE,
-                    "Prestazione notturna oltre 7 h (Altarail art. 17.3.2; CCNL SP2 B.1: 7 h con MEC1/MEC4).")
+                    "Prestazione notturna oltre 7 h (AZIENDA art. 17.3.2; CCNL SP2 B.1: 7 h con MEC1/MEC4).")
                 else esiti += Esito(Gravita.OK, "Prestazione notturna entro 7 h.")
             } else {
                 when {
                     durata > 10 * 60 -> esiti += Esito(Gravita.VIOLAZIONE,
-                        "Prestazione oltre 10 h: supera anche il limite elevato (Altarail art. 17.2.2).")
+                        "Prestazione oltre 10 h: supera anche il limite elevato (AZIENDA art. 17.2.2).")
                     durata > 8 * 60 + 30 -> esiti += Esito(Gravita.ATTENZIONE,
                         "Prestazione oltre 8 h 30'. È ammessa fino a 10 h una sola volta tra due " +
-                            "riposi settimanali (Altarail art. 17.2.2): verifica che sia l'unica.")
+                            "riposi settimanali (AZIENDA art. 17.2.2): verifica che sia l'unica.")
                     else -> esiti += Esito(Gravita.OK, "Prestazione entro 8 h 30'.")
                 }
             }
@@ -180,39 +180,39 @@ object RegoleAltarail {
             }
             Profilo.CAPOTRENO -> if (notturno) {
                 if (durata > 8 * 60) esiti += Esito(Gravita.VIOLAZIONE,
-                    "Prestazione notturna oltre 8 h (Altarail art. 17.3.2; CCNL SP2 B.1).")
+                    "Prestazione notturna oltre 8 h (AZIENDA art. 17.3.2; CCNL SP2 B.1).")
                 else esiti += Esito(Gravita.OK, "Prestazione notturna entro 8 h.")
             } else {
                 if (durata > 10 * 60) esiti += Esito(Gravita.VIOLAZIONE,
-                    "Prestazione oltre 10 h (Altarail art. 17.2.2).")
-                else esiti += Esito(Gravita.OK, "Prestazione entro 10 h (Altarail art. 17.2.2).")
+                    "Prestazione oltre 10 h (AZIENDA art. 17.2.2).")
+                else esiti += Esito(Gravita.OK, "Prestazione entro 10 h (AZIENDA art. 17.2.2).")
                 if (durata > 9 * 60) esiti += Esito(Gravita.INFO,
                     "Il CCNL 2025 (SP2, B.1) prevede 9 h per i moduli MEB1/MEB2; il contratto " +
-                        "Altarail ne ammette 10.")
+                        "AZIENDA ne ammette 10.")
             }
         }
         return esiti
     }
 
-    /** Altarail art. 17.7; CCNL 2025 SP2 punto B.4 (stessi valori per MEC1/MEC4). */
+    /** AZIENDA art. 17.7; CCNL 2025 SP2 punto B.4 (stessi valori per MEC1/MEC4). */
     private fun verificaCondotta(t: Turno, notturno: Boolean): List<Esito> {
         val esiti = mutableListOf<Esito>()
         val limite = if (notturno) 270 else 330
         if (t.minutiCondotta > limite) esiti += Esito(Gravita.VIOLAZIONE,
             "Condotta giornaliera ${ore(t.minutiCondotta.toLong())}: oltre ${ore(limite.toLong())} " +
-                "(Altarail art. 17.7.${if (notturno) "4" else "3"}).")
+                "(AZIENDA art. 17.7.${if (notturno) "4" else "3"}).")
         else esiti += Esito(Gravita.OK,
             "Condotta giornaliera ${ore(t.minutiCondotta.toLong())} su ${ore(limite.toLong())}.")
 
         if (t.maxCondottaConsecutiva > 300) esiti += Esito(Gravita.VIOLAZIONE,
             "Condotta consecutiva ${ore(t.maxCondottaConsecutiva.toLong())}: oltre 5 h " +
-                "(Altarail art. 17.7.2). Le soste sotto 15' contano come condotta (art. 17.7.1).")
+                "(AZIENDA art. 17.7.2). Le soste sotto 15' contano come condotta (art. 17.7.1).")
         else if (t.maxCondottaConsecutiva > 0) esiti += Esito(Gravita.OK,
             "Condotta consecutiva entro 5 h.")
         return esiti
     }
 
-    /** Altarail art. 17.9; CCNL 2025 art. 27 punti 1.12 e 2.6. */
+    /** AZIENDA art. 17.9; CCNL 2025 art. 27 punti 1.12 e 2.6. */
     /**
      * Refezione: 30' in turno se il servizio interessa per più di 2 h la fascia
      * 11-15 o 18-22 (art. 17.9). Altrimenti pausa di 30' oltre
@@ -240,8 +240,8 @@ object RegoleAltarail {
 
     // ---------- riposo tra due servizi ----------
 
-    /** Riposo giornaliero in residenza: Altarail art. 17.4; confronto CCNL SP2 B.2. */
-    /** Ore minime di riposo in residenza dopo il servizio e motivo (Altarail art. 17.4). */
+    /** Riposo giornaliero in residenza: AZIENDA art. 17.4; confronto CCNL SP2 B.2. */
+    /** Ore minime di riposo in residenza dopo il servizio e motivo (AZIENDA art. 17.4). */
     fun minimoRiposoDopo(t: Turno): Pair<Int, String> {
         val notturno = èNotturno(t)
         return when {
@@ -271,18 +271,18 @@ object RegoleAltarail {
         }
         val (minimo, motivo) = minimoRiposoDopo(precedente)
         if (riposo < minimo * 60L) esiti += Esito(Gravita.VIOLAZIONE,
-            "Riposo ${ore(riposo)}: servono almeno $minimo h $motivo (Altarail art. 17.4).")
+            "Riposo ${ore(riposo)}: servono almeno $minimo h $motivo (AZIENDA art. 17.4).")
         else esiti += Esito(Gravita.OK, "Riposo ${ore(riposo)}: minimo $minimo h $motivo rispettato.")
 
         // CCNL 2025 SP2 B.2: 14 h dopo diurno, 18 h dopo servizio nella fascia 0-5.
         val minimoCcnl = if (minutiInFasciaNotturna(precedente.inizio, precedente.fine) > 0) 18 else 14
         if (riposo < minimoCcnl * 60L) esiti += Esito(Gravita.INFO,
-            "Il CCNL 2025 (SP2, B.2) prevede $minimoCcnl h; il contratto Altarail ne richiede $minimo. " +
+            "Il CCNL 2025 (SP2, B.2) prevede $minimoCcnl h; il contratto AZIENDA ne richiede $minimo. " +
                 "Vale la deroga aziendale (CCNL art. 4.7), salvo accordi diversi.")
         return esiti
     }
 
-    /** Riposo fuori residenza: CCNL 2025 SP2 punto B.3, richiamato da Altarail art. 17.5. */
+    /** Riposo fuori residenza: CCNL 2025 SP2 punto B.3, richiamato da AZIENDA art. 17.5. */
     fun verificaRfr(andata: Turno, ritorno: Turno): List<Esito> {
         val esiti = mutableListOf<Esito>()
         val rfr = Duration.between(andata.fine, ritorno.inizio).toMinutes()
@@ -310,10 +310,10 @@ object RegoleAltarail {
 
     /** Promemoria dei limiti che richiedono il turno completo. */
     val promemoria: List<String> = listOf(
-        "Orario: 38 h medie settimanali, calcolate nel mese, tra 30 e 44 h (Altarail art. 17.1.1).",
-        "Notturni: max 2 tra due riposi settimanali, 11 al mese, 79 l'anno (CCNL SP2 B.5); max 320 ore notturne annue (Altarail art. 17.3.3).",
-        "Riposo settimanale: almeno 62 h consecutive con 2 giornate solari complete (Altarail art. 17.6.2); 52 riposi + 52 giornate libere l'anno.",
+        "Orario: 38 h medie settimanali, calcolate nel mese, tra 30 e 44 h (AZIENDA art. 17.1.1).",
+        "Notturni: max 2 tra due riposi settimanali, 11 al mese, 79 l'anno (CCNL SP2 B.5); max 320 ore notturne annue (AZIENDA art. 17.3.3).",
+        "Riposo settimanale: almeno 62 h consecutive con 2 giornate solari complete (AZIENDA art. 17.6.2); 52 riposi + 52 giornate libere l'anno.",
         "Termine del servizio: il servizio può prolungarsi di 1 h oltre il limite massimo della prestazione giornaliera o di 2 h oltre il termine programmato (CCNL SP2 B.6;).",
-        "Festività: il 7 dicembre (S. Ambrogio) sostituisce il 29 giugno (Altarail art. 19.1)."
+        "Festività: il 7 dicembre (S. Ambrogio) sostituisce il 29 giugno (AZIENDA art. 19.1)."
     )
 }

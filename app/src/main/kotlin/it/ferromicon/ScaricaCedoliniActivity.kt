@@ -157,7 +157,11 @@ class ScaricaCedoliniActivity : Activity() {
         setContentView(radice)
         aggiornaCartella()
         preparaWeb()
-        if (savedInstanceState == null) web.loadUrl(INDIRIZZO)
+        if (savedInstanceState == null) {
+            val portale = Archivio.caricaTutto(this).impostazioni.portaleCedolini
+            if (portale.startsWith("https://")) web.loadUrl(portale)
+            else { stato.text = "Scrivi l'indirizzo del portale cedolini in Impostazioni."; return }
+        }
     }
 
     override fun onResume() {
@@ -212,7 +216,7 @@ class ScaricaCedoliniActivity : Activity() {
                 CookieManager.getInstance().flush()
                 val host = runCatching { Uri.parse(url).host }.getOrNull() ?: return
                 if (host == "login.microsoftonline.com") compilaAccesso(view)
-                else if (host == "trenord.sharepoint.com" && !avvioAutomaticoFatto && albero != null && !inCorso) {
+                else if (host == Uri.parse(Archivio.caricaTutto(this@ScaricaCedoliniActivity).impostazioni.portaleCedolini).host && !avvioAutomaticoFatto && albero != null && !inCorso) {
                     // Dopo l'accesso (anche con Authenticator) sceglie Cedolino o CU come da caselle.
                     avvioAutomaticoFatto = true
                     view.postDelayed({ if (!inCorso) avvia() }, 4000)
@@ -240,13 +244,14 @@ class ScaricaCedoliniActivity : Activity() {
     private var avvioAutomaticoFatto = false
 
     /**
-     * Pagina di accesso: scrive solo «matricola@trenord.it» (la matricola è quella delle Impostazioni) e preme Avanti.
+     * Pagina di accesso: scrive solo «matricola@dominio» (la matricola è quella delle Impostazioni) e preme Avanti.
      * Password e Authenticator restano all'utente.
      */
     private fun compilaAccesso(view: WebView) {
-        val cid = Archivio.caricaTutto(this).impostazioni.cid.trim()
-        if (cid.isEmpty()) { scrivi("Per l'accesso automatico inserisci la matricola (CID) in Impostazioni."); return }
-        val email = org.json.JSONObject.quote("$cid@trenord.it")
+        val imp = Archivio.caricaTutto(this).impostazioni
+        val cid = imp.cid.trim()
+        if (cid.isEmpty() || imp.dominioMail.isBlank()) { scrivi("Per l'accesso automatico inserisci matricola (CID) e dominio mail in Impostazioni."); return }
+        val email = org.json.JSONObject.quote("$cid@${imp.dominioMail}")
         val js = """
             (function(){
               var c = document.querySelector('input[type=email], input[name=loginfmt]');
@@ -427,6 +432,5 @@ class ScaricaCedoliniActivity : Activity() {
     companion object {
         private const val PREFS = "scarico_cedolini"
         private const val RICHIESTA_CARTELLA = 41
-        private const val INDIRIZZO = "https://trenord.sharepoint.com/sites/PeoplePortal/SitePages/DocumentiRetributivi.aspx"
     }
 }

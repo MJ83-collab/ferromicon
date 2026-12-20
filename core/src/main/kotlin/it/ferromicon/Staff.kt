@@ -1,7 +1,7 @@
 package it.ferromicon
 
 /**
- * Regole del personale di staff (ufficio), dal Vademecum Trenord Employee Self Service.
+ * Regole del personale di staff (ufficio), dal Vademecum AZIENDA Employee Self Service.
  * Gli orari sono in minuti dalla mezzanotte.
  */
 object OrarioStaff {
