@@ -8,7 +8,7 @@ App Android (Kotlin) per organizzare turni, ferie, riposi e controlli sulle rego
 
 **Documenti aziendali:** il repository non contiene moduli, circolari o testi riservati di nessuna azienda. Chi li usa li aggiunge dal proprio telefono.
 
-Licenza: MIT (vedi `LICENSE`). Autore: Marco Jannino.
+Privacy: vedi `PRIVACY.md`. Licenza: MIT (vedi `LICENSE`). Autore: Marco Jannino.
 
 ## Requisiti
 
