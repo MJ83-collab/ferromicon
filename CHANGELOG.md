@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.82 (versionCode 82)
+- Cerca CID: usa in automatico nomi e CID dei calendari dei turni già caricati, oltre al CSV. Il CSV, se c'è, vale di più (ha anche l'impianto).
+
 ## 0.0.81 (versionCode 81)
 - «Perimetri di residenza» ora si chiama «Residenza lavoro»; la guida welfare si chiama «Bussola welfare».
 - Welfare: sito, pagina delle circolari e portale delle richieste li scrivi tu in Impostazioni. L'app non punta più a nessun sito fisso. Le circolari compaiono solo se imposti la pagina.
