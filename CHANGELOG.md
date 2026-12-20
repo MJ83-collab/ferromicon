@@ -1,6 +1,7 @@
 # Novità
 
 ## 0.0.81 (versionCode 81)
+- «Perimetri di residenza» ora si chiama «Residenza lavoro»; la guida welfare si chiama «Bussola welfare».
 - Welfare: sito, pagina delle circolari e portale delle richieste li scrivi tu in Impostazioni. L'app non punta più a nessun sito fisso. Le circolari compaiono solo se imposti la pagina.
 
 ## 0.0.80 (versionCode 80)
@@ -8,7 +9,7 @@
 - Giustificativi: il modulo lo genera l'app (compilabile e scaricabile), non è un modulo ufficiale.
 - Scarica cedolini e CU: accesso automatico FACOLTATIVO, spento di default, con avviso prima di attivarlo (matricola@dominio e Avanti; password e Authenticator restano a te).
 - Cedolini e CU: «Rileggi tutto» dopo un aggiornamento dell'app, per rileggere i file salvati nella cartella.
-- Welfare: il nome è «Welfare» + il nome della tua azienda; nuova sezione «Consigli welfare»; tolti indirizzo e telefono di terzi.
+- Welfare: il nome è «Welfare» + il nome della tua azienda; nuova sezione «Bussola welfare»; tolti indirizzo e telefono di terzi.
 - Nuova schermata «Note legali e privacy» in Impostazioni.
 
 ## 0.0.79 (versionCode 79)

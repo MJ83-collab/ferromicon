@@ -52,12 +52,12 @@ class AlmaActivity : Activity() {
 
     private fun costruisci() {
         contenuto.addView(testo(title.toString(), 22f, Stile.testo, true))
-        contenuto.addView(testo("Sussidi e iniziative di welfare per i lavoratori: consigli pratici, circolari, richieste e scadenze.", 13f, Stile.secondario))
+        contenuto.addView(testo("Sussidi e iniziative di welfare per i lavoratori: bussola, circolari, richieste e scadenze.", 13f, Stile.secondario))
 
-        contenuto.addView(titolo("Consigli welfare"))
+        contenuto.addView(titolo("Bussola welfare"))
         contenuto.addView(testo("Riassunto della circolare del 17 novembre 2026: cerca per parola, schede delle " +
             "prestazioni, regole, domande frequenti e calcolatori. Funziona senza connessione.", 13f, Stile.secondario))
-        contenuto.addView(pulsante("Apri i consigli welfare") {
+        contenuto.addView(pulsante("Apri la bussola welfare") {
             startActivity(Intent(this, AlmaGuidaActivity::class.java))
         })
 

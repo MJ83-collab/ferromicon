@@ -13,7 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * Perimetri di residenza: gruppi di stazioni che contano come "in residenza".
+ * Residenza lavoro: gruppi di stazioni che contano come "in residenza".
  * Con le stazioni sulle righe treno, l'app calcola da sola le ore fuori residenza del servizio.
  */
 class PerimetriActivity : Activity() {
@@ -22,7 +22,7 @@ class PerimetriActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "Perimetri di residenza"
+        title = "Residenza lavoro"
         val radice = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(8))
