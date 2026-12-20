@@ -448,7 +448,18 @@ class CedoliniActivity : Activity() {
             .setMessage("Leggo tutti i PDF della cartella dello scaricamento e delle sue sottocartelle?")
             .setPositiveButton("Sì, carica") { _, _ -> importaCartella(salvata) }
             .setNeutralButton("Scegli un'altra cartella") { _, _ -> scegliCartellaPdf(salvata) }
-            .setNegativeButton("Annulla", null)
+            .setNegativeButton("Rileggi tutto") { _, _ ->
+                // Dopo un aggiornamento con correzioni: rilegge anche i file già letti e sostituisce i dati dello stesso mese o anno.
+                AlertDialog.Builder(this)
+                    .setTitle("Rileggere tutto?")
+                    .setMessage("Rileggo anche i PDF già letti: cedolini e CU dello stesso mese o anno vengono sostituiti con la lettura corretta. Prima faccio una copia di sicurezza.")
+                    .setPositiveButton("Rileggi") { _, _ ->
+                        Archivio.copiaDiSicurezza(this)
+                        importaCartella(salvata, tutto = true)
+                    }
+                    .setNegativeButton("Annulla", null)
+                    .show()
+            }
             .show()
     }
 
@@ -458,7 +469,7 @@ class CedoliniActivity : Activity() {
         startActivityForResult(intento, RICHIESTA_CARTELLA_PDF)
     }
 
-    private fun importaCartella(albero: Uri) {
+    private fun importaCartella(albero: Uri, tutto: Boolean = false) {
         if (inCorso) return
         inCorso = true
         barra.visibility = View.VISIBLE
@@ -471,6 +482,7 @@ class CedoliniActivity : Activity() {
             val mesiLetti = dati.cedolini.map { it.anno to it.mese }.toSet()
             val cuLette = dati.certificazioniUniche.mapNotNull { it.annoCu }.toSet()
             val uris = tutti.filter { u ->
+                if (tutto) return@filter true
                 val nome = nomeFile(u)
                 val cedolino = Regex("Cedolino_(\\d{4})_(\\d{2})").find(nome)
                 val cu = Regex("^CU_(\\d{4})").find(nome)
