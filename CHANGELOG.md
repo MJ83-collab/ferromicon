@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.88 (versionCode 88)
+- Welfare: nuovo «Scansiona o carica documenti». Fotografi una o più pagine (o carichi PDF e foto), l'app raddrizza il foglio, legge il testo sul telefono e propone cartella, nome e data. Tu confermi e il PDF va in ordine nella cartella che hai scelto: Rimborsi, Sanitari, Scuola e figli, Trasporti e altro. Le spese possono entrare anche in Richieste e scadenze (120 giorni).
+- Informativa privacy aggiornata con i documenti del welfare.
+
 ## 0.0.87 (versionCode 87)
 - Nuova icona e immagine d'apertura: compare per 3 secondi all'avvio (toccala per chiuderla subito).
 - Wiki: puoi caricare più manuali PDF (Manuale 1, Manuale 2...) con titoli modificabili. Il pulsante «Crea guida» costruisce un indice dei manuali caricati; toccando un titolo si apre il lettore dentro l'app alla pagina giusta. I file restano solo sul tuo telefono.

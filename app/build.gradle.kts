@@ -17,9 +17,11 @@ android {
         applicationId = "it.ferromicon"
         minSdk = 26
         targetSdk = 35
-        versionCode = 87
-        versionName = "0.0.87"
+        versionCode = 88
+        versionName = "0.0.88"
         // Indirizzo della raccolta statistiche anonime: arriva dal segreto FM_STAT_URL, non sta nella repo.
+        // Il lettore di testo è in codice nativo: solo i processori che servono, per tenere leggera l'app.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         buildConfigField("String", "STAT_URL", "\"${System.getenv("FM_STAT_URL") ?: ""}\"")
     }
     buildFeatures { buildConfig = true }
@@ -72,6 +74,8 @@ dependencies {
     // Lettura del testo dei PDF (cedolini e CU), tutto sul telefono
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation("androidx.core:core:1.13.1")
+    // Lettura del testo dei documenti scansionati, tutto sul telefono (Apache 2.0)
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
 }
 
 // ---- Licenze open source -------------------------------------------------------------------
@@ -121,7 +125,10 @@ val controllaLicenze by tasks.registering {
                 ". Verifica la licenza o sostituisci la dipendenza.")
         }
 
-        val json = mapOf("dipendenze" to righe.map { mapOf("nome" to it.first, "versione" to it.second, "licenza" to it.third) })
+        // Dati che non sono una dipendenza Gradle ma stanno negli assets.
+        val tutte = (righe + Triple("tesseract-ocr/tessdata_fast (ita.traineddata)", "main", "Apache License 2.0")).sortedBy { it.first }
+
+        val json = mapOf("dipendenze" to tutte.map { mapOf("nome" to it.first, "versione" to it.second, "licenza" to it.third) })
         destinazione.get().asFile.apply { parentFile.mkdirs() }.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(json)))
 
         markdown.asFile.writeText(buildString {
@@ -131,7 +138,7 @@ val controllaLicenze by tasks.registering {
             appendLine()
             appendLine("| Componente | Versione | Licenza |")
             appendLine("|---|---|---|")
-            righe.forEach { appendLine("| ${it.first} | ${it.second} | ${it.third.replace("|", "/")} |") }
+            tutte.forEach { appendLine("| ${it.first} | ${it.second} | ${it.third.replace("|", "/")} |") }
         })
     }
 }

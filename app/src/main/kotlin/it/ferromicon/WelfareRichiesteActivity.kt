@@ -108,7 +108,7 @@ class WelfareRichiesteActivity : Activity() {
     }
 
     private fun nuova() {
-        val descrizione = EditText(this).apply { hint = "es. Libri scolastici Gabriele"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
+        val descrizione = EditText(this).apply { hint = "es. Libri scolastici"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
         var fattura = LocalDate.now()
         val btnData = Button(this)
         fun aggiorna() { btnData.text = "Data della fattura a saldo: ${fmt.format(fattura)}" }

@@ -136,6 +136,13 @@
             android:parentActivityName=".WelfareActivity" />
 
         <activity
+            android:name=".WelfareScannerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard"
+            android:exported="false"
+            android:label="Documenti welfare"
+            android:parentActivityName=".WelfareActivity" />
+
+        <activity
             android:name=".WelfareActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
