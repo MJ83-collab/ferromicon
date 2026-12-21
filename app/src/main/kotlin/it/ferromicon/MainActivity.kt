@@ -148,6 +148,7 @@ class MainActivity : Activity() {
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
         costruisciMenu(radiceConMenu)
         setContentView(radiceConMenu)
+        if (savedInstanceState == null) mostraApertura(radiceConMenu)
 
         Promemoria.programma(this)
         primaConfigurazione()
@@ -216,6 +217,30 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         if (menuLaterale.visibility == View.VISIBLE) apriMenu(false)
         else if (scheda != Scheda.AGENDA) { scheda = Scheda.AGENDA; aggiorna() } else chiediUscita()
+    }
+
+    /** Immagine d'apertura sopra la home: sparisce da sola dopo 3 secondi, o subito con un tocco. */
+    private fun mostraApertura(radice: android.widget.FrameLayout) {
+        val immagine = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.apertura)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            setBackgroundColor(android.graphics.Color.BLACK)
+            contentDescription = "Ferromicon"
+            isClickable = true
+        }
+        radice.addView(immagine, android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
+        var tolta = false
+        fun togli() {
+            if (tolta) return
+            tolta = true
+            immagine.animate().alpha(0f).setDuration(400).withEndAction {
+                radice.removeView(immagine)
+                immagine.setImageDrawable(null)
+            }.start()
+        }
+        immagine.setOnClickListener { togli() }
+        immagine.postDelayed({ togli() }, 3000)
     }
 
     /** Prima di uscire: i dati sono già salvati, ma si può fare un backup su file. */
