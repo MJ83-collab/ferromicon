@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.86"
+    const val VERSIONE = "0.0.87"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -141,6 +141,12 @@ object Guida {
         Voce("Cartellino SAP", "Strumenti › Cartellino SAP", "Importa il PDF: timbrature e flessibilità."),
         Voce("Residenza lavoro", "Strumenti › Residenza lavoro", "Ore fuori residenza per la diaria."),
         Voce("Welfare aziendale", "Strumenti › Welfare", "Circolari, richieste e scadenze. La guida la carichi tu da un file .json: Importa la guida, Esporta, Cancella."),
+        Voce("Assenze: conteggi e regole", "Strumenti › Assenze: conteggi e regole",
+            "Per ogni tipo di assenza: giorni nell'anno, limiti e regole d'uso di legge (riassunte da INPS, INAIL, Ministero del Lavoro, Normattiva) " +
+                "e del contratto, con i link alle fonti ufficiali. Congedo parentale: importa la ricevuta o il riepilogo della domanda INPS in PDF " +
+                "e i giorni vanno in agenda come Giorno parentale; reimportandola si sincronizza. «Confronta con i cedolini» cerca le voci del congedo nei cedolini " +
+                "dello stesso mese e del successivo. Sono un aiuto: verifica sempre le fonti e il tuo contratto.",
+            "assenze parentale congedo inps domanda ricevuta limiti regole ferie malattia infortunio lutto cedolini"),
         Voce("Fondi pensione e TFR", "Strumenti › Fondi pensione e TFR", "Stima per confrontare TFR in azienda e fondo pensione, con ipotesi scelte da te. Non è una consulenza: controlla le fonti ufficiali."),
         Voce("Wiki Ferrovia", "Strumenti › Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi, regole del vademecum. Funziona senza connessione."),
         Voce("Abilitazioni", "Strumenti › Abilitazioni", "Linee e tipi di treno per cui sei abilitato, con avviso di scadenza."),

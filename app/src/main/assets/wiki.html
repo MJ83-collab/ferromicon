@@ -6,6 +6,10 @@
 
 <title>Wiki Ferrovia</title>
 <style>
+.manuale { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: var(--surface); }
+.manuale .mtitolo { font-weight: 600; }
+.indice-manuale { margin: 6px 0; padding-left: 18px; }
+.indice-manuale li { margin: 4px 0; }
 /* Layout: testata con ricerca in alto, indice sotto, poi le sezioni in colonna singola. */
 :root {
   --bg: #f6f5f1;
@@ -142,40 +146,14 @@ button:disabled { opacity: 0.45; cursor: default; }
   <nav class="index" aria-label="Indice">
     <h2>Indice</h2>
     <ol>
-      <li><a href="#tempi-1">Tempi accessori: primo treno del turno o sosta oltre 2 h</a></li>
-      <li><a href="#tempi-2">Tempi accessori: fine corsa, stazionamento, parking, cambio volante</a></li>
-      <li><a href="#tempi-3">Tempi accessori: ripresa dopo sosta o da parking</a></li>
       <li><a href="#timbrature">Verifica timbrature e orario (SAP)</a></li>
       <li><a href="#permessi">Permessi: scadenza a fine anno</a></li>
       <li><a href="#glossario">Abbreviazioni</a></li>
-      <li><a href="#vademecum">Regole del vademecum</a></li>
+      <li><a href="#manuali">Manuali PDF</a></li>
     </ol>
   </nav>
 
   <div id="risultati" class="results" aria-live="polite"></div>
-
-  <section class="wiki" id="tempi-1">
-    <h2>Tempi accessori PdA: primo treno del turno o treno con sosta oltre 2 h</h2>
-    <p>Tempi per il personale di accompagnamento al primo treno del turno materiale giornaliero e/o treno con sosta oltre 2 h e materiale disabilitato. Ai tempi indicati vanno aggiunti i tempi per il coadiuvo di eventuali manovre o attività di verifica, definiti per ogni stazione. I tempi per recarsi al treno, se non stazionato nei binari di arrivo e partenza, sono inclusi nei tempi di manovra o attività di verifica.</p>
-    <div class="scroll"><table id="t1"></table></div>
-  </section>
-
-  <section class="wiki" id="tempi-2">
-    <h2>Tempi accessori PdA: fine corsa del treno</h2>
-    <p>Tempi a termine corsa del treno con stazionamento e disabilitazione, oppure messa in stato di parking o cambio volante. Ai tempi si aggiungono i tempi per il coadiuvo di eventuali manovre, definiti per ogni stazione.</p>
-    <div class="scroll"><table id="t2"></table></div>
-  </section>
-
-  <section class="wiki" id="tempi-3">
-    <h2>Tempi accessori PdA: ripresa del materiale dopo sosta o da parking</h2>
-    <p>Tempi per la ripresa del materiale rotabile dopo sosta inferiore a 2 h, oppure da parking o cambio volante, comprensivi dei tempi di prova freno di tipo D.</p>
-    <ul class="ref-list">
-      <li>In caso di sosta con materiale stazionato da oltre 2 h e impresenziato si applicano i tempi completi.</li>
-      <li>Gli accessori in arrivo e partenza (cambio banco) per tutti i treni effettuati dallo stesso personale e con lo stesso materiale sono 15' (5' + 10').</li>
-      <li>I tempi di cambio banco sono riducibili alla sosta di fatto dell'impianto.</li>
-    </ul>
-    <div class="scroll"><table id="t3"></table></div>
-  </section>
 
   <section class="wiki" id="timbrature">
     <h2>Verifica timbrature e orario (SAP)</h2>
@@ -198,127 +176,26 @@ button:disabled { opacity: 0.45; cursor: default; }
     <ul class="ref-list">
       <li><strong>PdA</strong>: personale di accompagnamento.</li>
       <li><strong>P.F.</strong>: prova freno. <strong>P.F. tipo A</strong>: prova freno di tipo A.</li>
-      <li><strong>Prova freno tipo D</strong>: compresa nei tempi di ripresa della sezione 3.</li>
-      <li><strong>nd</strong>: non definito nella tabella di origine.</li>
-      <li><strong>NON AMMESSO</strong>: scritto così nella tabella di origine per quel materiale e modalità.</li>
-      <li><strong>Cambio banco</strong>: indicato nella tabella come 15' (5' + 10') per i treni effettuati dallo stesso personale con lo stesso materiale.</li>
     </ul>
   </section>
 
-  <section class="wiki" id="vademecum">
-    <h2>Regole del vademecum</h2>
-    <p>Qui puoi importare il tuo manuale operativo e normativo in PDF. Il file resta solo su questo telefono.</p>
-    <p id="stato-manuale" class="muted">Verifica in corso…</p>
+  <section class="wiki" id="manuali">
+    <h2>Manuali PDF</h2>
+    <p>Puoi caricare più manuali in PDF. Ogni manuale ha un titolo che puoi cambiare. I file restano solo su questo telefono. Un nuovo import non cancella gli altri.</p>
     <div class="pulsanti-manuale">
-      <button type="button" onclick="Android.importa()">Importa PDF</button>
-      <button type="button" class="secondario" data-serve="1" onclick="Android.apri()">Apri PDF</button>
-      <button type="button" class="secondario" data-serve="1" onclick="Android.esporta()">Esporta PDF</button>
+      <button type="button" onclick="Android.importa()">Importa un PDF</button>
+      <button type="button" class="secondario" onclick="Android.creaGuida()">Crea guida</button>
     </div>
+    <p class="muted">«Crea guida» legge i manuali e prepara per ognuno una scheda e un indice dei titoli trovati. L'indice è automatico e può contenere errori: per le regole vale sempre il manuale.</p>
+    <p id="stato-manuali" class="muted">Verifica in corso…</p>
+    <div id="elenco-manuali"></div>
     <p class="muted">Possono esserci errori: verifica sempre le fonti.</p>
   </section>
 
-  <p class="muted">Valori trascritti dalla "Tabella tempi accessori, Personale di Scorta, rev. 5-2". Verificare sul documento originale prima dell'uso operativo.</p>
 </div>
 
 <script>
-const NA = "NON AMMESSO";
-
-/* Chiamata dall'app: dice se il manuale PDF è presente e abilita i pulsanti che lo usano. */
-function aggiornaStatoManuale(testo, presente) {
-  document.getElementById("stato-manuale").textContent = testo;
-  document.querySelectorAll("button[data-serve]").forEach(function (b) { b.disabled = !presente; });
-}
-
-const T1_COLS = ["NO P.F.", "Freno manuale o semi-automatica: totale", "base", "P.F. tipo A", "Freno automatica strumentale: totale"];
-const T1 = [
-  ["E464 + 8 carrozze", 25, 35, 25, 10, "—"],
-  ["E464 fino a 7 carrozze", 20, 30, 20, 10, "—"],
-  ["TSR + TSR", 25, 35, 25, 10, "—"],
-  ["TAF + TAF", 25, 35, 25, 10, "—"],
-  ["ETR 421 + ETR 421", 25, 35, 25, 10, 25],
-  ["ETR 103/104/204 + ETR 103/104/204", 20, 30, 20, 10, 20],
-  ["ETR 524 + ETR 524", 20, 30, 20, 10, 20],
-  ["TSR 6", 20, 30, 20, 10, "—"],
-  ["ETR 245/425/526 + ETR 245/425/526", 15, 25, 15, 10, 15],
-  ["ATR 115/125 + ATR 115/125", 15, 25, 15, 10, 15],
-  ["ETR 421", 15, 20, 15, 5, 15],
-  ["ETR 521/522", 15, 20, 15, 5, 15],
-  ["ETR 524", 15, 20, 15, 5, 15],
-  ["TSR 3/4/5", 15, 20, 15, 5, "—"],
-  ["TAF", 15, 20, 15, 5, "—"],
-  ["ETR 103/104/204", 15, 20, 15, 5, 15],
-  ["ETR 245/425/526", 15, 20, 15, 5, 15],
-  ["Ale 582 (3 o 4 carrozze)", 15, 20, 15, 5, "—"],
-  ["1 Aln 668", 15, 20, 15, 5, "—"],
-  ["2 Aln 668", 15, 20, 15, 5, "—"],
-  ["3 Aln 668", 15, 20, 15, 5, "—"],
-  ["ATR 115/125/803", 15, 20, 15, 5, "—"]
-];
-
-const T2_COLS = ["Fine corsa commerciale, con o senza cambio volante", "Fine corsa invio materiale, con o senza cambio volante"];
-const T2 = [
-  ["E464 + 8 carrozze", 10, 0], ["E464 + 7 carrozze", 10, 0], ["TSR + TSR (8 casse)", 10, 0],
-  ["TAF + TAF", 10, 0], ["ETR 421 + ETR 421", 10, 0], ["ETR 103/104/204 + ETR 103/104/204", 10, 0],
-  ["TSR 6", 10, 0], ["TSR 3/4/5", 10, 0], ["ETR 421", 10, 0], ["ETR 521", 10, 0],
-  ["ETR 103/104/204", 10, 0], ["ETR 245/425/526 + ETR 245/425/526", 5, 0], ["TAF", 5, 0],
-  ["Ale 582 (3 o 4 carrozze)", 5, 0], ["ETR 245/425/526", 5, 0], ["ETR 524", 5, 0],
-  ["ETR 524 + ETR 524", 5, 0], ["1 Aln 668", 5, 0], ["2 Aln 668", 5, 0], ["3 Aln 668", 5, 0],
-  ["ATR 115/125/803", 5, 0], ["ATR 115/125 + ATR 115/125", 5, 0]
-];
-
-const T3_COLS = ["Da stazionamento con disabilitazione < 2 h", "Da stazionamento con disabilitazione > 2 h (tempi completi, più PFA nei casi previsti)", "Da parking impresenziato < 2 h", "Da parking impresenziato > 2 h (tempi completi, più PFA nei casi previsti)", "Partenza con cambio volante", "Prova freno tipo A da aggiungere nei casi previsti (tempi base di ripresa)"];
-const T3 = [
-  ["E464 + 8 carrozze (monopiano)", 15, 25, 15, 25, 10, 10],
-  ["E464 fino a 7 carrozze (vivalto)", 15, 20, 15, 20, 10, 10],
-  ["TSR + TSR", 15, 25, 15, 25, 10, 10],
-  ["TAF + TAF", 15, 25, 15, 25, 10, 10],
-  ["ETR 421 + ETR 421", 15, 25, 15, 25, 10, 10],
-  ["ETR 103/104/204 + ETR 103/104/204", 15, 20, 15, 20, 10, "nd"],
-  ["ETR 524 + ETR 524", 15, 20, 15, 20, 10, 10],
-  ["TSR 6", 15, 20, 15, 20, 10, 10],
-  ["ETR 245/425/526 + ETR 245/425/526", 15, 15, 15, 15, 10, 10],
-  ["ATR 115/125 + ATR 115/125", 15, 15, 15, 15, 10, 10],
-  ["ETR 421", 15, 15, 15, 15, 10, 5],
-  ["ETR 521", 15, 15, 15, 15, 10, 5],
-  ["ETR 524", 15, 15, 15, 15, 10, 5],
-  ["TSR 3/4/5", 15, 15, 15, 15, 10, 5],
-  ["TAF", 15, 15, 15, 15, 10, 5],
-  ["ETR 103/104/204", 15, 15, 15, 15, 10, "nd"],
-  ["ETR 245/425/526", 15, 15, 15, 15, 10, 5],
-  ["Ale 582 (3 o 4 carrozze)", 15, 15, NA, NA, 10, 5],
-  ["1 Aln 668", 15, 15, NA, NA, 10, 5],
-  ["2 Aln 668", 15, 15, NA, NA, 10, 5],
-  ["3 Aln 668", 15, 15, NA, NA, 10, 5],
-  ["ATR 115/125", 15, 15, NA, NA, 10, 5],
-  ["ATR 803", 15, 15, 15, 15, 10, 5]
-];
-
-// Costruisce una tabella e restituisce le voci per la ricerca (una per riga).
-function buildTable(id, cols, rows, sectionTitle, sectionId, entries) {
-  const table = document.getElementById(id);
-  const thead = "<thead><tr><th>Tipologia materiale rotabile</th>" +
-    cols.map(c => "<th>" + c + "</th>").join("") + "</tr></thead>";
-  const body = rows.map((r, i) => {
-    const cells = r.slice(1).map(v => {
-      const s = String(v);
-      const cls = (s === NA) ? ' class="na"' : "";
-      return "<td" + cls + ">" + s + "</td>";
-    }).join("");
-    const rowId = id + "-r" + i;
-    entries.push({
-      section: sectionTitle, sectionId, rowId,
-      title: r[0],
-      text: r[0] + " | " + cols.map((c, j) => c + ": " + r[j + 1]).join(" | ")
-    });
-    return '<tr id="' + rowId + '"><td>' + r[0] + "</td>" + cells + "</tr>";
-  }).join("");
-  table.innerHTML = thead + "<tbody>" + body + "</tbody>";
-}
-
 const entries = [];
-buildTable("t1", T1_COLS, T1, "Tempi accessori PdA: primo treno del turno", "tempi-1", entries);
-buildTable("t2", T2_COLS, T2, "Tempi accessori PdA: fine corsa", "tempi-2", entries);
-buildTable("t3", T3_COLS, T3, "Tempi accessori PdA: ripresa dopo sosta o da parking", "tempi-3", entries);
 
 // Voci per le sezioni testuali.
 document.querySelectorAll("section.wiki").forEach(sec => {
@@ -330,6 +207,54 @@ document.querySelectorAll("section.wiki").forEach(sec => {
     text: sec.textContent.replace(/\s+/g, " ").trim()
   });
 });
+
+/* Mostra a che punto è la creazione della guida. */
+function statoGuida(testo) {
+  document.getElementById("stato-manuali").textContent = testo;
+}
+
+function dataIt(ms) {
+  if (!ms) return "";
+  var d = new Date(ms);
+  return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
+}
+
+/* Chiamata dall'app con l'elenco dei manuali (JSON: id, titolo, kb, creato, guida). */
+function aggiornaManuali(json) {
+  var lista = JSON.parse(json);
+  var box = document.getElementById("elenco-manuali");
+  document.getElementById("stato-manuali").textContent =
+    lista.length ? lista.length + (lista.length === 1 ? " manuale caricato." : " manuali caricati.") : "Nessun manuale caricato.";
+  box.innerHTML = lista.map(function (m) {
+    var id = "'" + m.id + "'";
+    var g = m.guida;
+    var scheda = (m.creato ? "Caricato il " + dataIt(m.creato) + " · " : "") + m.kb + " KB";
+    var indice = "";
+    if (g) {
+      scheda += " · " + g.pagine + (g.pagine === 1 ? " pagina" : " pagine") +
+        (g.scansione ? " · scansione: senza testo, l'indice non si può creare" : " · " + g.titoli.length + (g.titoli.length === 1 ? " titolo trovato" : " titoli trovati"));
+      if (g.titoli.length) {
+        indice = '<details><summary>Indice</summary><ul class="indice-manuale">' +
+          g.titoli.map(function (t) {
+            return '<li><a href="#" onclick="Android.leggi(' + id + ',' + t.p + ');return false;">' +
+              esc(t.t) + '</a> <span class="muted">p. ' + t.p + '</span></li>';
+          }).join("") + '</ul></details>';
+      }
+    } else {
+      scheda += " · guida non ancora creata";
+    }
+    return '<div class="manuale">' +
+      '<div class="mtitolo">' + esc(m.titolo) + '</div>' +
+      '<div class="muted">' + esc(scheda) + '</div>' + indice +
+      '<div class="pulsanti-manuale">' +
+        '<button type="button" onclick="Android.leggi(' + id + ',1)">Leggi</button>' +
+        '<button type="button" class="secondario" onclick="Android.apri(' + id + ')">Apri fuori</button>' +
+        '<button type="button" class="secondario" onclick="Android.rinomina(' + id + ')">Rinomina</button>' +
+        '<button type="button" class="secondario" onclick="Android.esporta(' + id + ')">Esporta</button>' +
+        '<button type="button" class="secondario" onclick="Android.cancella(' + id + ')">Cancella</button>' +
+      '</div></div>';
+  }).join("");
+}
 
 function esc(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

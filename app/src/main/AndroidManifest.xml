@@ -176,6 +176,18 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".AssenzeActivity"
+            android:exported="false"
+            android:label="Assenze"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ManualeVisoreActivity"
+            android:exported="false"
+            android:label="Manuale"
+            android:parentActivityName=".WikiActivity" />
+
+        <activity
             android:name=".StraordinarioActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

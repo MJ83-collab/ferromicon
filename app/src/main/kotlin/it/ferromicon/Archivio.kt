@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.Executors
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -21,12 +22,27 @@ object Archivio {
 
     // ---------- lettura e scrittura ----------
 
-    fun caricaTutto(ctx: Context): Dati {
+    /** Un solo accesso alla volta al file: due salvataggi insieme potevano rovinarlo. */
+    private val lucchetto = Any()
+
+    /** Ultima lettura tenuta in memoria: si rilegge il file solo se è cambiato. Prima ogni chiamata lo rileggeva tutto. */
+    private var inMemoria: Dati? = null
+    private var chiave: Pair<Long, Long>? = null
+
+    /** Backup giornaliero, widget, promemoria e avvisi: in un thread a parte, per non bloccare lo schermo. */
+    private val dopoSalvataggio = Executors.newSingleThreadExecutor()
+
+    fun caricaTutto(ctx: Context): Dati = synchronized(lucchetto) { leggi(ctx) }
+
+    private fun leggi(ctx: Context): Dati {
         val file = File(ctx.filesDir, NOME_FILE)
-        if (!file.exists()) return Dati(emptyList(), emptyList())
+        if (!file.exists()) { inMemoria = null; chiave = null; return Dati(emptyList(), emptyList()) }
+        val k = file.lastModified() to file.length()
+        inMemoria?.let { if (k == chiave) return it }
         return try {
-            daTesto(file.readText())
+            daTesto(file.readText()).also { inMemoria = it; chiave = k }
         } catch (e: Exception) {
+            inMemoria = null; chiave = null
             // File danneggiato: lo mettiamo da parte e lo segnaliamo, invece di perderlo in silenzio.
             file.renameTo(File(ctx.filesDir, "$NOME_FILE.danneggiato"))
             ctx.getSharedPreferences(STATO, Context.MODE_PRIVATE).edit().putBoolean(KEY_DANNEGGIATO, true).apply()
@@ -45,19 +61,28 @@ object Archivio {
     fun carica(ctx: Context): List<Servizio> = caricaTutto(ctx).servizi
 
     fun salvaTutto(ctx: Context, dati: Dati) {
-        // Agenda e permessi a ore derivano dalle timbrature: si ricalcolano a ogni salvataggio.
-        val pulito = BadgeAgenda.sincronizza(dati).pulisciCestino(LocalDateTime.now())
-        // Scrittura su file temporaneo e rinomina, per non corrompere l'archivio.
-        val tmp = File(ctx.filesDir, "$NOME_FILE.tmp")
-        tmp.writeText(aTesto(pulito))
-        tmp.renameTo(File(ctx.filesDir, NOME_FILE))
-        backupAutomatico(ctx)
-        Promemoria.programma(ctx)
-        Widget.aggiornaTutti(ctx)
-        runCatching { Avvisi.riprogramma(ctx) }
+        synchronized(lucchetto) {
+            // Agenda e permessi a ore derivano dalle timbrature: si ricalcolano a ogni salvataggio.
+            val pulito = BadgeAgenda.sincronizza(dati).pulisciCestino(LocalDateTime.now())
+            // Scrittura su file temporaneo e rinomina, per non corrompere l'archivio.
+            val file = File(ctx.filesDir, NOME_FILE)
+            val tmp = File(ctx.filesDir, "$NOME_FILE.tmp")
+            tmp.writeText(aTesto(pulito))
+            if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+            inMemoria = pulito
+            chiave = file.lastModified() to file.length()
+        }
+        val app = ctx.applicationContext
+        dopoSalvataggio.execute {
+            runCatching { synchronized(lucchetto) { backupAutomatico(app) } }
+            runCatching { Promemoria.programma(app) }
+            runCatching { Widget.aggiornaTutti(app) }
+            runCatching { Avvisi.riprogramma(app) }
+        }
     }
 
-    private inline fun modifica(ctx: Context, cambia: (Dati) -> Dati) = salvaTutto(ctx, cambia(caricaTutto(ctx)))
+    /** Legge, cambia e salva senza che un altro salvataggio si infili nel mezzo. */
+    private inline fun modifica(ctx: Context, cambia: (Dati) -> Dati) = synchronized(lucchetto) { salvaTutto(ctx, cambia(caricaTutto(ctx))) }
 
     // ---------- backup automatico: una copia al giorno, ultime 14 ----------
 

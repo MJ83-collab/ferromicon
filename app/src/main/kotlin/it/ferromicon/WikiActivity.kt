@@ -36,12 +36,15 @@ class WikiActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
-        val messaggio = when (requestCode) {
-            WikiPdf.RICHIESTA_IMPORTA -> pdf.importa(uri)
-            WikiPdf.RICHIESTA_ESPORTA -> pdf.esportaIn(uri)
+        when (requestCode) {
+            WikiPdf.RICHIESTA_IMPORTA -> {
+                Toast.makeText(this, "Importazione in corso…", Toast.LENGTH_SHORT).show()
+                pdf.importaDa(uri) { messaggio -> Toast.makeText(this, messaggio, Toast.LENGTH_LONG).show() }
+            }
+            WikiPdf.RICHIESTA_ESPORTA -> {
+                Toast.makeText(this, pdf.esportaIn(uri), Toast.LENGTH_LONG).show()
+            }
             else -> return
         }
-        Toast.makeText(this, messaggio, Toast.LENGTH_LONG).show()
-        pdf.aggiornaStato()
     }
 }
