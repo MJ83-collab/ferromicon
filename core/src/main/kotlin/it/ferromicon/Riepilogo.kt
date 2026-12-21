@@ -86,7 +86,7 @@ object Riepilogo {
         val soloPrevisto = { s: Servizio ->
             val g = s.turno.inizio.toLocalDate()
             dati.impostazioni.escludiUfficioSenzaTimbratura && dati.impostazioni.profiloIl(g) == Profilo.UFFICIO &&
-                (s.origineTurno == BadgeAgenda.ORIGINE_UFFICIO || s.origineTurno == CicloUfficio.ORIGINE) &&
+                (s.origineTurno == BadgeAgenda.ORIGINE_UFFICIO || s.origineTurno == CicloUfficioGen.ORIGINE) &&
                 dati.timbrature.none { it.data == g && Cassetto.lavorati(it, dati.impostazioni.ufficio) != null }
         }
         val servizi = delMese.map { it.value }.filterNot(soloPrevisto)
