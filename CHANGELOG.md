@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.86 (versionCode 86)
+- Wiki Ferrovia, sezione «Regole del vademecum»: puoi importare il tuo manuale operativo e normativo in PDF, aprirlo con il lettore PDF del telefono ed esportarlo in una cartella a scelta. Il file resta solo sul telefono e non entra nel repository.
+
 ## 0.0.85 (versionCode 85)
 - Stesse novità della 0.0.84, con la storia del progetto ripartita da zero. Si installa sopra la versione già presente.
 

@@ -121,6 +121,9 @@ tr.hit td { background: var(--hit); transition: background 2s; }
 .pending {
   border: 1px dashed var(--line); border-radius: 8px; padding: 12px 14px; color: var(--muted);
 }
+.pulsanti-manuale { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+button.secondario { background: transparent; color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { tr.hit td { transition: none; } }
 </style>
 
@@ -204,9 +207,14 @@ tr.hit td { background: var(--hit); transition: background 2s; }
 
   <section class="wiki" id="vademecum">
     <h2>Regole del vademecum</h2>
-    <div class="pending">
-      <p>Questa sezione è in attesa. Le regole del vademecum saranno inserite in una prossima versione dell'app.</p>
+    <p>Qui puoi importare il tuo manuale operativo e normativo in PDF. Il file resta solo su questo telefono.</p>
+    <p id="stato-manuale" class="muted">Verifica in corso…</p>
+    <div class="pulsanti-manuale">
+      <button type="button" onclick="Android.importa()">Importa PDF</button>
+      <button type="button" class="secondario" data-serve="1" onclick="Android.apri()">Apri PDF</button>
+      <button type="button" class="secondario" data-serve="1" onclick="Android.esporta()">Esporta PDF</button>
     </div>
+    <p class="muted">Possono esserci errori: verifica sempre le fonti.</p>
   </section>
 
   <p class="muted">Valori trascritti dalla "Tabella tempi accessori, Personale di Scorta, rev. 5-2". Verificare sul documento originale prima dell'uso operativo.</p>
@@ -214,6 +222,12 @@ tr.hit td { background: var(--hit); transition: background 2s; }
 
 <script>
 const NA = "NON AMMESSO";
+
+/* Chiamata dall'app: dice se il manuale PDF è presente e abilita i pulsanti che lo usano. */
+function aggiornaStatoManuale(testo, presente) {
+  document.getElementById("stato-manuale").textContent = testo;
+  document.querySelectorAll("button[data-serve]").forEach(function (b) { b.disabled = !presente; });
+}
 
 const T1_COLS = ["NO P.F.", "Freno manuale o semi-automatica: totale", "base", "P.F. tipo A", "Freno automatica strumentale: totale"];
 const T1 = [
