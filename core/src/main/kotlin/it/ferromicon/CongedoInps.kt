@@ -25,7 +25,7 @@ object CongedoInps {
     private val DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     private const val D = """(\d{2}/\d{2}/\d{4})"""
     private val PERIODO = Regex("""Periodo richiesto:?\s*(?:dal\s*)?$D\s*(?:-|al|–)\s*$D""", RegexOption.IGNORE_CASE)
-    private val TIPO = Regex("""(?:Tipo di domanda|Domanda di):?\s*([^\n]+)""", RegexOption.IGNORE_CASE)
+    private val TIPO = Regex("""(?:Tipo di domanda|Domanda di)\s*:\s*([^\n]+)""", RegexOption.IGNORE_CASE)
     private val PROTOCOLLO = Regex("""Numero di protocollo:?\s*(INPS\.[0-9./]+)""", RegexOption.IGNORE_CASE)
     private val PRESENTATA = Regex("""Data di presentazione:?\s*$D""", RegexOption.IGNORE_CASE)
 
@@ -44,8 +44,9 @@ object CongedoInps {
             if (da != null && a != null && !a.isBefore(da)) da to a else null
         }.distinct().toList()
         if (periodi.isEmpty()) return null
-        val tipo = TIPO.findAll(testo).map { it.groupValues[1].trim() }
-            .firstOrNull { it.contains("congedo", ignoreCase = true) || it.contains("maternit", ignoreCase = true) } ?: "Congedo"
+        val tipi = TIPO.findAll(testo).map { it.groupValues[1].trim() }.toList()
+        val tipo = tipi.firstOrNull { it.contains("parentale", ignoreCase = true) }
+            ?: tipi.firstOrNull { it.contains("congedo", ignoreCase = true) || it.contains("maternit", ignoreCase = true) } ?: "Congedo"
         return Domanda(
             tipo = if (tipo.contains("parentale", ignoreCase = true)) "Congedo parentale" else tipo,
             protocollo = PROTOCOLLO.find(testo)?.groupValues?.get(1)?.trimEnd('.'),
