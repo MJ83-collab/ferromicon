@@ -296,18 +296,6 @@ class ImpostazioniActivity : Activity() {
         col.addView(circolariCampo)
         val richiesteCampo = campoTesto(imp.portaleRichieste, "https://… (portale delle richieste)")
         col.addView(richiesteCampo)
-        col.addView(etichetta("Bussola welfare: nomi e dati scritti da te"))
-        col.addView(nota("Facoltativi. Scrivi prima il sito del welfare: se lasci vuoto il nome dell'ente, l'app lo ricava dal sito. La guida usa quello che scrivi qui; i dati vanno presi dalle fonti ufficiali e controllati da te."))
-        val enteCampo = campoTesto(imp.nomeEnteWelfare, "Nome dell'ente welfare (es. quello del tuo sito)")
-        col.addView(enteCampo)
-        val nomePortaleCampo = campoTesto(imp.nomePortaleRichieste, "Nome del portale delle richieste")
-        col.addView(nomePortaleCampo)
-        val nomeCraCampo = campoTesto(imp.nomeCra, "Nome del circolo o CRA")
-        col.addView(nomeCraCampo)
-        val emailCraCampo = campoTesto(imp.emailCra, "Email del circolo o CRA")
-        col.addView(emailCraCampo)
-        val codiceCampo = campoTesto(imp.codiceSconto, "Codice sconto (se ne hai uno)")
-        col.addView(codiceCampo)
 
         val btnAssunzione = Button(this)
         fun aggiornaAssunzione() {
@@ -512,11 +500,6 @@ class ImpostazioniActivity : Activity() {
                     paginaCircolari = circolariCampo.text.toString().trim(),
                     portaleRichieste = richiesteCampo.text.toString().trim(),
                     escludiUfficioSenzaTimbratura = ufficioCheck.isChecked,
-                    nomeEnteWelfare = enteCampo.text.toString().trim(),
-                    nomePortaleRichieste = nomePortaleCampo.text.toString().trim(),
-                    nomeCra = nomeCraCampo.text.toString().trim(),
-                    emailCra = emailCraCampo.text.toString().trim(),
-                    codiceSconto = codiceCampo.text.toString().trim(),
                     nome = nomeCampo.text.toString().trim(),
                     dataAssunzione = assunzione,
                     livello = livello.selectedItemPosition.let { if (it == 0) null else Livello.values()[it - 1] },

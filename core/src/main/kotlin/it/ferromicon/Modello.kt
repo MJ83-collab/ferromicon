@@ -287,14 +287,8 @@ data class Impostazioni(
     val paginaCircolari: String = "",
     /** Portale dove si caricano le richieste di rimborso. Vuoto = non impostato. */
     val portaleRichieste: String = "",
-    /** Nomi e dati per la Bussola welfare, scritti dall'utente. Vuoti = la guida usa parole generiche. */
-    val nomeEnteWelfare: String = "",
     /** Riepilogo: se vero, le ore d'ufficio previste nei giorni senza timbratura non si contano. Scelta dell'utente. */
     val escludiUfficioSenzaTimbratura: Boolean = false,
-    val nomePortaleRichieste: String = "",
-    val nomeCra: String = "",
-    val emailCra: String = "",
-    val codiceSconto: String = "",
     /** Impianto di appartenenza, scelto da [Impianti.tutti]; vuoto = non impostato. */
     val impianto: String = "",
     /** Nome dell'utente: dà il nome al suo profilo (agenda, calendari, esportazioni). */

@@ -3,6 +3,7 @@ package it.ferromicon
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
@@ -55,11 +56,21 @@ class WelfareActivity : Activity() {
         contenuto.addView(testo("Sussidi e iniziative di welfare per i lavoratori: bussola, circolari, richieste e scadenze.", 13f, Stile.secondario))
 
         contenuto.addView(titolo("Bussola welfare"))
-        contenuto.addView(testo("Riassunto della circolare del 17 novembre 2026: cerca per parola, schede delle " +
-            "prestazioni, regole, domande frequenti e calcolatori. Funziona senza connessione.", 13f, Stile.secondario))
+        contenuto.addView(testo("La guida la carichi tu da un file (.json): cerca per parola, schede, regole e domande frequenti. " +
+            "Il contenuto è tuo: l'app non lo scrive e non lo controlla. Funziona senza connessione.", 13f, Stile.secondario))
         contenuto.addView(pulsante("Apri la bussola welfare") {
             startActivity(Intent(this, WelfareGuidaActivity::class.java))
         })
+        contenuto.addView(pulsante("Importa la guida (file)") { scegliGuida() })
+        if (WelfareGuidaFile.esiste(this)) {
+            contenuto.addView(pulsante("Esporta la guida (file)") { esportaGuida() })
+            contenuto.addView(pulsante("Cancella la guida") {
+                AlertDialog.Builder(this).setTitle("Cancellare la guida?")
+                    .setMessage("Si cancella solo la copia nell'app. Se l'hai esportata, il tuo file resta dov'è.")
+                    .setPositiveButton("Cancella") { _, _ -> WelfareGuidaFile.cancella(this); recreate() }
+                    .setNegativeButton("Annulla", null).show()
+            })
+        }
 
         val imp = Archivio.caricaTutto(this).impostazioni
         if (imp.paginaCircolari.startsWith("https://")) {
@@ -81,6 +92,41 @@ class WelfareActivity : Activity() {
         if (!imp.sitoWelfare.startsWith("https://") && !imp.portaleRichieste.startsWith("https://"))
             contenuto.addView(testo("Scrivi gli indirizzi del welfare della tua azienda in Impostazioni.", 13f, Stile.secondario))
         contenuto.addView(testo("Ferromicon non è un'app ufficiale: i link aprono il sito ufficiale.", 12f, Stile.secondario))
+    }
+
+    // ---------- guida (file) ----------
+
+    private fun scegliGuida() {
+        startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }, RICHIESTA_IMPORTA)
+    }
+
+    private fun esportaGuida() {
+        startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE); type = "application/json"; putExtra(Intent.EXTRA_TITLE, "guida_welfare.json")
+        }, RICHIESTA_ESPORTA)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        when (requestCode) {
+            RICHIESTA_IMPORTA -> {
+                val esito = WelfareGuidaFile.importa(this, uri)
+                Toast.makeText(this, esito ?: "Guida caricata.", Toast.LENGTH_LONG).show()
+                if (esito == null) recreate()
+            }
+            RICHIESTA_ESPORTA -> {
+                val ok = WelfareGuidaFile.esporta(this, uri)
+                Toast.makeText(this, if (ok) "Guida esportata." else "Non sono riuscito a salvare il file.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private companion object {
+        const val RICHIESTA_IMPORTA = 7101
+        const val RICHIESTA_ESPORTA = 7102
     }
 
     // ---------- circolari ----------

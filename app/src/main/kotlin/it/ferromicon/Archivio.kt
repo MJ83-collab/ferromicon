@@ -497,12 +497,7 @@ object Archivio {
         put("sitoWelfare", i.sitoWelfare)
         put("paginaCircolari", i.paginaCircolari)
         put("portaleRichieste", i.portaleRichieste)
-        put("nomeEnteWelfare", i.nomeEnteWelfare)
         put("escludiUfficioSenzaTimbratura", i.escludiUfficioSenzaTimbratura)
-        put("nomePortaleRichieste", i.nomePortaleRichieste)
-        put("nomeCra", i.nomeCra)
-        put("emailCra", i.emailCra)
-        put("codiceSconto", i.codiceSconto)
         put("accessorioArrivoMinuti", i.accessorioArrivoMinuti)
         put("parentaliSpettanti", i.parentaliSpettanti)
         put("permessiSpettanti", i.permessiSpettanti)
@@ -615,12 +610,7 @@ object Archivio {
         sitoWelfare = o.optString("sitoWelfare", ""),
         paginaCircolari = o.optString("paginaCircolari", ""),
         portaleRichieste = o.optString("portaleRichieste", ""),
-        nomeEnteWelfare = o.optString("nomeEnteWelfare", ""),
         escludiUfficioSenzaTimbratura = o.optBoolean("escludiUfficioSenzaTimbratura", false),
-        nomePortaleRichieste = o.optString("nomePortaleRichieste", ""),
-        nomeCra = o.optString("nomeCra", ""),
-        emailCra = o.optString("emailCra", ""),
-        codiceSconto = o.optString("codiceSconto", ""),
         impianto = o.optString("impianto", ""),
         nome = o.optString("nome", ""),
         festiviForzati = o.optJSONArray("festiviForzati")?.let { a ->
