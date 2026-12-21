@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.85 (versionCode 85)
+- Stesse novità della 0.0.84, con la storia del progetto ripartita da zero. Si installa sopra la versione già presente.
+
 ## 0.0.84 (versionCode 84)
 - Welfare: l'app non contiene più nessun testo di guida. La guida la carichi tu da un file .json (Importa la guida), puoi esportarla e cancellarla.
 - Nuova scheda «Fondo e TFR» (Strumenti › Fondi pensione e TFR): stima per confrontare TFR in azienda e fondo pensione, con le ipotesi scelte da te. Non è una consulenza: controlla sempre le fonti ufficiali.
