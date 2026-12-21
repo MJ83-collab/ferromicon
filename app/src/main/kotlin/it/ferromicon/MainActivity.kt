@@ -453,6 +453,14 @@ class MainActivity : Activity() {
 
     /** Giustificativi assenze: scegli il mese, controlla le righe, poi condividi o apri il PDF. */
     private fun giustificativi() {
+        AlertDialog.Builder(this).setTitle("Giustificativi")
+            .setItems(arrayOf("Crea il modulo del mese", "Importa giustificativo (PDF) e confronta")) { _, i ->
+                if (i == 0) sceltaMeseGiustificativi() else startActivity(Intent(this, ImportaGiustificativoActivity::class.java))
+            }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    private fun sceltaMeseGiustificativi() {
         val mesi = listOf(mese, mese.minusMonths(1), mese.plusMonths(1))
         val fmtMese = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.ITALIAN)
         AlertDialog.Builder(this).setTitle("Giustificativi: quale mese?")

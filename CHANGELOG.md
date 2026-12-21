@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.83 (versionCode 83)
+- Giustificativi: nuovo «Importa giustificativo (PDF) e confronta». Scegli il PDF (anche una scansione), controlli le righe e l'app le confronta con agenda e diario di bordo: per ogni differenza spiega il problema e ti fa scegliere se correggere l'agenda.
+
 ## 0.0.82 (versionCode 82)
 - Cerca CID: usa in automatico nomi e CID dei calendari dei turni già caricati, oltre al CSV. L'impianto è proposto dal nome del turno. Il CSV, se c'è, vale di più.
 

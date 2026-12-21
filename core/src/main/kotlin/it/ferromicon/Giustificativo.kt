@@ -57,4 +57,20 @@ object Giustificativo {
         }
         return m
     }
+
+    private val MESI = listOf("gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
+        "settembre", "ottobre", "novembre", "dicembre")
+
+    /** Legge i campi di un PDF creato da Ferromicon (mese, anno e righe). Null se non è un nostro modulo compilato. */
+    fun righeDaCampi(c: Map<String, String>): Pair<YearMonth?, List<RigaImportata>>? {
+        val righe = (1..RIGHE_MAX).mapNotNull { n ->
+            val dal = c["dal_$n"]?.trim()?.toIntOrNull() ?: return@mapNotNull null
+            val al = c["al_$n"]?.trim()?.toIntOrNull() ?: dal
+            RigaImportata(dal, al, c["codice_$n"].orEmpty().trim(), c["descrizione_$n"].orEmpty().trim())
+        }
+        if (righe.isEmpty()) return null
+        val mese = c["mese"]?.trim()?.lowercase(Locale.ITALIAN)?.let { m -> MESI.indexOf(m).takeIf { it >= 0 }?.plus(1) ?: m.toIntOrNull() }
+        val anno = c["anno"]?.trim()?.toIntOrNull()
+        return (if (mese != null && anno != null && mese in 1..12) YearMonth.of(anno, mese) else null) to righe
+    }
 }
