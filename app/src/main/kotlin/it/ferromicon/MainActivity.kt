@@ -244,7 +244,7 @@ class MainActivity : Activity() {
             Strumento("🎌", "Recupero festivi", "Scadenze a 90 giorni", 14),
             Strumento("🧾", "Cedolini e CU", "Importa i PDF e confronta", 18),
             Strumento("🤝", "Welfare " + Archivio.caricaTutto(this).impostazioni.nomeAzienda.ifBlank { "AZIENDA" }, "Bussola, circolari, richieste e scadenze", 46),
-            Strumento("📔", "Diario di bordo", "Controlla diario, turno e cedolino", 23),
+            Strumento("📔", "Diario di lavoro", "Controlla diario, turno e cedolino", 23),
             Strumento("⬆️", "Aggiornamenti", Aggiornamenti.riga(this), 24),
             Strumento("💶", "Straordinario netto", "Quanto resta in tasca", 16),
             Strumento("🏠", "Residenza lavoro", "Ore fuori residenza", 15),

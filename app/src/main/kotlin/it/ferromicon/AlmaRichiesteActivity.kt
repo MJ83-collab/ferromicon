@@ -124,7 +124,7 @@ class AlmaRichiesteActivity : Activity() {
         }
         AlertDialog.Builder(this).setTitle("Nuova richiesta").setView(col)
             .setPositiveButton("Salva") { _, _ ->
-                val d = descrizione.text.toString().trim().ifBlank { "Richiesta ALMA" }
+                val d = descrizione.text.toString().trim().ifBlank { "Richiesta welfare" }
                 RichiesteAlma.salva(this, RichiesteAlma.carica(this) +
                     RichiestaAlma(System.currentTimeMillis(), d, fattura, false))
                 mostra()

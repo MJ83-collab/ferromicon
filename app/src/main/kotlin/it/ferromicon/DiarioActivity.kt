@@ -23,7 +23,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * Diario di bordo: si importa il PDF mensile, l'app lo legge sul telefono e lo confronta con l'agenda
+ * Diario di lavoro: si importa il PDF mensile, l'app lo legge sul telefono e lo confronta con l'agenda
  * (quello che era previsto) e col cedolino dello stesso mese (quello che è stato segnato e pagato).
  */
 class DiarioActivity : Activity() {
@@ -34,7 +34,7 @@ class DiarioActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "Diario di bordo"
+        title = "Diario di lavoro"
         val radice = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         radice.setOnApplyWindowInsetsListener { v, insets ->
             v.setPadding(0, if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(android.view.WindowInsets.Type.statusBars()).top else insets.systemWindowInsetTop, 0, if (android.os.Build.VERSION.SDK_INT >= 30)
@@ -259,6 +259,19 @@ class DiarioActivity : Activity() {
                 a.ritardoArrivo?.takeIf { it != 0 }?.let { append(" (${if (it > 0) "+" else ""}$it')") }
                 if (a.accessoriePartenza + a.accessorieArrivo > 0) append(" · accessorie ${a.accessoriePartenza}+${a.accessorieArrivo}'")
                 appendLine()
+            }
+            // Tempi accessori come nell'agenda (valori delle Impostazioni), per capotreno e macchinista.
+            val imp = Archivio.caricaTutto(this@DiarioActivity).impostazioni
+            if (imp.profiloIl(g.data) != Profilo.UFFICIO) {
+                val inizio = g.attivita.firstNotNullOfOrNull { it.prescrittoPartenza }
+                val fine = g.attivita.lastOrNull { it.prescrittoArrivo != null }?.prescrittoArrivo
+                val fineReale = g.attivita.lastOrNull { it.realeArrivo != null }?.realeArrivo
+                if (inizio != null && fine != null) {
+                    appendLine()
+                    append("Prescritto + accessori ${ora(inizio - imp.accessorioPartenzaMinuti)}–${ora(fine + imp.accessorioArrivoMinuti)}")
+                    if (fineReale != null) append("\nReale + accessori: fine ${ora(fineReale + imp.accessorioArrivoMinuti)}")
+                    appendLine()
+                }
             }
         }
         AlertDialog.Builder(this)
