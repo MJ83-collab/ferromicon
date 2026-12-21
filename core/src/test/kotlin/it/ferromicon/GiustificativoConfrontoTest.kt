@@ -19,7 +19,7 @@ class GiustificativoConfrontoTest {
     }
 
     @Test fun orari() {
-        assertEquals(115, GiustificativoConfronto.minutiTra("10.00", "11.30"))
+        assertEquals(90, GiustificativoConfronto.minutiTra("10.00", "11.30"))
         assertEquals(185, GiustificativoConfronto.minutiTra("09:15", "12:20"))
         assertNull(GiustificativoConfronto.minutiTra("x", "16.21"))
     }
@@ -41,7 +41,7 @@ class GiustificativoConfrontoTest {
     }
 
     @Test fun permessoAOre() {
-        val r = listOf(RigaImportata(16, 16, "A203", "PERM. ORE", "10.00", "11.30"))
+        val r = listOf(RigaImportata(7, 7, "A203", "PERM. ORE", "10.00", "11.30"))
         val x = GiustificativoConfronto.confronta(r, mese, listOf(ass(7, TipoAssenza.PERMESSO_ORARIO, 60)), null)
         assertEquals(90, x.single().correzione?.minuti)
     }
