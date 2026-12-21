@@ -71,6 +71,7 @@ dependencies {
     implementation(project(":core"))
     // Lettura del testo dei PDF (cedolini e CU), tutto sul telefono
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.7.0")
     implementation("androidx.core:core:1.13.1")
 }
 
