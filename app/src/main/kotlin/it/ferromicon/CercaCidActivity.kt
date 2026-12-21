@@ -75,10 +75,12 @@ class CercaCidActivity : Activity() {
     private fun file() = File(filesDir, NOME_FILE)
 
     private fun carica() {
-        elenco = if (file().exists()) ElencoCid.leggi(file().readText()) else emptyList()
+        val daCsv = if (file().exists()) ElencoCid.leggi(file().readText()) else emptyList()
+        val daCalendari = ElencoCid.daCalendari(AgentiArchivio.caricaCalendari(this))
+        elenco = ElencoCid.unisci(daCsv, daCalendari)
         stato.text = if (elenco.isEmpty())
-            "Nessun elenco importato. Scegli un file CSV con colonne CID;Cognome e nome;Impianto."
-        else "Elenco: ${elenco.size} persone."
+            "Nessun elenco. Importa un file CSV (CID;Cognome e nome;Impianto) oppure carica i calendari dei turni: li uso in automatico."
+        else "Elenco: ${elenco.size} persone (${daCsv.size} dal CSV, ${daCalendari.size} dai calendari dei turni già caricati)."
     }
 
     private fun importa() {

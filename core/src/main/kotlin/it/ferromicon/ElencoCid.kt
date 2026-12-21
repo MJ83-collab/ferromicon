@@ -15,6 +15,25 @@ object ElencoCid {
         VoceCid(cid, nominativo, c[2].trim())
     }
 
+    /**
+     * Persone lette dai calendari dei turni già caricati nell'app (nome e CID di ogni riga).
+     * L'impianto si ricava dal nome del turno (es. VARESE_UN → Varese UN) se corrisponde a uno noto; altrimenti resta vuoto
+     * e lo sceglie l'utente alla conferma.
+     */
+    fun daCalendari(calendari: List<CalendarioTurnoAgenti>): List<VoceCid> =
+        calendari.flatMap { c ->
+            val imp = Impianti.tutti.firstOrNull { it.equals(c.turno.replace('_', ' ').trim(), ignoreCase = true) } ?: ""
+            c.righe.mapNotNull { r ->
+                val cid = r.cid.trim().toLongOrNull() ?: return@mapNotNull null
+                if (r.nome.isBlank()) null else VoceCid(cid, r.nome.trim(), imp)
+            }
+        }
+            .distinctBy { it.cid }
+
+    /** Unisce due elenchi: se un CID è in entrambi vale il primo (di solito il CSV, che ha anche l'impianto). */
+    fun unisci(principale: List<VoceCid>, altro: List<VoceCid>): List<VoceCid> =
+        (principale + altro).distinctBy { it.cid }
+
     /** Cerca per CID (inizio) o per parte del nominativo, senza distinguere maiuscole. */
     fun cerca(elenco: List<VoceCid>, query: String, massimo: Int = 50): List<VoceCid> {
         val q = query.trim().uppercase()
