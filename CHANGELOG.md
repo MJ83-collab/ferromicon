@@ -1,5 +1,12 @@
 # Novità
 
+## 0.0.84 (versionCode 84)
+- Welfare: l'app non contiene più nessun testo di guida. La guida la carichi tu da un file .json (Importa la guida), puoi esportarla e cancellarla.
+- Nuova scheda «Fondo e TFR» (Strumenti › Fondi pensione e TFR): stima per confrontare TFR in azienda e fondo pensione, con le ipotesi scelte da te. Non è una consulenza: controlla sempre le fonti ufficiali.
+- «Diario di bordo» ora si chiama «Diario di lavoro». Nel dettaglio del giorno compaiono i tempi accessori.
+- Note legali: dentro l'app c'è l'informativa privacy completa.
+- Impostazioni: puoi scegliere di non contare nel Riepilogo le ore d'ufficio previste nei giorni senza timbratura (spento di default).
+
 ## 0.0.83 (versionCode 83)
 - Giustificativi: nuovo «Importa giustificativo (PDF) e confronta». Scegli il PDF (anche una scansione), controlli le righe e l'app le confronta con agenda e diario di bordo: per ogni differenza spiega il problema e ti fa scegliere se correggere l'agenda.
 
