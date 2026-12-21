@@ -17,14 +17,17 @@ object ElencoCid {
 
     /**
      * Persone lette dai calendari dei turni già caricati nell'app (nome e CID di ogni riga).
-     * L'impianto non c'è nei calendari: resta vuoto e lo sceglie l'utente alla conferma.
+     * L'impianto si ricava dal nome del turno (es. VARESE_UN → Varese UN) se corrisponde a uno noto; altrimenti resta vuoto
+     * e lo sceglie l'utente alla conferma.
      */
     fun daCalendari(calendari: List<CalendarioTurnoAgenti>): List<VoceCid> =
-        calendari.flatMap { it.righe }
-            .mapNotNull { r ->
+        calendari.flatMap { c ->
+            val imp = Impianti.tutti.firstOrNull { it.equals(c.turno.replace('_', ' ').trim(), ignoreCase = true) } ?: ""
+            c.righe.mapNotNull { r ->
                 val cid = r.cid.trim().toLongOrNull() ?: return@mapNotNull null
-                if (r.nome.isBlank()) null else VoceCid(cid, r.nome.trim(), "")
+                if (r.nome.isBlank()) null else VoceCid(cid, r.nome.trim(), imp)
             }
+        }
             .distinctBy { it.cid }
 
     /** Unisce due elenchi: se un CID è in entrambi vale il primo (di solito il CSV, che ha anche l'impianto). */
