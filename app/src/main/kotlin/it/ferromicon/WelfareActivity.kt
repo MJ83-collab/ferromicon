@@ -55,6 +55,10 @@ class WelfareActivity : Activity() {
         contenuto.addView(testo(title.toString(), 22f, Stile.testo, true))
         contenuto.addView(testo("Sussidi e iniziative di welfare per i lavoratori: bussola, circolari, richieste e scadenze.", 13f, Stile.secondario))
 
+        contenuto.addView(titolo("Documenti"))
+        contenuto.addView(testo("Fotografa o carica fatture, referti e ricevute: l'app li trasforma in PDF e li mette in ordine nella tua cartella.", 13f, Stile.secondario))
+        contenuto.addView(pulsante("Scansiona o carica documenti") { startActivity(Intent(this, WelfareScannerActivity::class.java)) })
+
         contenuto.addView(titolo("Bussola welfare"))
         contenuto.addView(testo("La guida la carichi tu da un file (.json): cerca per parola, schede, regole e domande frequenti. " +
             "Il contenuto è tuo: l'app non lo scrive e non lo controlla. Funziona senza connessione.", 13f, Stile.secondario))

@@ -1,6 +1,6 @@
 # Informativa sulla privacy di Ferromicon
 
-Ultimo aggiornamento: 20 dicembre 2026. Autore: Marco Jannino.
+Ultimo aggiornamento: 21 dicembre 2026. Autore: Marco Jannino.
 
 ## In breve
 Ferromicon è un progetto personale e non ufficiale. **I tuoi dati restano sul tuo telefono.** L'autore non li riceve, non li raccoglie e non li condivide con nessuno.
@@ -10,6 +10,9 @@ Turni, assenze, ferie, timbrature, cedolini e CU letti dai tuoi PDF, impostazion
 
 ## Copia di sicurezza
 Se la attivi, l'app salva una copia dei dati in una cartella del telefono che scegli tu. Non viene inviata altrove.
+
+## Documenti del welfare
+Se scansioni o carichi documenti (anche sanitari), l'app li elabora e ne legge il testo **solo sul telefono**: non li invia a nessuno. I PDF finiscono nella cartella che scegli tu e restano lì anche se disinstalli l'app. Altre app con accesso a quella cartella possono leggerli; se la cartella è sincronizzata con un servizio online, li gestisce quel servizio. Le pagine non ancora archiviate restano nella memoria privata dell'app finché le salvi o le elimini. Le foto le scatta l'app fotocamera del telefono, che può avere regole sue.
 
 ## Cosa non fa l'app
 - Non ha account, pubblicità né strumenti di tracciamento.
