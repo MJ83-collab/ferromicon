@@ -215,7 +215,24 @@ class MainActivity : Activity() {
     @Suppress("OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
         if (menuLaterale.visibility == View.VISIBLE) apriMenu(false)
-        else if (scheda != Scheda.AGENDA) { scheda = Scheda.AGENDA; aggiorna() } else super.onBackPressed()
+        else if (scheda != Scheda.AGENDA) { scheda = Scheda.AGENDA; aggiorna() } else chiediUscita()
+    }
+
+    /** Prima di uscire: i dati sono già salvati, ma si può fare un backup su file. */
+    private fun chiediUscita() {
+        AlertDialog.Builder(this)
+            .setTitle("Uscire da Ferromicon?")
+            .setMessage("I dati sono già salvati sul telefono. Se vuoi, prima di uscire puoi fare un backup su file (per esempio su Drive).")
+            .setPositiveButton("Esci") { _, _ -> finish() }
+            .setNeutralButton("Backup ed esci") { _, _ ->
+                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_TITLE, "ferromicon-${LocalDate.now()}.json")
+                }, RICHIESTA_BACKUP_ESCI)
+            }
+            .setNegativeButton("Annulla", null)
+            .show()
     }
 
     private class Strumento(val icona: String, val titolo: String, val nota: String, val id: Int)
@@ -535,11 +552,12 @@ class MainActivity : Activity() {
         if (resultCode != RESULT_OK || uri == null) return
         when (requestCode) {
             CopiaSicurezza.RICHIESTA_CARTELLA -> CopiaSicurezza.dopoSceltaCartella(this, uri)
-            RICHIESTA_BACKUP -> try {
+            RICHIESTA_BACKUP, RICHIESTA_BACKUP_ESCI -> try {
                 contentResolver.openOutputStream(uri)?.use {
                     it.write(Archivio.aTesto(Archivio.caricaTutto(this)).toByteArray())
                 }
                 Toast.makeText(this, "Backup salvato", Toast.LENGTH_SHORT).show()
+                if (requestCode == RICHIESTA_BACKUP_ESCI) finish()
             } catch (e: Exception) {
                 Toast.makeText(this, "Backup non riuscito: ${e.message}", Toast.LENGTH_LONG).show()
             }
@@ -2084,6 +2102,7 @@ class MainActivity : Activity() {
         private const val RICHIESTA_GTFS = 13
         private const val RICHIESTA_IMPORTA_ICS = 14
         private const val RICHIESTA_IMPORTA_FILE = 15
+        private const val RICHIESTA_BACKUP_ESCI = 17
 
         fun ore(min: Long) = String.format("%d h %02d'", min / 60, min % 60)
 
