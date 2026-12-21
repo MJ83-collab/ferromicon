@@ -1,0 +1,100 @@
+Novità della versione 0.0.74
+## 0.0.74 (versionCode 74)
+• Importazione PDF: il diario viene riconosciuto da solo, o scelto come «Diario di lavoro» dal menu «Che PDF è?», e si importa subito nel Diario.
+
+## 0.0.73 (versionCode 73)
+• Diario di bordo: dopo l'importazione l'agenda si completa da sola per i giorni che mancano (retroattivo). I giorni già in agenda non cambiano.
+
+## 0.0.72 (versionCode 72)
+• Calendario agente: da inidoneo (ufficio) sabato e domenica sono riposo, nei feriali c'è l'orario d'ufficio previsto 08:15–16:21. L'orario reale si modifica dall'agenda (tocca la riga) e si aggiorna in widget e calendario.
+
+## 0.0.71 (versionCode 71)
+• Riepilogo del mese: la riga è «Condotta» per il macchinista e «Scorta» per il capotreno.
+
+## 0.0.70 (versionCode 70)
+• Riepilogo del mese: condotta o scorta compaiono solo per i giorni da macchinista o da capotreno idoneo. In ufficio o da inidoneo, temporaneo o definitivo, non si vedono.
+
+## 0.0.69 (versionCode 69)
+• Idoneità: la proposta di cambio arriva anche dai diari di bordo (mese quasi senza servizi in treno). Promemoria e strumenti del treno non compaiono nei giorni d'ufficio, e il menu mostra solo le funzioni del profilo in corso.
+
+## 0.0.68 (versionCode 68)
+• Idoneità: l'app legge la paga ordinaria dei cedolini e, se vede un calo netto, propone la data del cambio. Non salva nulla da sola: scegli lo stato e tocca Salva.
+
+## 0.0.67 (versionCode 67)
+• Menu e Strumenti mostrano solo le funzioni del profilo in corso: in ufficio spariscono Cerca treno, Abilitazioni, Orario, Rubrica stazioni e Premio biglietti; da capotreno e macchinista spariscono Entrata e uscita, Turni in terza e Cartellino SAP. In ufficio il riquadro in cima all'app mostra l'orario d'ufficio (es. 08:15–16:21) invece del prossimo treno. Widget Prossimo servizio: in ufficio (inidoneo) mostra l'orario d'ufficio (es. 08:15–16:21) invece dei treni.
+
+## 0.0.66 (versionCode 66)
+• Perdita stipendiale: nel grafico a barre ogni mese ha anche la barra del netto (azzurra) accanto alla paga ordinaria lorda (gialla) e alla perdita (rossa), con la legenda dei colori.
+
+## 0.0.65 (versionCode 65)
+• Agenda: nei giorni in cui sei in ufficio (inidoneo temporaneo o definitivo) il riquadro «Fine giornata» con l'arrivo reale del treno e la ricerca su AZIENDA non compare più.
+
+## 0.0.64 (versionCode 64)
+• Perdita stipendiale: due grafici (barre con la perdita rispetto alla media da idoneo, e linea della paga ordinaria). Nuovo «Rapporto di tutti i cedolini», anche di anni diversi: grafico, totali per anno, tabella mese per mese e voci principali (scorta, notturno, straordinario, indennità).
+
+## 0.0.63 (versionCode 63)
+• Diario di bordo: puoi scegliere più PDF insieme (anche tutti i mesi dell'anno). L'app li legge uno dopo l'altro e alla fine mostra l'esito di ciascuno; due file dello stesso mese si sostituiscono.
+
+## 0.0.62 (versionCode 62)
+• Agenda: il «Permesso a ore» mostra anche entrata e uscita del giorno; toccandolo, «Entrata e uscita» le imposta e le memorizza, e il permesso si ricalcola da solo.
+
+## 0.0.61 (versionCode 61)
+• Agenda: la giornata d'ufficio timbrata compare in «Servizi e assenze» con entrata, uscita, durata e permesso; tocchi la riga per cambiare entrata e uscita e tutto si ricalcola (permesso, cassetto, widget). Un «Permesso a ore» scritto a mano su un giorno timbrato viene sostituito dal calcolo della timbratura; su un giorno senza timbratura vale l'ora scritta nella nota (es. 2:32) e scala dal monte permessi. In Timbrature il saldo del mese non va più in negativo per i giorni corti.
+
+## 0.0.60 (versionCode 60)
+• Badge e agenda collegati (ufficio): ogni giornata timbrata finisce in agenda con gli orari veri, e le ore non lavorate diventano in automatico un «Permesso a ore» con i minuti esatti, scalato dal monte permessi (ex festività e anzianità x 7:36). Nell'agenda, nei widget Badge, Ferie e Permessi vedi i permessi usati, quando li hai usati e quanti ne restano. Se correggi una timbratura vecchia o cambi gli orari, tutto si ricalcola. Il cassetto ore non va più in negativo per i giorni corti: conta solo le ore in più. Nuove assenze in agenda: «Recupero festività anticipato» e «Recupero riposo anticipato»; il primo fa scendere il saldo dei recuperi finché la festività non viene lavorata.
+
+## 0.0.59 (versionCode 59)
+• Pulizia: tolti dall'app i riferimenti a date personali usati per una correzione una tantum. Nessun cambiamento per te.
+
+## 0.0.58 (versionCode 58)
+• Contratto: nuovi permessi retribuiti in agenda (lutto 3 giorni, grave infermità 3 giorni l'anno, matrimonio 15 giorni, donazione di sangue), che non scalano le ferie. I permessi per anzianità si calcolano dalla data di assunzione (da verificare per AZIENDA sul cedolino; se scrivi un numero in Impostazioni vale il tuo). Recupero festività: accanto alla scadenza a 90 giorni compare quella a 30 giorni per la festa nel turno programmato. Ferie: avviso se non hai ancora 15 giorni di calendario di fila tra il 15 giugno e il 15 settembre. Nuova scheda in Guida con ferie, permessi e festività secondo il contratto.
+
+## 0.0.57 (versionCode 57)
+• Idoneità: ora l'app distingue idoneo, inidoneo temporaneo (resti capotreno, lavori in ufficio 08:15-16:21, paga fissa senza le voci dei turni), inidoneo definitivo (ufficio/staff, resti B1 senza indennità da capotreno) e infortunio in agenda. Prossima visita al sanitario in Impostazioni, con avviso una settimana prima e il giorno prima. Strumenti › Perdita stipendiale: quanto perdi ogni mese rispetto alla media degli ultimi 12 cedolini da idoneo. Nel menu laterale, accanto a Ferromicon, compaiono versione e "by Marco Jannino".
+
+## 0.0.56 (versionCode 56)
+• Ufficio, turni in terza: imposti una volta il ciclo (giornate di lavoro con entrata e uscita, o di riposo) e il primo giorno. Strumenti › Turni in terza genera in agenda i servizi e i riposi per un anno. Puoi cambiare ogni servizio uno per uno. I turni generati prima vengono sostituiti; dove c'è un servizio inserito a mano, il turno non viene messo.
+
+## 0.0.55 (versionCode 55)
+• Ufficio: orario flessibile secondo contratto. Entrata standard 08:15, uscita 16:21; si può entrare fino alle 09:15 e ogni minuto di ritardo si recupera la sera (08:17 → 16:23). Prima delle 08:15 il conto parte dalle 08:15. Pausa di 30' solo oltre 6 ore. Se esci prima, la differenza è il permesso del giorno. Il widget Badge mostra l'uscita di oggi, le ore lavorate finora e il permesso. I valori delle versioni precedenti (7:30–9:00) passano ai nuovi, e restano modificabili in Parametri.
+
+## 0.0.54 (versionCode 54)
+• Capotreno: nuova sezione "Premio biglietti" (Strumenti). Ogni versamento ha data, totale emesso e premio (se lasci vuoto il premio, l'app propone il 25% del totale). Totali del mese e dell'anno, confronto con le voci del premio nel cedolino importato, nuovo widget "Premio biglietti".
+
+## 0.0.53 (versionCode 53)
+• Scarica cedolini e CU: i menu del periodo includono 13esima e 14esima (dopo dicembre) e si possono toccare anche con "Tutto il periodo" attivo, che si spegne da solo. "Solo quest'anno" comprende 13esima e 14esima.
+
+## 0.0.52 (versionCode 52)
+• Corretto: dopo l'aggiornamento l'app mostrava ancora "disponibile" la versione appena installata. Ora l'avviso compare solo se la versione installata è più vecchia.
+
+## 0.0.51 (versionCode 51)
+• Tratte: la linea di un treno si riconosce dalle sue fermate reali, scaricate da ViaggiaTreno (fonte libera, come l'app Binario). Varese–Milano via Gallarate e via Saronno non si confondono più. Si invia solo il numero del treno.
+• Per i treni che ViaggiaTreno non conosce (per esempio rete FerrovieNord) valgono i numeri dei treni scritti per la tratta; in dubbio il treno non conta.
+
+## 0.0.50 (versionCode 50)
+• Tratte: un treno conta per una tratta solo dal suo numero (non più da partenza e arrivo). Per ogni tratta si impostano i numeri dei treni: esatti, intervalli o serie (es. 24xxx). Treni con numero non elencato non contano.
+
+## 0.0.49 (versionCode 49)
+• Abilitazioni › Tratte (capotreno e macchinista): si perde dopo 365 giorni senza fare la tratta, il conteggio riparte quando la rifai. Elenco dai quadri dell'orario AZIENDA, stazioni modificabili, tratte personalizzate.
+• Confronto tra tratte fatte (agenda) e turno scaricato: avvisa se il turno non prevede la tratta prima della scadenza.
+• Patente B1 (macchinista): data di scadenza, aggiornabile dopo il rinnovo.
+• Avvisi 2 mesi, 1 mese e 1 settimana prima della scadenza di patente e tratte.
+
+## 0.0.48 (versionCode 48)
+• Tema (automatico, chiaro, scuro, alto contrasto) e colore principale a scelta; la dimensione del testo vale ora anche per i widget.
+• Ufficio: Strumenti › Entrata e uscita, con badge entrata/uscita, correzione a mano, flessibilità e cassetto ore (parametri modificabili).
+• Nuovo widget "Badge" per l'ufficio: due tasti per memorizzare entrata e uscita, mostra quando si può uscire e il cassetto ore.
+
+## 0.0.47 (versionCode 47)
+• Quattro nuovi widget per la Home: Prossimo treno (conto alla rovescia), Ore lavorate (settimana, mese, anno), Ferie e permessi (usati, programmati, da usare), Prossimi 7 giorni.
+• Avviso "Informazioni e responsabilità" completato: l'app non è ufficiale, l'autore non risponde di disservizi lavorativi e va sempre verificata la fonte ufficiale.
+
+## 0.0.46 (versionCode 46)
+• Le statistiche d'uso (anonime, per la beta) sono ora attive: schermata iniziale con CID e consenso, report settimanale all'autore. Nessun nome e nessun contenuto dell'agenda.
+
+## 0.0.45 (versionCode 45)
+• Versione beta: si usa con il proprio CID (7 cifre, cifrato sul telefono e poi non modificabile) e il consenso alle statistiche di utilizzo (aperture, funzioni, ricerche nella Guida, profilo). Mai nome, CID in chiaro o dati dell'agenda. Chi non accetta può salvare un backup.
+• Impostazioni › Idoneità: inidoneo temporaneo o definitivo (ufficio) e di nuovo idoneo (capotreno o macchinista), ognuno con la sua data. Ogni giorno si conta con il profilo di quel giorno: i mesi passati restano come erano. Da inidoneo le ferie a lettere non valgono: si tolgono dall'agenda e le ferie si mettono a mano.
+• Calendario agente: per la privacy dei colleghi si genera solo il calendario del proprio CID.
+• Avviso di nuova versione anche con l'app chiusa: l'app controlla ogni 12 ore (e dopo il riavvio del telefono) e manda una notifica per scaricarla. A ogni apertura dell'app controlla se è l'ultima versione e, se non lo è, chiede di aggiornare ("Scarica e installa").

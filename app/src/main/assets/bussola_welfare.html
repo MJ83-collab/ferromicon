@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bussola welfare</title>
+<style>
+:root{--g:#1f7a3a;--gl:#e8f4ec;--bg:#f6f8f6;--tx:#1b2420;--mu:#5a665f;--bd:#d5ddd7;--wa:#fff4d6;--wab:#e6c25a}
+@media(prefers-color-scheme:dark){:root{--g:#5cc47e;--gl:#17301f;--bg:#111613;--tx:#e8eee9;--mu:#9aa8a0;--bd:#2c3a31;--wa:#3a3216;--wab:#8a7230}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--g);color:#fff;padding:20px 16px}
+header h1{margin:0 0 4px;font-size:1.35rem}
+header p{margin:0;opacity:.9;font-size:.9rem}
+main{max-width:860px;margin:0 auto;padding:12px 14px 60px}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.search input{width:100%;padding:12px 14px;font-size:1rem;border:2px solid var(--g);border-radius:10px;background:var(--bg);color:var(--tx)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--g);color:var(--g);background:transparent;border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--g);color:#fff}
+h2{font-size:1.15rem;margin:26px 0 8px;color:var(--g)}
+details{background:var(--bg);border:1px solid var(--bd);border-radius:10px;margin:8px 0}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.3rem;color:var(--g)}
+details[open] summary::after{content:"–"}
+.body{padding:0 14px 14px}
+.body h4{margin:12px 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.body ul{margin:4px 0;padding-left:20px}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--gl);color:var(--g);font-weight:600;white-space:nowrap}
+.amt{font-weight:700;color:var(--g)}
+.box{background:var(--gl);border-radius:10px;padding:12px 14px;margin:10px 0}
+.warn{background:var(--wa);border:1px solid var(--wab);border-radius:10px;padding:12px 14px;margin:10px 0}
+.calc label{display:block;margin:8px 0 2px;font-size:.9rem}
+.calc input,.calc select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;font-size:1rem;background:var(--bg);color:var(--tx)}
+.res{margin-top:10px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left}
+.empty{padding:20px;text-align:center;color:var(--mu)}
+mark{background:#ffe27a;color:#000;border-radius:3px}
+.sum li{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+<h1 id="ht">Bussola welfare</h1>
+<p id="hs"></p>
+</header>
+<main>
+<div class="warn"><b>Guida tua.</b> Il contenuto lo hai caricato tu da un file: l'app non lo ha scritto né lo controlla. Importi, regole e scadenze possono cambiare: controlla sempre le fonti ufficiali del tuo ente. Decidi tu cosa usare.</div>
+<div id="vuota" class="box" style="display:none"><b>Nessuna guida caricata.</b><br>Torna alla pagina del welfare e premi «Importa la guida (file)». Il file è un .json nel formato di Ferromicon: puoi crearlo tu o scambiarlo con altri, e puoi esportare quella che hai.</div>
+<div id="app" style="display:none">
+<div class="search">
+<input id="q" type="search" placeholder="Cerca una parola…" autocomplete="off">
+<div class="chips" id="chips"></div>
+</div>
+<div id="results"></div>
+<div id="static"></div>
+<p id="nota" style="color:var(--mu);font-size:.85rem;margin-top:30px"></p>
+</div>
+</main>
+<script>
+const G=/*GUIDA*/null;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const arr=x=>Array.isArray(x)?x:[];
+if(!G){document.getElementById("vuota").style.display="";}
+else{
+document.getElementById("app").style.display="";
+if(G.titolo)document.getElementById("ht").textContent=G.titolo;
+document.getElementById("hs").textContent=G.sottotitolo||"";
+document.getElementById("nota").textContent=G.nota||"";
+const SCHEDE=arr(G.schede),FAQ=arr(G.faq),SEZ=arr(G.sezioni);
+const CATS=["Tutte"].concat(arr(G.categorie)).concat(FAQ.length?["FAQ"]:[]);
+let cat="Tutte";
+const chips=document.getElementById("chips");
+const q=document.getElementById("q");q.oninput=render;
+function hl(s,w){s=esc(s);if(!w.length)return s;return s.replace(new RegExp("("+w.map(x=>esc(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi"),"<mark>$1</mark>")}
+function li(a,w){a=arr(a);return a.length?"<ul>"+a.map(x=>"<li>"+hl(x,w)+"</li>").join("")+"</ul>":""}
+function schedaHtml(i,w,open){
+ let h=`<details${open?" open":""}><summary><span>${hl(i.titolo,w)}</span>${i.etichetta?`<span class="badge">${esc(i.etichetta)}</span>`:""}</summary><div class="body">`;
+ if(i.importo)h+=`<p class="amt">${hl(i.importo,w)}</p>`;
+ if(i.chi)h+=`<h4>Chi</h4><p>${hl(i.chi,w)}</p>`;
+ if(arr(i.come).length)h+=`<h4>Cosa fare</h4>${li(i.come,w)}`;
+ if(arr(i.rientra).length)h+=`<h4>Rientra</h4>${li(i.rientra,w)}`;
+ if(arr(i.nonRientra).length)h+=`<h4>Non rientra</h4>${li(i.nonRientra,w)}`;
+ if(i.nota)h+=`<h4>Attenzione</h4><p>${hl(i.nota,w)}</p>`;
+ if(i.tasse)h+=`<h4>Tasse</h4><p>${hl(i.tasse,w)}</p>`;
+ return h+"</div></details>";
+}
+function disegnaChips(){chips.innerHTML="";CATS.forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===cat?" on":"");b.textContent=c;b.onclick=()=>{cat=c;disegnaChips();render()};chips.appendChild(b)})}
+function sezioniHtml(){return SEZ.map(s=>`<h2>${esc(s.titolo)}</h2><div class="box">${li(s.voci,[])}</div>`).join("")}
+function render(){
+ const w=q.value.trim().toLowerCase().split(/\s+/).filter(x=>x.length>1);
+ const filtering=w.length>0||cat!=="Tutte";
+ const st=document.getElementById("static");st.innerHTML=filtering?"":sezioniHtml();
+ const m=s=>w.every(x=>s.toLowerCase().includes(x));
+ let out="",n=0;
+ if(cat!=="FAQ"){
+  const its=SCHEDE.filter(i=>(cat==="Tutte"||i.categoria===cat)&&m([i.titolo,i.importo,i.chi,arr(i.come).join(" "),arr(i.rientra).join(" "),arr(i.nonRientra).join(" "),i.nota,i.tasse,i.parole].map(x=>x||"").join(" ")));
+  n+=its.length;out+=its.map(i=>schedaHtml(i,w,w.length>0&&its.length<=3)).join("");
+ }
+ if(cat==="Tutte"||cat==="FAQ"){
+  const fs=FAQ.filter(f=>m((f.domanda||"")+" "+(f.risposta||"")));n+=fs.length;
+  if(fs.length)out+="<h2>Domande frequenti</h2>"+fs.map(f=>`<details${w.length&&fs.length<=3?" open":""}><summary>${hl(f.domanda,w)}</summary><div class="body"><p>${hl(f.risposta,w)}</p></div></details>`).join("");
+ }
+ document.getElementById("results").innerHTML=filtering?(n?`<p style="color:var(--mu)">${n} risultati</p>`+out:'<div class="empty">Nessun risultato. Prova una parola più semplice.</div>'):out;
+}
+disegnaChips();render();
+}
+</script>
+</body>
+</html>
