@@ -131,6 +131,4 @@ object GiustificativoConfronto {
     }
 
     private fun fmt(d: LocalDate) = "${d.dayOfMonth}/${d.monthValue}"
-
-    private operator fun Int.rangeTo(o: Int) = IntRange(this, o)
 }

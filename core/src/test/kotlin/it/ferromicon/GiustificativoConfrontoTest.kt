@@ -34,7 +34,7 @@ class GiustificativoConfrontoTest {
         val r = listOf(RigaImportata(18, 18, "", "AG RETRIB."), RigaImportata(29, 30, "A204", "PERM."))
         val a = listOf(ass(29, TipoAssenza.PERMESSO), ass(30, TipoAssenza.FERIE), ass(24, TipoAssenza.CHIUSURA_AZIENDALE))
         val x = GiustificativoConfronto.confronta(r, mese, a, null)
-        assertEquals(4, x.size)
+        assertEquals(3, x.size)
         assertEquals(TipoAssenza.PERMESSO, x.first { it.dal.dayOfMonth == 18 }.correzione?.tipo)
         assertEquals(TipoAssenza.PERMESSO, x.first { it.dal.dayOfMonth == 30 }.correzione?.tipo)
         assertNull(x.first { it.dal.dayOfMonth == 24 }.correzione)

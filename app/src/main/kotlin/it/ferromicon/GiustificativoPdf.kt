@@ -91,4 +91,13 @@ object GiustificativoPdf {
         }
         return out
     }
+
+    /** Legge i campi di un PDF con moduli (come quelli creati da Ferromicon). Vuoto se il PDF non ha campi. */
+    fun leggiCampi(ctx: Context, input: java.io.InputStream): Map<String, String> {
+        PDFBoxResourceLoader.init(ctx.applicationContext)
+        PDDocument.load(input).use { doc ->
+            val form = doc.documentCatalog.acroForm ?: return emptyMap()
+            return form.fields.associate { it.fullyQualifiedName to (it.valueAsString ?: "") }
+        }
+    }
 }

@@ -73,6 +73,11 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".ImportaGiustificativoActivity"
+            android:exported="false"
+            android:label="Importa giustificativo"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".NoteLegaliActivity"
             android:exported="false"
             android:parentActivityName=".ImpostazioniActivity" />
