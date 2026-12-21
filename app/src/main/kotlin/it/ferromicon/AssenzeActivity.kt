@@ -150,7 +150,8 @@ class AssenzeActivity : Activity() {
     private fun conferma(d: CongedoInps.Domanda) {
         val dati = Archivio.caricaTutto(this)
         val giorni = d.periodi.flatMap { (da, a) -> generateSequence(da) { it.plusDays(1) }.takeWhile { !it.isAfter(a) }.toList() }.toSet()
-        val gia = d.protocollo != null && dati.assenze.any { it.tipo == TipoAssenza.PARENTALE && it.note.contains(d.protocollo) }
+        val prot = d.protocollo
+        val gia = prot != null && dati.assenze.any { it.tipo == TipoAssenza.PARENTALE && it.note.contains(prot) }
         val altre = dati.assenze.filter { it.data in giorni && it.tipo != TipoAssenza.PARENTALE }
         val servizi = dati.servizi.count { it.turno.inizio.toLocalDate() in giorni }
         val msg = buildString {
