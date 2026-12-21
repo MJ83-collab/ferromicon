@@ -112,10 +112,14 @@ val controllaLicenze by tasks.registering {
             return nomi?.takeIf { it.isNotEmpty() }?.joinToString(" + ")
         }
 
+        // Licenze lette a mano nel repository ufficiale, perché il pacchetto non le dichiara. Vale solo per questa versione esatta:
+        // se cambia, il controllo si ferma di nuovo. Fonte: github.com/adaptech-cz/Tesseract4Android/blob/master/LICENSE
+        val verificate = mapOf("cz.adaptech.tesseract4android:tesseract4android:4.9.0" to "Apache License 2.0")
+
         val righe = voci.map { v ->
             val nome = (v["moduleName"] as? String) ?: "?"
             val versione = (v["moduleVersion"] as? String) ?: "?"
-            Triple(nome, versione, licenzaDi(v) ?: "SCONOSCIUTA")
+            Triple(nome, versione, licenzaDi(v) ?: verificate["$nome:$versione"] ?: "SCONOSCIUTA")
         }.distinct().sortedBy { it.first }
 
         val nonAmmesse = righe.filter { !ammesse.containsMatchIn(it.third) }
@@ -126,7 +130,14 @@ val controllaLicenze by tasks.registering {
         }
 
         // Dati che non sono una dipendenza Gradle ma stanno negli assets.
-        val tutte = (righe + Triple("tesseract-ocr/tessdata_fast (ita.traineddata)", "main", "Apache License 2.0")).sortedBy { it.first }
+        // Le ultime sono librerie native contenute in Tesseract4Android.
+        val tutte = (righe + listOf(
+            Triple("tesseract-ocr/tessdata_fast (ita.traineddata)", "main", "Apache License 2.0"),
+            Triple("Tesseract OCR", "in Tesseract4Android 4.9.0", "Apache License 2.0"),
+            Triple("Leptonica", "in Tesseract4Android 4.9.0", "BSD 2-Clause"),
+            Triple("libpng", "in Tesseract4Android 4.9.0", "PNG Reference Library License 2"),
+            Triple("libjpeg", "in Tesseract4Android 4.9.0", "Independent JPEG Group License")
+        )).sortedBy { it.first }
 
         val json = mapOf("dipendenze" to tutte.map { mapOf("nome" to it.first, "versione" to it.second, "licenza" to it.third) })
         destinazione.get().asFile.apply { parentFile.mkdirs() }.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(json)))
