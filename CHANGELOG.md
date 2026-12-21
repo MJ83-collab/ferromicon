@@ -1,5 +1,12 @@
 # Novità
 
+## 0.0.87 (versionCode 87)
+- Nuova icona e immagine d'apertura: compare per 3 secondi all'avvio (toccala per chiuderla subito).
+- Wiki: puoi caricare più manuali PDF (Manuale 1, Manuale 2...) con titoli modificabili. Il pulsante «Crea guida» costruisce un indice dei manuali caricati; toccando un titolo si apre il lettore dentro l'app alla pagina giusta. I file restano solo sul tuo telefono.
+- Assenze (Strumenti › Assenze): conteggi, regole e limiti per congedo parentale, ferie e permessi, malattia e infortunio, con link alle fonti ufficiali. Puoi importare la domanda INPS di congedo parentale (PDF) e inserirla in agenda, e confrontarla con i cedolini.
+- Home più veloce e più stabile. Quando esci dall'app chiede se vuoi uscire, fare il backup ed uscire, oppure restare.
+- Wiki: tolti i valori copiati da documenti interni.
+
 ## 0.0.86 (versionCode 86)
 - Wiki Ferrovia, sezione «Regole del vademecum»: puoi importare il tuo manuale operativo e normativo in PDF, aprirlo con il lettore PDF del telefono ed esportarlo in una cartella a scelta. Il file resta solo sul telefono e non entra nel repository.
 
