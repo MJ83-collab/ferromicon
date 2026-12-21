@@ -10,6 +10,10 @@ import android.webkit.WebView
 import android.widget.EditText
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.io.MemoryUsageSetting
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.text.PDFTextStripper
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -59,6 +63,59 @@ class WikiPdf(private val a: Activity, private val web: WebView) {
     }
 
     private fun file(id: String) = File(cartella, "$id.pdf")
+    private fun fileGuida(id: String) = File(cartella, "$id.guida.json")
+    private fun guida(id: String): JSONObject? = try { fileGuida(id).takeIf { it.isFile }?.let { JSONObject(it.readText()) } } catch (e: Exception) { null }
+    @Volatile private var guidaInCorso = false
+
+    /**
+     * Crea la guida di tutti i manuali: pagine, se c'è testo, e i titoli trovati con la loro pagina.
+     * Gira in un thread a parte. Un PDF che non si riesce a leggere non blocca gli altri e non fa chiudere l'app.
+     */
+    private fun creaGuida() {
+        if (guidaInCorso) { Toast.makeText(a, "La guida è già in preparazione.", Toast.LENGTH_SHORT).show(); return }
+        val lista = elenco()
+        if (lista.isEmpty()) { Toast.makeText(a, "Prima importa un PDF.", Toast.LENGTH_LONG).show(); return }
+        guidaInCorso = true
+        Toast.makeText(a, "Creo la guida di ${lista.size} manuali…", Toast.LENGTH_SHORT).show()
+        Thread {
+            var ok = 0
+            lista.forEachIndexed { n, m ->
+                a.runOnUiThread { web.evaluateJavascript("statoGuida(${JSONObject.quote("Guida: ${n + 1} di ${lista.size}…")});", null) }
+                try {
+                    if (!PdfPronto.fatto) { PDFBoxResourceLoader.init(a.applicationContext); PdfPronto.fatto = true }
+                    PDDocument.load(file(m.id), MemoryUsageSetting.setupTempFileOnly()).use { doc ->
+                        val tot = doc.numberOfPages
+                        val stripper = PDFTextStripper()
+                        val testi = (1..tot).map { pg -> stripper.startPage = pg; stripper.endPage = pg; stripper.getText(doc) }
+                        val parole = testi.sumOf { t -> t.split(Regex("\\s+")).count { it.length > 1 } }
+                        val titoli = JSONArray()
+                        TitoliManuale.trova(testi).forEach { titoli.put(JSONObject().put("p", it.pagina).put("t", it.testo)) }
+                        val g = JSONObject().put("pagine", tot).put("parole", parole).put("scansione", parole < 20 * tot)
+                            .put("creata", System.currentTimeMillis()).put("titoli", titoli)
+                        fileGuida(m.id).writeText(g.toString())
+                        ok++
+                    }
+                } catch (e: Throwable) {
+                    // PDF protetto, rovinato o troppo grande per la memoria: si salta, gli altri vanno avanti.
+                }
+            }
+            a.runOnUiThread {
+                guidaInCorso = false
+                Toast.makeText(a, if (ok == lista.size) "Guida pronta." else "Guida pronta per $ok manuali su ${lista.size}: gli altri non si leggono.", Toast.LENGTH_LONG).show()
+                aggiornaStato()
+            }
+        }.start()
+    }
+
+    /** Apre il manuale nel visore dell'app, alla pagina indicata. */
+    fun leggi(id: String, pagina: Int) {
+        if (!file(id).isFile) { Toast.makeText(a, "Manuale non trovato.", Toast.LENGTH_LONG).show(); return }
+        val titolo = elenco().firstOrNull { it.id == id }?.titolo ?: "Manuale"
+        a.startActivity(Intent(a, ManualeVisoreActivity::class.java)
+            .putExtra(ManualeVisoreActivity.EXTRA_FILE, file(id).absolutePath)
+            .putExtra(ManualeVisoreActivity.EXTRA_TITOLO, titolo)
+            .putExtra(ManualeVisoreActivity.EXTRA_PAGINA, pagina))
+    }
 
     /** Al primo uso sposta il vecchio manuale unico nell'elenco, senza perderlo. */
     private fun migra() {
@@ -81,6 +138,8 @@ class WikiPdf(private val a: Activity, private val web: WebView) {
         @JavascriptInterface fun esporta(id: String) { a.runOnUiThread { chiediEsporta(id) } }
         @JavascriptInterface fun rinomina(id: String) { a.runOnUiThread { chiediRinomina(id) } }
         @JavascriptInterface fun cancella(id: String) { a.runOnUiThread { chiediCancella(id) } }
+        @JavascriptInterface fun creaGuida() { a.runOnUiThread { creaGuida() } }
+        @JavascriptInterface fun leggi(id: String, pagina: Int) { a.runOnUiThread { leggi(id, pagina) } }
     }
 
     /** Manda alla pagina l'elenco dei manuali. */
@@ -88,7 +147,9 @@ class WikiPdf(private val a: Activity, private val web: WebView) {
         val arr = JSONArray()
         elenco().forEach { m ->
             val f = file(m.id)
-            arr.put(JSONObject().put("id", m.id).put("titolo", m.titolo).put("kb", f.length() / 1024))
+            val o = JSONObject().put("id", m.id).put("titolo", m.titolo).put("kb", f.length() / 1024).put("creato", m.creato)
+            guida(m.id)?.let { o.put("guida", it) }
+            arr.put(o)
         }
         val script = "aggiornaManuali(${JSONObject.quote(arr.toString())});"
         web.post { web.evaluateJavascript(script, null) }
@@ -178,6 +239,7 @@ class WikiPdf(private val a: Activity, private val web: WebView) {
             .setMessage("Il PDF viene cancellato dal telefono. Se non l'hai esportato, non si recupera. Gli altri manuali restano.")
             .setPositiveButton("Cancella") { _, _ ->
                 file(id).delete()
+                fileGuida(id).delete()
                 salva(elenco().filter { it.id != id })
                 aggiornaStato()
             }
@@ -209,3 +271,6 @@ class WikiPdf(private val a: Activity, private val web: WebView) {
         }
     }
 }
+
+/** PDFBox va preparato una volta sola per tutta l'app. */
+object PdfPronto { @Volatile var fatto = false }

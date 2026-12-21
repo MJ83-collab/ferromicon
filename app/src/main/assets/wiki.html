@@ -8,6 +8,8 @@
 <style>
 .manuale { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: var(--surface); }
 .manuale .mtitolo { font-weight: 600; }
+.indice-manuale { margin: 6px 0; padding-left: 18px; }
+.indice-manuale li { margin: 4px 0; }
 /* Layout: testata con ricerca in alto, indice sotto, poi le sezioni in colonna singola. */
 :root {
   --bg: #f6f5f1;
@@ -182,7 +184,9 @@ button:disabled { opacity: 0.45; cursor: default; }
     <p>Puoi caricare più manuali in PDF. Ogni manuale ha un titolo che puoi cambiare. I file restano solo su questo telefono. Un nuovo import non cancella gli altri.</p>
     <div class="pulsanti-manuale">
       <button type="button" onclick="Android.importa()">Importa un PDF</button>
+      <button type="button" class="secondario" onclick="Android.creaGuida()">Crea guida</button>
     </div>
+    <p class="muted">«Crea guida» legge i manuali e prepara per ognuno una scheda e un indice dei titoli trovati. L'indice è automatico e può contenere errori: per le regole vale sempre il manuale.</p>
     <p id="stato-manuali" class="muted">Verifica in corso…</p>
     <div id="elenco-manuali"></div>
     <p class="muted">Possono esserci errori: verifica sempre le fonti.</p>
@@ -204,21 +208,50 @@ document.querySelectorAll("section.wiki").forEach(sec => {
   });
 });
 
-/* Chiamata dall'app con l'elenco dei manuali (JSON: id, titolo, kb). */
+/* Mostra a che punto è la creazione della guida. */
+function statoGuida(testo) {
+  document.getElementById("stato-manuali").textContent = testo;
+}
+
+function dataIt(ms) {
+  if (!ms) return "";
+  var d = new Date(ms);
+  return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
+}
+
+/* Chiamata dall'app con l'elenco dei manuali (JSON: id, titolo, kb, creato, guida). */
 function aggiornaManuali(json) {
   var lista = JSON.parse(json);
   var box = document.getElementById("elenco-manuali");
   document.getElementById("stato-manuali").textContent =
     lista.length ? lista.length + (lista.length === 1 ? " manuale caricato." : " manuali caricati.") : "Nessun manuale caricato.";
   box.innerHTML = lista.map(function (m) {
+    var id = "'" + m.id + "'";
+    var g = m.guida;
+    var scheda = (m.creato ? "Caricato il " + dataIt(m.creato) + " · " : "") + m.kb + " KB";
+    var indice = "";
+    if (g) {
+      scheda += " · " + g.pagine + (g.pagine === 1 ? " pagina" : " pagine") +
+        (g.scansione ? " · scansione: senza testo, l'indice non si può creare" : " · " + g.titoli.length + (g.titoli.length === 1 ? " titolo trovato" : " titoli trovati"));
+      if (g.titoli.length) {
+        indice = '<details><summary>Indice</summary><ul class="indice-manuale">' +
+          g.titoli.map(function (t) {
+            return '<li><a href="#" onclick="Android.leggi(' + id + ',' + t.p + ');return false;">' +
+              esc(t.t) + '</a> <span class="muted">p. ' + t.p + '</span></li>';
+          }).join("") + '</ul></details>';
+      }
+    } else {
+      scheda += " · guida non ancora creata";
+    }
     return '<div class="manuale">' +
       '<div class="mtitolo">' + esc(m.titolo) + '</div>' +
-      '<div class="muted">' + m.kb + ' KB</div>' +
+      '<div class="muted">' + esc(scheda) + '</div>' + indice +
       '<div class="pulsanti-manuale">' +
-        '<button type="button" onclick="Android.apri(\'' + m.id + '\')">Apri</button>' +
-        '<button type="button" class="secondario" onclick="Android.rinomina(\'' + m.id + '\')">Rinomina</button>' +
-        '<button type="button" class="secondario" onclick="Android.esporta(\'' + m.id + '\')">Esporta</button>' +
-        '<button type="button" class="secondario" onclick="Android.cancella(\'' + m.id + '\')">Cancella</button>' +
+        '<button type="button" onclick="Android.leggi(' + id + ',1)">Leggi</button>' +
+        '<button type="button" class="secondario" onclick="Android.apri(' + id + ')">Apri fuori</button>' +
+        '<button type="button" class="secondario" onclick="Android.rinomina(' + id + ')">Rinomina</button>' +
+        '<button type="button" class="secondario" onclick="Android.esporta(' + id + ')">Esporta</button>' +
+        '<button type="button" class="secondario" onclick="Android.cancella(' + id + ')">Cancella</button>' +
       '</div></div>';
   }).join("");
 }
