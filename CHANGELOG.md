@@ -179,7 +179,7 @@
 - Nuovo widget "Ultimo netto" (si nasconde se i cedolini sono bloccati).
 
 ## 0.0.37 (versionCode 37)
-- Welfare ALMA: elenco "Le mie richieste" con scadenza dei 120 giorni e avvisi a 30 e 7 giorni; avviso quando esce una nuova circolare.
+- Welfare: elenco "Le mie richieste" con scadenza dei 120 giorni e avvisi a 30 e 7 giorni; avviso quando esce una nuova circolare.
 - Cedolini: confronto tra due mesi, controllo delle variazioni anomale, grafico del netto mese per mese, esportazione in CSV per Excel.
 - Cedolini: blocco opzionale con PIN, sequenza o impronta del telefono.
 - Scaricamento: pulsante "Solo quest'anno".
@@ -191,8 +191,8 @@
 - Le segnalazioni di errore indicano la versione corretta.
 
 ## 0.0.36 (versionCode 36)
-- Nuova pagina "Welfare ALMA FNM" (Paga e regole): circolare delle prestazioni con l'elenco letto dal sito ogni volta (ultima: novembre 2026), link a modulistica, news, portale OneCare e contatti.
-- Welfare ALMA: guida pratica alle prestazioni (circolare del 17 novembre 2026) dentro l'app, con ricerca, schede, regole, domande frequenti e calcolatori, senza connessione.
+- Nuova pagina Welfare (Paga e regole): elenco delle circolari letto dal sito scelto dall'utente, link a modulistica, news, portale delle richieste e contatti.
+- Welfare: guida pratica alle prestazioni dentro l'app, con ricerca, schede, regole, domande frequenti e calcolatori, senza connessione. (Dalla versione successiva la guida è un file che carica l'utente.)
 - Cedolini: "Carica da cartella" legge solo i file nuovi e ignora i PDF che non sono cedolini né CU.
 - Cedolini: la lettura salva ogni 10 file; se l'app si chiude a metà, quello già letto resta.
 - Cedolini: pulsante "Condividi il riepilogo" per ogni anno (lordo, netto, trattenute, straordinari).
