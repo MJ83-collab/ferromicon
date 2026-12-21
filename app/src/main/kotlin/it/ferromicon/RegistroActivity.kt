@@ -52,7 +52,7 @@ class RegistroActivity : Activity() {
     private var strTipo = Registro.TIPI[0]
     private var strV: MutableMap<String, Double>? = null
 
-    private val nomiSchede = listOf("Panoramica", "Mesi", "Voci", "Per anno", "Ferie e TFR", "CU", "Straordinario", "Anno su anno")
+    private val nomiSchede = listOf("Panoramica", "Mesi", "Voci", "Per anno", "Ferie e TFR", "CU", "Straordinario", "Anno su anno", "Fondo e TFR")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,7 +69,7 @@ class RegistroActivity : Activity() {
         radice.addView(ScrollView(this).apply { addView(corpo) }, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(radice)
         if (savedInstanceState == null && Blocco.attivo(this)) bloccato = Blocco.richiedi(this, RICHIESTA_BLOCCO)
-        scheda = savedInstanceState?.getInt("scheda") ?: 0
+        scheda = savedInstanceState?.getInt("scheda") ?: intent.getIntExtra("scheda", 0).coerceIn(0, nomiSchede.size - 1)
     }
 
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putInt("scheda", scheda) }
@@ -127,6 +127,7 @@ class RegistroActivity : Activity() {
             5 -> cuScheda()
             6 -> straordinario()
             7 -> annoSuAnno()
+            8 -> fondoTfr()
         }
         window.decorView.post { Stile.rifinisci(window.decorView) }
     }
@@ -331,12 +332,37 @@ class RegistroActivity : Activity() {
             if (attive.isNotEmpty()) corpo.addView(t("Quote attive: ${eur(attive.sumOf { it.ultimaQuota })} al mese, circa ${eur(attive.sumOf { it.ultimaQuota } * 12)} all'anno.", 13f))
         }
 
+    }
+
+    /** Scheda "Fondo e TFR": dati dei cedolini, collegamenti ai siti ufficiali e una stima con le ipotesi scelte dall'utente. */
+    private fun fondoTfr() {
+        corpo.addView(titolo("Fondo pensione e TFR"))
+        corpo.addView(riquadro("Solo una stima per confrontare due ipotesi: il TFR lasciato in azienda e il TFR versato a un fondo pensione, per esempio Eurofer. " +
+            "Non è una consulenza né un consiglio. Le ipotesi (anni, contributi, rendimento, inflazione) le scegli tu e i risultati cambiano se le cambi. " +
+            "Le regole e i rendimenti ufficiali vanno controllati sempre sulle fonti ufficiali. Decidi tu: l'autore dell'app non risponde delle scelte fatte con queste stime."))
+        val ut = Registro.ultimoConTfr(ced)
+        val fondo = Registro.fondoAccumulato(ced)
+        val sb = StringBuilder("Dai tuoi cedolini:\n")
+        if (ut != null) sb.appendLine("TFR in azienda: ${eur(ut.tfr["TFR Disponib"] ?: ut.tfr["Anno Corrente"])} (cedolino di ${Registro.nome(ut.mese)} ${ut.anno})")
+        else sb.appendLine("Il cedolino non riporta il TFR.")
+        sb.append(if (fondo > 0) "TFR e contributi nel fondo: ${eur(fondo)} (somma delle quote dei cedolini, senza rendimenti)" else "Nessuna quota di fondo pensione nei cedolini: il TFR resta in azienda.")
+        corpo.addView(riquadro(sb.toString()))
+        corpo.addView(t("Siti ufficiali (si aprono nel browser; i dati lì sono quelli che valgono):", 13f))
+        listOf("Fondo Eurofer" to "https://www.fondoeurofer.it", "COVIP, autorità di vigilanza" to "https://www.covip.it").forEach { (nome, url) ->
+            corpo.addView(Button(this).apply {
+                text = nome
+                setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (_: Exception) { } }
+            })
+        }
+        corpo.addView(t("Valori di partenza: contributo tuo 1% e azienda 1%, rendimento 3%, inflazione 2%. Sono ipotesi di esempio, non i dati ufficiali del fondo: cambiali con quelli che trovi sui siti ufficiali.", 12f))
         fondoSimulatore()
     }
 
     private fun fondoSimulatore() {
-        corpo.addView(titolo("Simulazione: fondo pensione o TFR in azienda"))
-        val ds = Registro.datiStraordinario(tuttiCed, cuList) ?: return
+        corpo.addView(titolo("Stima: fondo pensione o TFR in azienda"))
+        val ds = Registro.datiStraordinario(tuttiCed, cuList) ?: run {
+            corpo.addView(t("Servono dei cedolini caricati per la stima.", 13f)); return
+        }
         val ultimo = ced.lastOrNull { it.ordinario }
         val impConv = ultimo?.fondoMese?.get("impConv")
         val oggiAnno = java.time.LocalDate.now().year
@@ -359,10 +385,10 @@ class RegistroActivity : Activity() {
                 listOf("Tasse all'uscita", pct(s.mediaAliq) + " sul TFR", pct(s.aliqFondo) + " sui versamenti"),
                 listOf("Netto alla fine", n2(s.nettoAz), n2(s.nettoFo)),
                 listOf("Costo dei tuoi contributi (tolte le tasse risparmiate)", "—", n2(s.costoTuo)))))
-            esito.addView(riquadro((if (s.vantaggio >= 0) "Con il fondo" else "Con il TFR in azienda") +
-                " avresti circa ${eur(Math.abs(s.vantaggio))} in più dopo ${s.anni} anni, al netto delle tasse e dei contributi pagati di tasca tua.\n" +
-                "Il fondo conviene soprattutto per il contributo dell'azienda (${eur(s.versAz)} in ${s.anni} anni) e per la tassazione più bassa all'uscita. " +
-                "Il rendimento del fondo non è garantito. Contributi di default del CCNL: 1% tuo e 1% azienda. Verifica con l'ufficio personale."))
+            esito.addView(riquadro("Con le ipotesi che hai scelto, la differenza stimata dopo ${s.anni} anni è di circa ${eur(Math.abs(s.vantaggio))} " +
+                "a favore ${if (s.vantaggio >= 0) "dell'ipotesi con il fondo" else "dell'ipotesi con il TFR in azienda"}, al netto di tasse e contributi pagati da te.\n" +
+                "Nell'ipotesi con il fondo l'azienda versa ${eur(s.versAz)} in ${s.anni} anni. Il rendimento del fondo non è garantito. " +
+                "È una stima fatta con numeri tuoi: la scelta e il confronto con le fonti ufficiali spettano a te."))
         }
         val nomi = listOf("anni" to "Anni alla pensione", "iscr" to "Anni già iscritto a un fondo", "tfr" to "TFR annuo (€)", "base" to "Base dei contributi (€/anno)",
             "tuo" to "Contributo tuo (% della base)", "az" to "Contributo azienda (% della base)", "vol" to "Versamento volontario (€/anno)",

@@ -82,7 +82,14 @@ object Riepilogo {
     fun mese(dati: Dati, mese: YearMonth): RiepilogoCompleto {
         val ordinati = dati.servizi.sortedBy { it.turno.inizio }
         val delMese = ordinati.withIndex().filter { YearMonth.from(it.value.turno.inizio) == mese }
-        val servizi = delMese.map { it.value }
+        // Scelta dell'utente: ore d'ufficio previste (agenda o ciclo) nei giorni senza timbratura valida non si contano.
+        val soloPrevisto = { s: Servizio ->
+            val g = s.turno.inizio.toLocalDate()
+            dati.impostazioni.escludiUfficioSenzaTimbratura && dati.impostazioni.profiloIl(g) == Profilo.UFFICIO &&
+                (s.origineTurno == BadgeAgenda.ORIGINE_UFFICIO || s.origineTurno == CicloUfficio.ORIGINE) &&
+                dati.timbrature.none { it.data == g && Cassetto.lavorati(it, dati.impostazioni.ufficio) != null }
+        }
+        val servizi = delMese.map { it.value }.filterNot(soloPrevisto)
         val assenzeMese = dati.assenze.filter { YearMonth.from(it.data) == mese }
         val profilo = servizi.firstOrNull()?.turno?.profilo ?: ordinati.lastOrNull()?.turno?.profilo ?: Profilo.MACCHINISTA
 

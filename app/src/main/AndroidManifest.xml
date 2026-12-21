@@ -118,10 +118,10 @@
             android:foregroundServiceType="dataSync" />
 
         <activity
-            android:name=".AlmaGuidaActivity"
+            android:name=".WelfareGuidaActivity"
             android:exported="false"
             android:label="Bussola welfare"
-            android:parentActivityName=".AlmaActivity" />
+            android:parentActivityName=".WelfareActivity" />
 
         <activity
             android:name=".RegistroActivity"
@@ -130,13 +130,13 @@
             android:parentActivityName=".CedoliniActivity" />
 
         <activity
-            android:name=".AlmaRichiesteActivity"
+            android:name=".WelfareRichiesteActivity"
             android:exported="false"
             android:label="Richieste welfare"
-            android:parentActivityName=".AlmaActivity" />
+            android:parentActivityName=".WelfareActivity" />
 
         <activity
-            android:name=".AlmaActivity"
+            android:name=".WelfareActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 

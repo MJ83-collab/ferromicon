@@ -14,11 +14,11 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Avvisi di Ferromicon: scadenze ALMA, promemoria del cedolino, sera prima del servizio, nuova circolare. */
+/** Avvisi di Ferromicon: scadenze welfare, promemoria del cedolino, sera prima del servizio, nuova circolare. */
 object Avvisi {
     const val ACTION = "it.ferromicon.AVVISO"
     private const val CANALE = "avvisi_ferromicon"
-    private const val BASE_ALMA = 52000
+    private const val BASE_WELFARE = 52000
     private const val ID_CEDOLINO = 51001
     private const val ID_SERA = 51002
     private const val ID_VISITA = 51003
@@ -49,11 +49,11 @@ object Avvisi {
         val fmt = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)
         val oggi = LocalDate.now()
 
-        // scadenze ALMA: 30 e 7 giorni prima, alle 9
-        RichiesteAlma.carica(ctx).forEach { r ->
-            val base = BASE_ALMA + (r.id % 1000).toInt() * 2
+        // scadenze welfare: 30 e 7 giorni prima, alle 9
+        RichiesteWelfare.carica(ctx).forEach { r ->
+            val base = BASE_WELFARE + (r.id % 1000).toInt() * 2
             if (r.fatta) { annulla(ctx, base); annulla(ctx, base + 1); return@forEach }
-            val scad = RichiesteAlma.scadenza(r)
+            val scad = RichiesteWelfare.scadenza(r)
             programma(ctx, base, ora(scad.minusDays(30), 9), "Welfare: scadenza tra 30 giorni",
                 "${r.descrizione}: carica la richiesta sul portale entro ${fmt.format(scad)}.", "richieste")
             programma(ctx, base + 1, ora(scad.minusDays(7), 9), "Welfare: mancano 7 giorni",
@@ -141,8 +141,8 @@ object Avvisi {
         nm.createNotificationChannel(NotificationChannel(CANALE, "Avvisi Ferromicon", NotificationManager.IMPORTANCE_DEFAULT))
         val classe = when (dest) {
             "cedolini" -> CedoliniActivity::class.java
-            "richieste" -> AlmaRichiesteActivity::class.java
-            "alma" -> AlmaActivity::class.java
+            "richieste" -> WelfareRichiesteActivity::class.java
+            "welfare" -> WelfareActivity::class.java
             "abilitazioni" -> AbilitazioniActivity::class.java
             else -> MainActivity::class.java
         }

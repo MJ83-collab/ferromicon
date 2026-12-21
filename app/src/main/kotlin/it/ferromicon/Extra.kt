@@ -47,7 +47,7 @@ object Extra {
         if (tema != 0) a.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Stile.sfondo))
     }
 
-    private val CON_MARGINI_PROPRI = setOf("MainActivity", "CedoliniActivity", "DiarioActivity", "AlmaActivity", "AlmaRichiesteActivity",
+    private val CON_MARGINI_PROPRI = setOf("MainActivity", "CedoliniActivity", "DiarioActivity", "WelfareActivity", "WelfareRichiesteActivity",
         "BenvenutoActivity", "ScaricaCedoliniActivity", "RegistroActivity")
 
     /** Lascia sotto la barra di navigazione e la tastiera il fondo delle schermate che non gestiscono i margini da sole. */

@@ -243,6 +243,7 @@ class MainActivity : Activity() {
             Strumento("📆", "Riepilogo dell'anno", "Mese per mese", 5),
             Strumento("🎌", "Recupero festivi", "Scadenze a 90 giorni", 14),
             Strumento("🧾", "Cedolini e CU", "Importa i PDF e confronta", 18),
+            Strumento("🏦", "Fondi pensione e TFR", "Stima e confronto, scelti da te", 53),
             Strumento("🤝", "Welfare " + Archivio.caricaTutto(this).impostazioni.nomeAzienda.ifBlank { "AZIENDA" }, "Bussola, circolari, richieste e scadenze", 46),
             Strumento("📔", "Diario di lavoro", "Controlla diario, turno e cedolino", 23),
             Strumento("⬆️", "Aggiornamenti", Aggiornamenti.riga(this), 24),
@@ -435,13 +436,14 @@ class MainActivity : Activity() {
             16 -> startActivity(Intent(this, StraordinarioActivity::class.java))
             17 -> esporta()
             18 -> startActivity(Intent(this, CedoliniActivity::class.java))
+            53 -> startActivity(Intent(this, RegistroActivity::class.java).putExtra("scheda", 8))
             19 -> startActivity(Intent(this, TurnoActivity::class.java))
             20 -> startActivity(Intent(this, FerieActivity::class.java))
             21 -> startActivity(Intent(this, AgenteActivity::class.java))
             22 -> startActivity(Intent(this, CalendarioTelefonoActivity::class.java))
             23 -> startActivity(Intent(this, DiarioActivity::class.java))
             24 -> Aggiornamenti.controllaSubito(this)
-            46 -> startActivity(Intent(this, AlmaActivity::class.java))
+            46 -> startActivity(Intent(this, WelfareActivity::class.java))
             47 -> giustificativi()
             48 -> startActivity(Intent(this, GuidaActivity::class.java))
             49 -> startActivity(Intent(this, TimbratureActivity::class.java))
@@ -580,7 +582,7 @@ class MainActivity : Activity() {
         Statistiche.invia(this)
         aggiorna()
         Contatore.aggiorna(this) { }
-        AlmaSito.controllaNovita(this)
+        WelfareSito.controllaNovita(this)
         Novita.mostraSeNuova(this)
     }
 

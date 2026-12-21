@@ -4,11 +4,11 @@ import android.content.Context
 import java.net.HttpURLConnection
 import java.net.URL
 
-class CircolareAlma(val etichetta: String, val url: String)
+class CircolareWelfare(val etichetta: String, val url: String)
 
 /** Legge dalla pagina indicata dall'utente l'elenco delle circolari (PDF) e avvisa quando ne esce una nuova. */
-object AlmaSito {
-    fun leggi(pagina: String): List<CircolareAlma> {
+object WelfareSito {
+    fun leggi(pagina: String): List<CircolareWelfare> {
         val conn = URL(pagina).openConnection() as HttpURLConnection
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
@@ -23,10 +23,10 @@ object AlmaSito {
             val nome = url.substringAfterLast('/').removeSuffix(".pdf").replace('-', ' ')
             if (url !in trovate) trovate[url] = if (testoLink.length in 4..80) testoLink else nome
         }
-        return trovate.map { (u, e) -> CircolareAlma(e, u) }.take(8)
+        return trovate.map { (u, e) -> CircolareWelfare(e, u) }.take(8)
     }
 
-    private fun p(ctx: Context) = ctx.getSharedPreferences("alma", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = WelfareDati.prefs(ctx)
 
     /** Ricorda l'ultima circolare vista, così non arriva l'avviso per una già letta. */
     fun segnaVista(ctx: Context, url: String) = p(ctx).edit().putString("vista", url).apply()
@@ -45,8 +45,31 @@ object AlmaSito {
                 val vista = p(app).getString("vista", null)
                 p(app).edit().putString("vista", prima.url).apply()
                 if (vista != null && vista != prima.url)
-                    Avvisi.mostra(app, 50100, "Nuova circolare welfare", prima.etichetta, "alma")
+                    Avvisi.mostra(app, 50100, "Nuova circolare welfare", prima.etichetta, "welfare")
             } catch (_: Exception) { }
         }.start()
+    }
+}
+
+/** Dati del welfare (circolari e richieste). Sposta una volta sola i dati salvati con il vecchio nome del file. */
+object WelfareDati {
+    fun prefs(ctx: Context): android.content.SharedPreferences {
+        val nuove = ctx.getSharedPreferences("welfare", Context.MODE_PRIVATE)
+        val vecchie = ctx.getSharedPreferences("alma", Context.MODE_PRIVATE)
+        if (vecchie.all.isNotEmpty()) {
+            val e = nuove.edit()
+            vecchie.all.forEach { (k, v) ->
+                when (v) {
+                    is String -> e.putString(k, v)
+                    is Boolean -> e.putBoolean(k, v)
+                    is Int -> e.putInt(k, v)
+                    is Long -> e.putLong(k, v)
+                    is Float -> e.putFloat(k, v)
+                }
+            }
+            e.apply()
+            vecchie.edit().clear().apply()
+        }
+        return nuove
     }
 }

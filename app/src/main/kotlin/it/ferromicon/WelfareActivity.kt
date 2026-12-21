@@ -19,7 +19,7 @@ import android.widget.Toast
  * L'elenco delle circolari si legge dal sito ogni volta che si apre la pagina; se il sito non risponde si usa
  * l'ultimo elenco salvato.
  */
-class AlmaActivity : Activity() {
+class WelfareActivity : Activity() {
 
     private lateinit var contenuto: LinearLayout
     private lateinit var schedaCircolari: LinearLayout
@@ -58,7 +58,7 @@ class AlmaActivity : Activity() {
         contenuto.addView(testo("Riassunto della circolare del 17 novembre 2026: cerca per parola, schede delle " +
             "prestazioni, regole, domande frequenti e calcolatori. Funziona senza connessione.", 13f, Stile.secondario))
         contenuto.addView(pulsante("Apri la bussola welfare") {
-            startActivity(Intent(this, AlmaGuidaActivity::class.java))
+            startActivity(Intent(this, WelfareGuidaActivity::class.java))
         })
 
         val imp = Archivio.caricaTutto(this).impostazioni
@@ -73,7 +73,7 @@ class AlmaActivity : Activity() {
 
         contenuto.addView(titolo("Le mie richieste"))
         contenuto.addView(testo("Segna le spese da rimborsare: ti avviso prima della scadenza dei 120 giorni.", 13f, Stile.secondario))
-        contenuto.addView(pulsante("Richieste e scadenze") { startActivity(Intent(this, AlmaRichiesteActivity::class.java)) })
+        contenuto.addView(pulsante("Richieste e scadenze") { startActivity(Intent(this, WelfareRichiesteActivity::class.java)) })
 
         contenuto.addView(titolo("Siti ufficiali"))
         if (imp.sitoWelfare.startsWith("https://")) contenuto.addView(pulsante("Sito $title") { apri(imp.sitoWelfare) })
@@ -88,12 +88,12 @@ class AlmaActivity : Activity() {
     private fun caricaCircolari() {
         mostraCircolari(letteSalvate() ?: emptyList(), "Sto cercando le circolari più recenti…")
         Thread {
-            val trovate = try { AlmaSito.leggi(Archivio.caricaTutto(this).impostazioni.paginaCircolari) } catch (e: Exception) { emptyList() }
+            val trovate = try { WelfareSito.leggi(Archivio.caricaTutto(this).impostazioni.paginaCircolari) } catch (e: Exception) { emptyList() }
             runOnUiThread {
                 if (!vivo()) return@runOnUiThread
                 if (trovate.isNotEmpty()) {
                     salva(trovate)
-                    AlmaSito.segnaVista(this, trovate.first().url)
+                    WelfareSito.segnaVista(this, trovate.first().url)
                     mostraCircolari(trovate, "Elenco letto ora dal sito ufficiale.")
                 } else {
                     nota.text = "Il sito non risponde: sono mostrate le ultime circolari salvate nell'app."
@@ -102,7 +102,7 @@ class AlmaActivity : Activity() {
         }.start()
     }
 
-    private fun mostraCircolari(lista: List<CircolareAlma>, testoNota: String) {
+    private fun mostraCircolari(lista: List<CircolareWelfare>, testoNota: String) {
         schedaCircolari.removeAllViews()
         lista.forEachIndexed { i, c ->
             if (i > 0) schedaCircolari.addView(riga())
@@ -119,14 +119,14 @@ class AlmaActivity : Activity() {
         nota.text = testoNota
     }
 
-    private fun salva(lista: List<CircolareAlma>) {
-        getSharedPreferences("alma", Context.MODE_PRIVATE).edit()
+    private fun salva(lista: List<CircolareWelfare>) {
+        WelfareDati.prefs(this).edit()
             .putString("circolari", lista.joinToString("\n") { it.etichetta.replace("|", " ") + "|" + it.url }).apply()
     }
 
-    private fun letteSalvate(): List<CircolareAlma>? {
-        val t = getSharedPreferences("alma", Context.MODE_PRIVATE).getString("circolari", null) ?: return null
-        val l = t.lines().mapNotNull { r -> r.split("|").takeIf { it.size == 2 }?.let { CircolareAlma(it[0], it[1]) } }
+    private fun letteSalvate(): List<CircolareWelfare>? {
+        val t = WelfareDati.prefs(this).getString("circolari", null) ?: return null
+        val l = t.lines().mapNotNull { r -> r.split("|").takeIf { it.size == 2 }?.let { CircolareWelfare(it[0], it[1]) } }
         return l.ifEmpty { null }
     }
 

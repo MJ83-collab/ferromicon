@@ -17,8 +17,8 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** Le richieste ALMA con la scadenza dei 120 giorni e gli avvisi 30 e 7 giorni prima. */
-class AlmaRichiesteActivity : Activity() {
+/** Le richieste welfare con la scadenza dei 120 giorni e gli avvisi 30 e 7 giorni prima. */
+class WelfareRichiesteActivity : Activity() {
 
     private lateinit var contenuto: LinearLayout
     private val fmt = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN)
@@ -55,14 +55,14 @@ class AlmaRichiesteActivity : Activity() {
             text = "+ Nuova richiesta"
             setOnClickListener { nuova() }
         })
-        val lista = RichiesteAlma.carica(this)
+        val lista = RichiesteWelfare.carica(this)
         if (lista.isEmpty()) {
             contenuto.addView(testo("Nessuna richiesta segnata.", 15f, Stile.testo))
             return
         }
         val oggi = LocalDate.now()
-        lista.sortedWith(compareBy({ it.fatta }, { RichiesteAlma.scadenza(it) })).forEach { r ->
-            val scad = RichiesteAlma.scadenza(r)
+        lista.sortedWith(compareBy({ it.fatta }, { RichiesteWelfare.scadenza(it) })).forEach { r ->
+            val scad = RichiesteWelfare.scadenza(r)
             val giorni = ChronoUnit.DAYS.between(oggi, scad)
             val stato = when {
                 r.fatta -> "Caricata sul portale"
@@ -85,8 +85,8 @@ class AlmaRichiesteActivity : Activity() {
                 text = if (r.fatta) "Riapri" else "Fatto"
                 textSize = 12f
                 setOnClickListener {
-                    RichiesteAlma.salva(this@AlmaRichiesteActivity,
-                        RichiesteAlma.carica(this@AlmaRichiesteActivity).map { if (it.id == r.id) RichiestaAlma(it.id, it.descrizione, it.fattura, !it.fatta) else it })
+                    RichiesteWelfare.salva(this@WelfareRichiesteActivity,
+                        RichiesteWelfare.carica(this@WelfareRichiesteActivity).map { if (it.id == r.id) RichiestaWelfare(it.id, it.descrizione, it.fattura, !it.fatta) else it })
                     mostra()
                 }
             }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -94,9 +94,9 @@ class AlmaRichiesteActivity : Activity() {
                 text = "Elimina"
                 textSize = 12f
                 setOnClickListener {
-                    AlertDialog.Builder(this@AlmaRichiesteActivity).setMessage("Eliminare \"${r.descrizione}\"?")
+                    AlertDialog.Builder(this@WelfareRichiesteActivity).setMessage("Eliminare \"${r.descrizione}\"?")
                         .setPositiveButton("Elimina") { _, _ ->
-                            RichiesteAlma.salva(this@AlmaRichiesteActivity, RichiesteAlma.carica(this@AlmaRichiesteActivity).filter { it.id != r.id })
+                            RichiesteWelfare.salva(this@WelfareRichiesteActivity, RichiesteWelfare.carica(this@WelfareRichiesteActivity).filter { it.id != r.id })
                             mostra()
                         }.setNegativeButton("Annulla", null).show()
                 }
@@ -125,8 +125,8 @@ class AlmaRichiesteActivity : Activity() {
         AlertDialog.Builder(this).setTitle("Nuova richiesta").setView(col)
             .setPositiveButton("Salva") { _, _ ->
                 val d = descrizione.text.toString().trim().ifBlank { "Richiesta welfare" }
-                RichiesteAlma.salva(this, RichiesteAlma.carica(this) +
-                    RichiestaAlma(System.currentTimeMillis(), d, fattura, false))
+                RichiesteWelfare.salva(this, RichiesteWelfare.carica(this) +
+                    RichiestaWelfare(System.currentTimeMillis(), d, fattura, false))
                 mostra()
             }
             .setNegativeButton("Annulla", null).show()
