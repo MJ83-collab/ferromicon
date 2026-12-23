@@ -159,6 +159,7 @@
             android:name=".InstallazioneReceiver"
             android:exported="false" />
 
+        <activity android:name=".LeggiFileActivity" android:exported="false" />
         <activity
             android:name=".DiarioActivity"
             android:exported="false"

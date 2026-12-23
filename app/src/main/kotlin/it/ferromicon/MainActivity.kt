@@ -96,7 +96,7 @@ class MainActivity : Activity() {
             }
         })
         runCatching { AvvisoPermessi.controllaMensile(this) }
-        runCatching { CalendarioTelefono.riallineaDopoAggiornamento(this) }
+        applicationContext.let { c -> Thread { runCatching { CalendarioTelefono.aggiornaSeAttivo(c) } }.start() }
         val radice = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         radice.setOnApplyWindowInsetsListener { v, insets ->
             v.setPadding(0, insetAlto(insets), 0, insetBasso(insets))
@@ -278,6 +278,7 @@ class MainActivity : Activity() {
             Strumento("🏖️", "Pianifica ferie", "I periodi più lunghi a casa", 20),
             Strumento("⭐", "Servizi preferiti", "Modelli da inserire con un tocco", 6),
             Strumento("📥", "Importa turno", "Da testo incollato", 7),
+            Strumento("📚", "Leggi file o cartella", "Cedolini, diari, calendari e turni in un colpo solo", 55),
             Strumento("📂", "Importa file", "Zip, .ics, backup .json o PDF: riconosce il tipo", 31),
             Strumento("🔁", "Turno ciclico", "Genera più settimane", 8)
         ),
@@ -478,6 +479,7 @@ class MainActivity : Activity() {
             15 -> startActivity(Intent(this, PerimetriActivity::class.java))
             16 -> startActivity(Intent(this, StraordinarioActivity::class.java))
             17 -> esporta()
+            55 -> startActivity(Intent(this, LeggiFileActivity::class.java))
             18 -> startActivity(Intent(this, CedoliniActivity::class.java))
             53 -> startActivity(Intent(this, RegistroActivity::class.java).putExtra("scheda", 8))
             54 -> startActivity(Intent(this, AssenzeActivity::class.java))

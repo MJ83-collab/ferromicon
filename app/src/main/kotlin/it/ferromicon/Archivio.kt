@@ -78,6 +78,7 @@ object Archivio {
             runCatching { Promemoria.programma(app) }
             runCatching { Widget.aggiornaTutti(app) }
             runCatching { Avvisi.riprogramma(app) }
+            runCatching { CalendarioTelefono.aggiornaSeAttivo(app) }
         }
     }
 

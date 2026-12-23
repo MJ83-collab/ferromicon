@@ -336,7 +336,7 @@ class DiarioActivity : Activity() {
             runOnUiThread {
                 inCorso = false
                 // Retroattivo: ogni diario letto riempie l'agenda dei giorni che mancano (senza toccare quelli già presenti).
-                val aggiunti = diariLetti.sumOf { completaAgenda(it) }
+                val aggiunti = diariLetti.sumOf { completaAgenda(this, it) }
                 if (aggiunti > 0) righe += "→ Agenda: aggiunte $aggiunti voci dai diari (giorni già presenti non toccati)."
                 if (ultimo != null) selezionato = ultimo
                 mostra()
@@ -345,17 +345,6 @@ class DiarioActivity : Activity() {
                     .setMessage(righe.joinToString("\n")).setPositiveButton("OK", null).show()
             }
         }.start()
-    }
-
-    /** Aggiunge in agenda i servizi e le assenze del diario che mancano. Fa prima una copia di sicurezza. */
-    private fun completaAgenda(d: Diario): Int {
-        val dati = Archivio.caricaTutto(this)
-        val profilo = d.profilo ?: dati.impostazioni.profiloAttivo
-        val (servizi, assenze) = ControlloDiario.giornateMancanti(d, dati, profilo, System.currentTimeMillis())
-        if (servizi.isEmpty() && assenze.isEmpty()) return 0
-        Archivio.copiaDiSicurezza(this)
-        Archivio.aggiungi(this, servizi, assenze)
-        return servizi.size + assenze.size
     }
 
     private fun nomeFile(uri: Uri): String {
@@ -397,5 +386,16 @@ class DiarioActivity : Activity() {
     companion object {
         private const val RICHIESTA_PDF = 41
         const val EXTRA_FILE = "file_diario"
+
+        /** Aggiunge in agenda i servizi e le assenze del diario che mancano. Fa prima una copia di sicurezza. */
+        fun completaAgenda(ctx: android.content.Context, d: Diario): Int {
+            val dati = Archivio.caricaTutto(ctx)
+            val profilo = d.profilo ?: dati.impostazioni.profiloAttivo
+            val (servizi, assenze) = ControlloDiario.giornateMancanti(d, dati, profilo, System.currentTimeMillis())
+            if (servizi.isEmpty() && assenze.isEmpty()) return 0
+            Archivio.copiaDiSicurezza(ctx)
+            Archivio.aggiungi(ctx, servizi, assenze)
+            return servizi.size + assenze.size
+        }
     }
 }

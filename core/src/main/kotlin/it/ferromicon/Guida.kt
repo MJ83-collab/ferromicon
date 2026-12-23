@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.88"
+    const val VERSIONE = "0.0.89"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -157,7 +157,8 @@ object Guida {
         Voce("Abilitazioni", "Strumenti › Abilitazioni", "Linee e tipi di treno per cui sei abilitato, con avviso di scadenza."),
         Voce("Cerca treno e Cerca CID", "Strumenti › Cerca treno / Cerca CID", "Cronologia di un treno; nome e impianto da un CID."),
         Voce("Orario e Rubrica stazioni", "Strumenti › Orario Azienda / Rubrica stazioni", "Treni e fermate; numeri utili."),
-        Voce("Calendario del telefono", "Strumenti › Calendario del telefono", "Sincronizza l'agenda con Google Calendar.", "google calendar"),
+        Voce("Calendario del telefono", "Strumenti › Calendario del telefono", "Scrive l'agenda in Google Calendar o in un calendario del telefono; se vuoi lo tiene aggiornato da solo.", "google calendar ferromicon"),
+        Voce("Leggi file o cartella", "Strumenti › Leggi file o cartella", "Legge insieme cedolini, CU, diari, calendari, turni e rotativo da file o da una cartella.", "importa pdf cartella"),
         Voce("Esporta e importa", "Strumenti › Esporta calendario / Importa calendario / Esporta in CSV / Report e dati",
             "File .ics, CSV, PDF mensile o annuale.", "ics csv excel report"),
         Voce("Backup", "Strumenti › Backup su file / Ripristina / Backup automatici",

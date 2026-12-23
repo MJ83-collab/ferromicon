@@ -1,5 +1,11 @@
 # Novità
 
+## 0.0.89 (versionCode 89)
+- Nuovo «Leggi file o cartella» (Strumenti): cedolini, CU, diari, calendari, turni e rotativo letti in un colpo solo, con il conto di quelli nuovi, già presenti e non capiti.
+- Calendario del telefono: puoi tenere sempre aggiornato il calendario Ferromicon (spento finché non lo accendi). Cambiano solo gli eventi diversi. Malattia e altre assenze restano fuori se non le scegli.
+- In ufficio il calendario mostra lunedì–venerdì al lavoro e sabato e domenica di riposo; con i turni in terza segue il ciclo.
+- Corretto: dopo un aggiornamento dell'app non tornano più nel calendario le voci che avevi escluso. Se usavi il calendario, apri Calendario del telefono e scegli di nuovo.
+
 ## 0.0.88 (versionCode 88)
 - Welfare: nuovo «Scansiona o carica documenti». Fotografi una o più pagine (o carichi PDF e foto), l'app raddrizza il foglio, legge il testo sul telefono e propone cartella, nome e data. Tu confermi e il PDF va in ordine nella cartella che hai scelto: Rimborsi, Sanitari, Scuola e figli, Trasporti e altro. Le spese possono entrare anche in Richieste e scadenze (120 giorni).
 - Informativa privacy aggiornata con i documenti del welfare.
