@@ -210,7 +210,7 @@ class FeriePermessiActivity : Activity() {
             "infortunio ${n(a.infortuni)} · non retribuite ${n(a.assNr)}", 14f))
         if (a.resAC != null || a.resAP != null) contenuto.addView(testo("Ferie residue al cedolino di ${mese(a.ultimoMese)}: " +
             "dell'anno ${a.resAC?.let(::n) ?: "—"}, del precedente ${a.resAP?.let(::n) ?: "—"}", 14f))
-        val mancanti = ContoAssenze.mesiMancanti(ced.map { YearMonth.of(anno, it.mese!!) }.toSet(), anno, oggi)
+        val mancanti = ContoAssenze.mesiMancanti(ced.mapNotNull { c -> c.mese?.takeIf { it in 1..12 }?.let { YearMonth.of(anno, it) } }.toSet(), anno, oggi)
         if (mancanti.isNotEmpty()) contenuto.addView(testo("Cedolini mancanti: ${mancanti.joinToString { mese(it) }}", 13f))
 
         val parole = Regex("PERM|CONGEDO|LUTTO|DONAZ|STUDIO|104|FESTIVIT\\S* SOPP")
@@ -250,7 +250,11 @@ class FeriePermessiActivity : Activity() {
             .setNegativeButton("Annulla", null).show()
     }
 
-    private fun mese(m: Int) = Month.of(m).getDisplayName(TextStyle.FULL_STANDALONE, Locale.ITALIAN)
+    private fun mese(m: Int) = when (m) {
+        13 -> "tredicesima"
+        14 -> "quattordicesima"
+        else -> Month.of(m).getDisplayName(TextStyle.FULL_STANDALONE, Locale.ITALIAN)
+    }
 
     private fun titolo(t: String) = contenuto.addView(testo(t, 17f).apply {
         setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(16), 0, dp(4))

@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.91 (versionCode 91)
+- Corretto: «Ferie e permessi per anno» si chiudeva se tra i cedolini c'era la tredicesima o la quattordicesima.
+
 ## 0.0.90 (versionCode 90)
 - Nuovo «Ferie e permessi per anno» (Strumenti e Registro cedolini): spettanti, fatti, da confermare, programmati, rimasti o non usati (da verificare), altre assenze, confronto con i cedolini e mesi mancanti.
 - Per il passato comanda il diario, per il futuro agenda e calendari. Se diario e agenda sono diversi puoi usare il dato del diario, per un giorno o per tutto il mese.
