@@ -14,6 +14,9 @@ Se la attivi, l'app salva una copia dei dati in una cartella del telefono che sc
 ## Documenti del welfare
 Se scansioni o carichi documenti (anche sanitari), l'app li elabora e ne legge il testo **solo sul telefono**: non li invia a nessuno. I PDF finiscono nella cartella che scegli tu e restano lì anche se disinstalli l'app. Altre app con accesso a quella cartella possono leggerli; se la cartella è sincronizzata con un servizio online, li gestisce quel servizio. Le pagine non ancora archiviate restano nella memoria privata dell'app finché le salvi o le elimini. Le foto le scatta l'app fotocamera del telefono, che può avere regole sue.
 
+## Calendario del telefono
+Solo se lo scegli, l'app scrive servizi, riposi, ferie e le altre voci che accendi nel calendario che indichi. Se quel calendario è di un account Google o di un altro servizio, le voci vengono sincronizzate con quel servizio e le vede chi ha accesso al calendario. Malattia e altre assenze non entrano nell'aggiornamento automatico se non le accendi.
+
 ## Cosa non fa l'app
 - Non ha account, pubblicità né strumenti di tracciamento.
 - Non invia i tuoi dati a server dell'autore.
