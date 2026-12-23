@@ -296,6 +296,11 @@ class RegistroActivity : Activity() {
         if (fondo > 0) sb.appendLine("TFR nel fondo pensione: ${eur(fondo)} (senza rendimenti)")
         if (sb.isNotEmpty()) corpo.addView(riquadro(sb.toString().trim()))
 
+        corpo.addView(Button(this).apply {
+            text = "Ferie e permessi per anno (diari e agenda)"
+            setOnClickListener { startActivity(Intent(this@RegistroActivity, FeriePermessiActivity::class.java)) }
+        })
+
         val fa = Registro.ferieAnni(ced)
         corpo.addView(titolo("Giorni di assenza per anno"))
         val nomi = listOf("Ferie", "Permessi e ass. retribuite", "Malattia", "Ass. non retribuite", "Infortunio")

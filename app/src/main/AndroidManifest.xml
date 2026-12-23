@@ -160,6 +160,13 @@
             android:exported="false" />
 
         <activity android:name=".LeggiFileActivity" android:exported="false" />
+        <activity android:name=".FeriePermessiActivity" android:exported="false" />
+        <receiver android:name=".WidgetFerieAnni" android:exported="false" android:label="Ferie per anno">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ferie_anni_info" />
+        </receiver>
         <activity
             android:name=".DiarioActivity"
             android:exported="false"

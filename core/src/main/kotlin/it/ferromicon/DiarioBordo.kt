@@ -174,6 +174,10 @@ object DiarioBordo {
     fun tipoDaTesto(testo: String): TipoAssenza {
         val t = testo.lowercase()
         return when {
+            "parental" in t -> TipoAssenza.PARENTALE
+            "infortun" in t -> TipoAssenza.INFORTUNIO
+            "lutto" in t -> TipoAssenza.LUTTO
+            "donaz" in t -> TipoAssenza.DONAZIONE_SANGUE
             "settiman" in t -> TipoAssenza.RIPOSO_SETTIMANALE
             "recuper" in t -> TipoAssenza.RECUPERO_FESTIVO
             "riposo" in t -> TipoAssenza.RIPOSO
