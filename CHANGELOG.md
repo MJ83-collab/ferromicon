@@ -1,5 +1,12 @@
 # Novità
 
+## 0.0.90 (versionCode 90)
+- Nuovo «Ferie e permessi per anno» (Strumenti e Registro cedolini): spettanti, fatti, da confermare, programmati, rimasti o non usati (da verificare), altre assenze, confronto con i cedolini e mesi mancanti.
+- Per il passato comanda il diario, per il futuro agenda e calendari. Se diario e agenda sono diversi puoi usare il dato del diario, per un giorno o per tutto il mese.
+- Quando metti ferie in avanti l'app ricorda che non sono ancora fatte e quante ne restano.
+- Nuovo widget «Ferie per anno» (anno in corso e precedente). Con il blocco cedolini attivo i numeri sono nascosti.
+- Il diario riconosce anche congedo parentale, infortunio, lutto e donazione di sangue.
+
 ## 0.0.89 (versionCode 89)
 - Nuovo «Leggi file o cartella» (Strumenti): cedolini, CU, diari, calendari, turni e rotativo letti in un colpo solo, con il conto di quelli nuovi, già presenti e non capiti.
 - Calendario del telefono: puoi tenere sempre aggiornato il calendario Ferromicon (spento finché non lo accendi). Cambiano solo gli eventi diversi. Malattia e altre assenze restano fuori se non le scegli.

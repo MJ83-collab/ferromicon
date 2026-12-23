@@ -145,6 +145,7 @@ class FerieActivity : Activity() {
                             }
                             Archivio.copiaDiSicurezza(this@FerieActivity)
                             Archivio.aggiungi(this@FerieActivity, emptyList(), lista)
+                            avvisoProgrammati(lista)
                             finish()
                         }
                         .setNegativeButton("Annulla", null).show()
@@ -178,6 +179,7 @@ class FerieActivity : Activity() {
                 val lista = daInserire.map { Assenza(id++, it, TipoAssenza.FERIE, "Periodo ferie") }
                 Archivio.copiaDiSicurezza(this)
                 Archivio.aggiungi(this, emptyList(), lista)
+                avvisoProgrammati(lista)
                 finish()
             }
             .setNegativeButton("Annulla", null).show()
@@ -193,4 +195,13 @@ class FerieActivity : Activity() {
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+}
+
+/** Ferie messe in avanti: non sono ancora state fatte. */
+private fun android.content.Context.avvisoProgrammati(lista: List<Assenza>) {
+    val ultimo = lista.maxOfOrNull { it.data } ?: return
+    ContoAssenze.avviso(Archivio.caricaTutto(this), DiarioArchivio.elenco(this), TipoAssenza.FERIE,
+        ultimo.year, java.time.LocalDate.now())?.let {
+        android.widget.Toast.makeText(this, it, android.widget.Toast.LENGTH_LONG).show()
+    }
 }

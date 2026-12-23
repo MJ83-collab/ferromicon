@@ -9,6 +9,7 @@
     <string name="widget_treno_descrizione">Quanto manca alla partenza del prossimo treno del turno</string>
     <string name="widget_ore_descrizione">Ore lavorate della settimana, del mese e dell\'anno</string>
     <string name="widget_premio_descrizione">Capotreno: biglietti emessi e premio del mese e dell\'anno</string>
+    <string name="widget_ferie_anni_descrizione">Ferie e permessi di quest\'anno e del precedente</string>
     <string name="widget_ferie_descrizione">Ferie e permessi usati, programmati e da usare</string>
     <string name="widget_settimana_descrizione">Turni e riposi dei prossimi 7 giorni</string>
     <string name="widget_badge_descrizione">Ufficio: badge entrata e uscita, quando puoi uscire e cassetto ore</string>

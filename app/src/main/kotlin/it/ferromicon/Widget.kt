@@ -26,7 +26,7 @@ internal fun apriApp(ctx: Context, views: RemoteViews) {
 object Widget {
     fun aggiornaTutti(ctx: Context) {
         listOf(WidgetProssimo::class.java, WidgetMese::class.java, WidgetOggi::class.java, WidgetRiposo::class.java, WidgetNetto::class.java,
-            WidgetTreno::class.java, WidgetBadge::class.java, WidgetOre::class.java, WidgetFerie::class.java, WidgetPremio::class.java, WidgetSettimana::class.java).forEach { classe ->
+            WidgetTreno::class.java, WidgetBadge::class.java, WidgetOre::class.java, WidgetFerie::class.java, WidgetFerieAnni::class.java, WidgetPremio::class.java, WidgetSettimana::class.java).forEach { classe ->
             val gestore = AppWidgetManager.getInstance(ctx)
             val ids = gestore.getAppWidgetIds(ComponentName(ctx, classe))
             if (ids.isNotEmpty()) {
