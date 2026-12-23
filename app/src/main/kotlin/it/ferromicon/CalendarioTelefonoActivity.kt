@@ -106,11 +106,10 @@ object CalendarioTelefono {
 
     /** Gli eventi di Ferromicon già nel calendario. */
     private fun presenti(ctx: Context): List<Pair<Long, EventoCalendario>> {
-        val e = CalendarContract.Events
         val lista = ArrayList<Pair<Long, EventoCalendario>>()
-        ctx.contentResolver.query(e.CONTENT_URI,
-            arrayOf(e._ID, e.CALENDAR_ID, e.TITLE, e.DESCRIPTION, e.DTSTART, e.DTEND, e.ALL_DAY, e.CUSTOM_APP_URI),
-            "${e.CUSTOM_APP_PACKAGE} = ? AND ${e.DELETED} = 0", arrayOf(ctx.packageName), null)?.use { c ->
+        ctx.contentResolver.query(CalendarContract.Events.CONTENT_URI,
+            arrayOf(CalendarContract.Events._ID, CalendarContract.Events.CALENDAR_ID, CalendarContract.Events.TITLE, CalendarContract.Events.DESCRIPTION, CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.ALL_DAY, CalendarContract.Events.CUSTOM_APP_URI),
+            "${CalendarContract.Events.CUSTOM_APP_PACKAGE} = ? AND ${CalendarContract.Events.DELETED} = 0", arrayOf(ctx.packageName), null)?.use { c ->
             while (c.moveToNext()) lista += c.getLong(0) to EventoCalendario(c.getLong(1), c.getString(2) ?: "",
                 c.getString(3) ?: "", c.getLong(4), c.getLong(5), c.getInt(6) == 1, c.getString(7) ?: "")
         }
@@ -138,30 +137,29 @@ object CalendarioTelefono {
     /** Porta il calendario in pari con l'agenda. Restituisce quanti eventi di Ferromicon ci sono alla fine. */
     @Synchronized
     fun sincronizza(ctx: Context, calendario: Long, completi: Dati, opzioni: OpzioniCalendario): Int {
-        val e = CalendarContract.Events
         val voluti = eventi(calendario, completi, opzioni)
         val modifiche = AllineaCalendario.differenze(presenti(ctx), voluti)
-        fun evento(id: Long) = ContentUris.withAppendedId(e.CONTENT_URI, id)
+        fun evento(id: Long) = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id)
         modifiche.daCancellare.forEach { ctx.contentResolver.delete(evento(it), null, null) }
         modifiche.daRicollegare.forEach { (id, link) ->
             ctx.contentResolver.update(evento(id), ContentValues().apply {
-                put(e.CUSTOM_APP_PACKAGE, ctx.packageName); put(e.CUSTOM_APP_URI, link)
+                put(CalendarContract.Events.CUSTOM_APP_PACKAGE, ctx.packageName); put(CalendarContract.Events.CUSTOM_APP_URI, link)
             }, null, null)
         }
         var falliti = 0
         modifiche.daInserire.forEach { v ->
             val valori = ContentValues().apply {
-                put(e.CALENDAR_ID, v.calendario)
-                put(e.TITLE, v.titolo)
-                put(e.DESCRIPTION, v.descrizione)
-                put(e.DTSTART, v.inizio)
-                put(e.DTEND, v.fine)
-                put(e.ALL_DAY, if (v.tuttoIlGiorno) 1 else 0)
-                put(e.EVENT_TIMEZONE, if (v.tuttoIlGiorno) "UTC" else "Europe/Rome")
-                put(e.CUSTOM_APP_PACKAGE, ctx.packageName)
-                put(e.CUSTOM_APP_URI, v.collegamento)
+                put(CalendarContract.Events.CALENDAR_ID, v.calendario)
+                put(CalendarContract.Events.TITLE, v.titolo)
+                put(CalendarContract.Events.DESCRIPTION, v.descrizione)
+                put(CalendarContract.Events.DTSTART, v.inizio)
+                put(CalendarContract.Events.DTEND, v.fine)
+                put(CalendarContract.Events.ALL_DAY, if (v.tuttoIlGiorno) 1 else 0)
+                put(CalendarContract.Events.EVENT_TIMEZONE, if (v.tuttoIlGiorno) "UTC" else "Europe/Rome")
+                put(CalendarContract.Events.CUSTOM_APP_PACKAGE, ctx.packageName)
+                put(CalendarContract.Events.CUSTOM_APP_URI, v.collegamento)
             }
-            if (ctx.contentResolver.insert(e.CONTENT_URI, valori) == null) falliti++
+            if (ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, valori) == null) falliti++
         }
         return voluti.size - falliti
     }
