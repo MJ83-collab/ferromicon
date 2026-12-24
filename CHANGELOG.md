@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.95 (versionCode 95)
+- Corretto: su Android 15 e successivi la parte alta di diverse schermate (per esempio il campo di ricerca della Guida) restava coperta dalla barra del titolo.
+- Guida: voci in ordine alfabetico.
+
 ## 0.0.94 (versionCode 94)
 - Diario di bordo: «Sincronizza fine reale» porta in agenda arrivo reale del treno più accessori finali, con anteprima; il prescritto resta. Il ritardo conta nelle ore e nello straordinario.
 - Congedo parentale: conteggio incrociando agenda e diari, con i riposi dentro il periodo (circolare INPS 130/2026); confronto con i cedolini aggiornato.

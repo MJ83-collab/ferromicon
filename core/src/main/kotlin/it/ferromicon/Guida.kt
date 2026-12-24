@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.94"
+    const val VERSIONE = "0.0.95"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -189,7 +189,9 @@ object Guida {
     fun cerca(testo: String): List<Voce> {
         fun n(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
         val parole = n(testo).split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (parole.isEmpty()) return VOCI
-        return VOCI.filter { v -> val t = n(v.titolo + " " + v.dove + " " + v.testo + " " + v.parole); parole.all { it in t } }
+        val ordine = java.text.Collator.getInstance(java.util.Locale.ITALIAN)
+        val voci = VOCI.sortedWith { a, b -> ordine.compare(a.titolo, b.titolo) }
+        if (parole.isEmpty()) return voci
+        return voci.filter { v -> val t = n(v.titolo + " " + v.dove + " " + v.testo + " " + v.parole); parole.all { it in t } }
     }
 }

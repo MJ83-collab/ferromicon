@@ -50,7 +50,7 @@ object Extra {
     private val CON_MARGINI_PROPRI = setOf("MainActivity", "CedoliniActivity", "DiarioActivity", "WelfareActivity", "WelfareRichiesteActivity",
         "BenvenutoActivity", "ScaricaCedoliniActivity", "RegistroActivity")
 
-    /** Lascia sotto la barra di navigazione e la tastiera il fondo delle schermate che non gestiscono i margini da sole. */
+    /** Margini delle schermate che non li gestiscono da sole: barra del titolo in alto, navigazione e tastiera in basso. */
     @Suppress("DEPRECATION")
     fun margini(a: Activity) {
         if (a.javaClass.simpleName in CON_MARGINI_PROPRI) return
@@ -59,7 +59,10 @@ object Extra {
             val basso = if (android.os.Build.VERSION.SDK_INT >= 30)
                 maxOf(ins.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom, ins.getInsets(android.view.WindowInsets.Type.ime()).bottom)
             else ins.systemWindowInsetBottom
-            v.setPadding(0, 0, 0, basso)
+            // Da Android 15 il contenuto finisce sotto la barra del titolo: senza margine in alto resta coperto.
+            val alto = if (android.os.Build.VERSION.SDK_INT >= 35)
+                ins.getInsets(android.view.WindowInsets.Type.statusBars()).top else 0
+            v.setPadding(0, alto, 0, basso)
             ins
         }
         c.requestApplyInsets()
