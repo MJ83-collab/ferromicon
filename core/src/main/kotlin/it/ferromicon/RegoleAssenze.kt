@@ -66,7 +66,7 @@ object RegoleAssenze {
                 "Il recupero del riposo giornaliero non conta.",
                 "Due figli senza giorni lavorati in mezzo: è un periodo unico; i riposi intermedi vanno al figlio del periodo precedente, salvo tua diversa indicazione.",
                 "Un mese intero vale un mese di calendario; le frazioni si sommano e ogni 30 giorni fanno un mese.",
-                "Il conteggio automatico dell'app non applica ancora queste regole: conta solo i giorni segnati come parentale e divide per 30."
+                "L'app incrocia agenda e diari: aggiunge i riposi racchiusi tra due giorni parentali senza lavoro in mezzo e conta 30 giorni per un mese intero. I riposi all'inizio o alla fine di un periodo li segnala soltanto."
             ),
             contratto = listOf("Preavviso e modo di chiederlo all'azienda: controlla il contratto e le disposizioni aziendali."),
             fonti = listOf(INPS_PARENTALE, INPS_80),

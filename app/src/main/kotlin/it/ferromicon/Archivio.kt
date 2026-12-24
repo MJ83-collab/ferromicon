@@ -142,6 +142,12 @@ object Archivio {
     }
 
     /** Assegna a un figlio i giorni parentali tra [da] e [a]. */
+    /** Sostituisce i servizi con lo stesso id (sincronizzazione dal diario). */
+    fun sostituisciServizi(ctx: Context, nuovi: List<Servizio>) = modifica(ctx) { d ->
+        val perId = nuovi.associateBy { it.id }
+        d.copy(servizi = d.servizi.map { perId[it.id] ?: it })
+    }
+
     fun assegnaParentali(ctx: Context, da: LocalDate, a: LocalDate, figlio: Long) = modifica(ctx) { d ->
         d.copy(assenze = d.assenze.map {
             if (it.tipo == TipoAssenza.PARENTALE && !it.data.isBefore(da) && !it.data.isAfter(a)) it.copy(figlio = figlio) else it
@@ -366,6 +372,9 @@ object Archivio {
         put("origineTurno", s.origineTurno)
         put("righe", righeAJson(s.righe))
         put("straordinario", s.straordinario)
+        put("arrivoRealeDiario", s.arrivoRealeDiario?.toString() ?: "")
+        put("ritardoDiario", s.ritardoDiario)
+        put("accessoriFinali", s.accessoriFinali)
     }
 
     internal fun servizioDa(o: JSONObject) = Servizio(
@@ -388,7 +397,10 @@ object Archivio {
         secondoAgente = o.optString("secondoAgente", ""),
         origineTurno = o.optString("origineTurno", ""),
         righe = righeDa(o.optJSONArray("righe")),
-        straordinario = o.optBoolean("straordinario", false)
+        straordinario = o.optBoolean("straordinario", false),
+        arrivoRealeDiario = o.optString("arrivoRealeDiario", "").takeIf { it.isNotEmpty() }?.let { LocalDateTime.parse(it) },
+        ritardoDiario = o.optInt("ritardoDiario", 0),
+        accessoriFinali = o.optInt("accessoriFinali", 0)
     )
 
     internal fun turnoAJson(t: TurnoImpianto) = JSONObject().apply {

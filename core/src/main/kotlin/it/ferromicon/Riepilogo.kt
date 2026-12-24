@@ -66,7 +66,7 @@ data class RiepilogoGiorno(
 
 object Riepilogo {
 
-    private fun durata(s: Servizio) = Duration.between(s.turno.inizio, s.turno.fine).toMinutes()
+    private fun durata(s: Servizio) = s.turnoEffettivo().let { Duration.between(it.inizio, it.fine).toMinutes() }
 
     /** Soglia oltre la quale il riposo tra due servizi è considerato settimanale (come in [Analisi]). */
     private const val RIPOSO_SETTIMANALE_MIN = 48L * 60
@@ -137,7 +137,7 @@ object Riepilogo {
             giorniDelMese = mese.lengthOfMonth(),
             dormite = delMese.count { (i, _) -> èDormita(ordinati, i) },
             serviziNotturni = servizi.count { RegoleContratto.contaComeNotturno(it.turno) },
-            minutiFascia22_6 = servizi.sumOf { Competenze.minutiNotturni(it.turno.inizio, it.turno.fine) },
+            minutiFascia22_6 = servizi.sumOf { it.turnoEffettivo().let { t -> Competenze.minutiNotturni(t.inizio, t.fine) } },
             condottaMinuti = condotta,
             condottaFinoA3hMinuti = sotto,
             condottaOltre3hMinuti = condotta - sotto,

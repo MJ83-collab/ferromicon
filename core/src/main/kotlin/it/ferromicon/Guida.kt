@@ -5,7 +5,7 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.93"
+    const val VERSIONE = "0.0.94"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
@@ -148,7 +148,7 @@ object Guida {
             "scanner scansione fotocamera foto documenti fattura ricevuta scontrino rimborso sanitari pdf"),
         Voce("Assenze: conteggi e regole", "Strumenti › Assenze: conteggi e regole",
             "Per ogni tipo di assenza: giorni nell'anno, limiti e regole d'uso di legge (riassunte da INPS, INAIL, Ministero del Lavoro, Normattiva) " +
-                "e del contratto, con i link alle fonti ufficiali. Congedo parentale: aggiungi i figli con la data di nascita e scegli se sei padre, madre o genitore solo per vedere spettanti, usati e residui di ciascuno. Come si contano i giorni (circolare INPS 130 del 23/12/2026, da riassunti di stampa: verifica sul testo ufficiale). Riposi e festivi dentro il periodo di congedo contano come parentale, anche per i turnisti. Il riposo resta fuori solo se rientri davvero al lavoro: ferie, malattia o domande separate da sole non interrompono il periodo. Riposo chiuso da ferie o malattia sia prima sia dopo: non conta come parentale. Il recupero del riposo giornaliero non conta. Due figli senza giorni lavorati in mezzo: è un periodo unico; i riposi intermedi vanno al figlio del periodo precedente, salvo tua diversa indicazione. Un mese intero vale un mese di calendario; le frazioni si sommano e ogni 30 giorni fanno un mese. Il conteggio automatico dell'app non applica ancora queste regole: conta solo i giorni segnati come parentale e divide per 30. importa la ricevuta o il riepilogo della domanda INPS in PDF " +
+                "e del contratto, con i link alle fonti ufficiali. Congedo parentale: aggiungi i figli con la data di nascita e scegli se sei padre, madre o genitore solo per vedere spettanti, usati e residui di ciascuno. Come si contano i giorni (circolare INPS 130 del 23/12/2026, da riassunti di stampa: verifica sul testo ufficiale). Riposi e festivi dentro il periodo di congedo contano come parentale, anche per i turnisti. Il riposo resta fuori solo se rientri davvero al lavoro: ferie, malattia o domande separate da sole non interrompono il periodo. Riposo chiuso da ferie o malattia sia prima sia dopo: non conta come parentale. Il recupero del riposo giornaliero non conta. Due figli senza giorni lavorati in mezzo: è un periodo unico; i riposi intermedi vanno al figlio del periodo precedente, salvo tua diversa indicazione. Un mese intero vale un mese di calendario; le frazioni si sommano e ogni 30 giorni fanno un mese. L'app incrocia agenda e diari: aggiunge i riposi racchiusi tra due giorni parentali senza lavoro in mezzo e conta 30 giorni per un mese intero. In «Diario di bordo», «Sincronizza fine reale» porta in agenda arrivo reale più accessori finali. importa la ricevuta o il riepilogo della domanda INPS in PDF " +
                 "e i giorni vanno in agenda come Giorno parentale; reimportandola si sincronizza. «Confronta con i cedolini» cerca le voci del congedo nei cedolini " +
                 "dello stesso mese e del successivo. Sono un aiuto: verifica sempre le fonti e il tuo contratto.",
             "assenze parentale congedo inps domanda ricevuta limiti regole ferie malattia infortunio lutto cedolini"),

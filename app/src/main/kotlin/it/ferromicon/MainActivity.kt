@@ -789,7 +789,9 @@ class MainActivity : Activity() {
         // Parentali: presi nell'anno e quelli che restano
         val parentaliPresi = r.assenzeAnno[TipoAssenza.PARENTALE] ?: 0
         val parentaliSpettanti = dati.impostazioni.parentaliSpettanti
-        val perFiglio = CongedoFigli.righe(dati.assenze, dati.impostazioni, LocalDate.now())
+        val perFiglio = if (dati.impostazioni.figli.isEmpty()) emptyList()
+            else CongedoFigli.righe(ConteggioParentali.calcola(dati, DiarioArchivio.elenco(this)).assenze,
+                dati.impostazioni, LocalDate.now())
         testo(if (perFiglio.isNotEmpty()) perFiglio.joinToString("\n")
             else if (parentaliSpettanti > 0)
             "Parentali: presi $parentaliPresi su $parentaliSpettanti, restano ${(parentaliSpettanti - parentaliPresi).coerceAtLeast(0)}"
@@ -888,7 +890,8 @@ class MainActivity : Activity() {
             val p = imp.accessorioPartenzaMinuti.toLong()
             val a = imp.accessorioArrivoMinuti.toLong()
             val prescritto = "\n    Prescritto + accessori ${fmtOra.format(t.inizio.minusMinutes(p))}–${fmtOra.format(t.fine.plusMinutes(a))}"
-            val reale = arrivoReale(giorno)?.let { "\n    Reale + accessori: fine ${fmtOra.format(it.plusMinutes(a))}" } ?: ""
+            val reale = (s.fineReale ?: arrivoReale(giorno)?.plusMinutes(a))
+                ?.let { "\n    Reale + accessori: fine ${fmtOra.format(it)}" } ?: ""
             prescritto + reale
         }
         voce(
@@ -1129,7 +1132,8 @@ class MainActivity : Activity() {
             fmtGiornoLungo.format(ripresa) + if (s.rfrDopo) " (riposo fuori residenza)" else " (riposo in residenza)"
         AlertDialog.Builder(this)
             .setTitle("${fmtGiorno.format(s.turno.inizio)} ${fmtOra.format(s.turno.inizio)}–${fmtOra.format(s.turno.fine)}")
-            .setMessage(esiti.joinToString("\n\n") { formatta(it) } + "\n\n" + testoRipresa)
+            .setMessage((s.fineReale?.let { "🏁 Fine reale ${fmtOra.format(it)} (arrivo ${fmtOra.format(s.arrivoRealeDiario)}" +
+                " + ${s.accessoriFinali}' accessori)\n\n" } ?: "") + esiti.joinToString("\n\n") { formatta(it) } + "\n\n" + testoRipresa)
             .setNeutralButton("Altro…") { _, _ -> azioniServizio(s) }
             .setPositiveButton("Modifica") { _, _ ->
                 startActivity(Intent(this, ServizioActivity::class.java).putExtra(ServizioActivity.EXTRA_ID, s.id))

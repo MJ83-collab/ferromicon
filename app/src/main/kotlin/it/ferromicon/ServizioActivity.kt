@@ -257,7 +257,12 @@ class ServizioActivity : Activity() {
             origineTurno = esistente?.origineTurno ?: "",
             righe = Righe.applicaCollegamenti(righe.toList())
         )
-        return servizio.conRigheApplicate()
+        // La fine reale presa dal diario resta finché non cambiano giorno e orario di fine.
+        val e = esistente
+        return (if (e != null && e.turno.fine == fine && e.turno.inizio.toLocalDate() == inizio.toLocalDate())
+            servizio.copy(arrivoRealeDiario = e.arrivoRealeDiario, ritardoDiario = e.ritardoDiario,
+                accessoriFinali = e.accessoriFinali)
+        else servizio).conRigheApplicate()
     }
 
     private fun inizioServizio() = LocalDateTime.of(data, oraInizio)

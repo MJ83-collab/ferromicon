@@ -35,7 +35,16 @@ data class Servizio(
     val origineTurno: String = "",
     /** Straordinario: lavoro in più rispetto al turno previsto (codice S nel calendario). */
     val straordinario: Boolean = false,
+    /** Arrivo reale dell'ultimo treno preso dal diario di bordo (null = non sincronizzato). */
+    val arrivoRealeDiario: LocalDateTime? = null,
+    /** Ritardo sul prescritto secondo il diario, in minuti (negativo = anticipo). */
+    val ritardoDiario: Int = 0,
+    /** Accessori finali in minuti: fine reale = arrivo reale + accessori. */
+    val accessoriFinali: Int = 0,
 ) {
+    /** Fine reale del servizio secondo il diario, accessori compresi. */
+    val fineReale: LocalDateTime? get() = arrivoRealeDiario?.plusMinutes(accessoriFinali.toLong())
+
     /** Ritardo all'arrivo dell'ultima riga con orario reale, in minuti (negativo = anticipo). */
     val ritardoFinale: Long
         get() = righe.lastOrNull { it.arrivoReale != null }?.let {
@@ -48,7 +57,9 @@ data class Servizio(
      */
     fun turnoEffettivo(): Turno {
         val base = conRigheApplicate().turno
-        return if (ritardoFinale > 0) base.copy(fine = base.fine.plusMinutes(ritardoFinale)) else base
+        // Il diario, se sincronizzato, vale più degli orari reali inseriti sulle righe.
+        val ritardo = if (arrivoRealeDiario != null) ritardoDiario.toLong() else ritardoFinale
+        return if (ritardo > 0) base.copy(fine = base.fine.plusMinutes(ritardo)) else base
     }
 
     /** Servizio con condotta (o scorta) e condotta continuativa ricalcolate dalle righe programmate. */
@@ -395,6 +406,7 @@ data class Preferito(
 /** Copia del servizio spostata di [giorni], con un nuovo identificativo. */
 fun Servizio.spostato(giorni: Long, nuovoId: Long) = copy(
     id = nuovoId,
+    arrivoRealeDiario = null, ritardoDiario = 0, accessoriFinali = 0,
     turno = turno.copy(inizio = turno.inizio.plusDays(giorni), fine = turno.fine.plusDays(giorni)),
     righe = righe.map {
         it.copy(partenza = it.partenza.plusDays(giorni), arrivo = it.arrivo.plusDays(giorni),

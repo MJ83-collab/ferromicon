@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.94 (versionCode 94)
+- Diario di bordo: «Sincronizza fine reale» porta in agenda arrivo reale del treno più accessori finali, con anteprima; il prescritto resta. Il ritardo conta nelle ore e nello straordinario.
+- Congedo parentale: conteggio incrociando agenda e diari, con i riposi dentro il periodo (circolare INPS 130/2026); confronto con i cedolini aggiornato.
+
 ## 0.0.93 (versionCode 93)
 - Corretto: «Confronta con i cedolini» dei parentali si chiudeva se c'era la tredicesima o la quattordicesima.
 - Guida e «Regole d'uso e limiti»: come si contano riposi e festivi nel congedo parentale (circolare INPS 130/2026).

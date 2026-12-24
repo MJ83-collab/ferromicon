@@ -104,6 +104,7 @@ class AssenzeActivity : Activity() {
     /** Figli, limiti e residui: il congedo si conta figlio per figlio, su tutti gli anni. */
     private fun figli(dati: Dati) {
         val imp = dati.impostazioni
+        val parentali = ConteggioParentali.calcola(dati, DiarioArchivio.elenco(this))
         col.addView(testo("I tuoi figli", 15f, true).apply { setPadding(0, dp(10), 0, dp(3)) })
         col.addView(pulsante("Sei: " + (imp.ruoloGenitore?.etichetta ?: "scegli")) {
             val ruoli = RuoloGenitore.values()
@@ -115,9 +116,11 @@ class AssenzeActivity : Activity() {
         imp.figli.sortedBy { it.nascita }.forEach { f ->
             val ruolo = imp.ruoloGenitore
             col.addView(testo(if (ruolo == null) "${CongedoFigli.nome(f)}: scegli sopra se sei padre, madre o genitore solo."
-                else CongedoFigli.riga(f, CongedoFigli.stato(f, imp.figli, dati.assenze, ruolo, LocalDate.now()))))
+                else CongedoFigli.riga(f, CongedoFigli.stato(f, imp.figli, parentali.assenze, ruolo, LocalDate.now()))))
             col.addView(pulsante("Modifica ${CongedoFigli.nome(f)}") { modificaFiglio(f) })
         }
+        if (parentali.riposi.isNotEmpty()) col.addView(testo("Contati anche ${parentali.riposi.size} riposi dentro i periodi.", 13f))
+        parentali.avvisi.forEach { col.addView(testo("⚠️ $it", 13f)) }
         col.addView(pulsante("Aggiungi figlio") { modificaFiglio(null) })
         val liberi = CongedoFigli.daAssegnare(imp.figli, dati.assenze)
         if (liberi.isNotEmpty()) {
@@ -261,13 +264,16 @@ class AssenzeActivity : Activity() {
     }
 
     private fun confrontaCedolini(dati: Dati) {
-        val mesi = ParentaliCedolini.confronta(dati.assenze, dati.cedolini)
+        val esito = ConteggioParentali.calcola(dati, DiarioArchivio.elenco(this))
+        val mesi = ParentaliCedolini.confronta(esito.assenze, dati.cedolini)
         val msg = if (mesi.isEmpty()) {
             if (dati.cedolini.isEmpty()) "Non ci sono cedolini caricati. Caricali da Strumenti › Cedolini e CU."
             else "Nessun giorno parentale in agenda e nessuna voce di congedo parentale trovata nei cedolini."
         } else buildString {
             mesi.forEach { m ->
-                append("${Registro.nome(m.mese.monthValue)} ${m.mese.year}: ${m.giorniAgenda} giorni in agenda")
+                val r = esito.riposi.count { java.time.YearMonth.from(it) == m.mese }
+                append("${Registro.nome(m.mese.monthValue)} ${m.mese.year}: ${m.giorniAgenda} giorni parentali" +
+                    (if (r > 0) " (di cui $r riposi nel periodo)" else ""))
                 if (m.voci.isEmpty()) appendLine(" · nessuna voce nei cedolini di questo mese e del successivo")
                 else {
                     appendLine()

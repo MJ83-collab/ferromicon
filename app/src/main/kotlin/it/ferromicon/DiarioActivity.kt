@@ -180,6 +180,32 @@ class DiarioActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
 
+        val sincronia = SincroniaDiario.modifiche(diario, dati, dati.impostazioni.accessorioArrivoMinuti)
+        if (sincronia.isNotEmpty()) {
+            contenuto.addView(Button(this).apply {
+                text = "Sincronizza fine reale (${sincronia.size})"
+                setOnClickListener {
+                    val f = DateTimeFormatter.ofPattern("HH:mm")
+                    val g = DateTimeFormatter.ofPattern("dd/MM")
+                    AlertDialog.Builder(this@DiarioActivity)
+                        .setTitle("Aggiorno l'agenda?")
+                        .setMessage(sincronia.joinToString("\n") { m ->
+                            "${g.format(m.dopo.turno.inizio)}: prima ${f.format(m.prima.fineReale ?: m.prima.turno.fine)} → " +
+                                "reale ${f.format(m.dopo.fineReale)} (prescritto ${f.format(m.dopo.turno.fine)}" +
+                                (if (m.dopo.ritardoDiario != 0) ", ritardo ${m.dopo.ritardoDiario}'" else "") + ")"
+                        })
+                        .setPositiveButton("Aggiorna") { _, _ ->
+                            Archivio.copiaDiSicurezza(this@DiarioActivity)
+                            Archivio.sostituisciServizi(this@DiarioActivity, sincronia.map { it.dopo })
+                            Toast.makeText(this@DiarioActivity, "Agenda aggiornata", Toast.LENGTH_SHORT).show()
+                            mostra()
+                        }
+                        .setNegativeButton("Annulla", null)
+                        .show()
+                }
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        }
+
         // confronto con il cedolino
         contenuto.addView(titolo("Diario contro cedolino"))
         val m = diario.mese
@@ -269,7 +295,9 @@ class DiarioActivity : Activity() {
                 if (inizio != null && fine != null) {
                     appendLine()
                     append("Prescritto + accessori ${ora(inizio - imp.accessorioPartenzaMinuti)}–${ora(fine + imp.accessorioArrivoMinuti)}")
-                    if (fineReale != null) append("\nReale + accessori: fine ${ora(fineReale + imp.accessorioArrivoMinuti)}")
+                    val acc = g.attivita.lastOrNull { it.realeArrivo != null }?.accessorieArrivo?.takeIf { it > 0 }
+                        ?: imp.accessorioArrivoMinuti
+                    if (fineReale != null) append("\nReale + accessori: fine ${ora(fineReale + acc)}")
                     appendLine()
                 }
             }

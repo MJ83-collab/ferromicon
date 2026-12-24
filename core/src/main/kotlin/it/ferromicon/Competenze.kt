@@ -284,7 +284,7 @@ object Competenze {
                 "(CCNL art. 81)", "1A43")
 
         // Notturno 22-6 (art. 75)
-        val minutiNotte = servizi.sumOf { minutiNotturni(it.turno.inizio, it.turno.fine) }
+        val minutiNotte = servizi.sumOf { it.turnoEffettivo().let { t -> minutiNotturni(t.inizio, t.fine) } }
         val oreNotte = oreNotturneArrotondate(minutiNotte)
         val tariffa = tariffaNotturna(inizioMese)
         if (oreNotte > 0) voci += VoceCompetenza("Indennità notturna", oreNotte * tariffa,
@@ -293,7 +293,7 @@ object Competenze {
         // Minuti lavorati per giorno di calendario
         val perGiorno = mutableMapOf<LocalDate, Long>()
         servizi.forEach { s ->
-            minutiPerGiorno(s.turno.inizio, s.turno.fine).forEach { (g, m) -> perGiorno.merge(g, m, Long::plus) }
+            s.turnoEffettivo().let { minutiPerGiorno(it.inizio, it.fine) }.forEach { (g, m) -> perGiorno.merge(g, m, Long::plus) }
         }
 
         // Domenicale (art. 76.1-3)

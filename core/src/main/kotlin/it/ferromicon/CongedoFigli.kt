@@ -37,7 +37,7 @@ object CongedoFigli {
 
     fun stato(f: Figlio, figli: List<Figlio>, assenze: List<Assenza>, ruolo: RuoloGenitore, oggi: LocalDate): Stato {
         val tot = spettanti(ruolo, f.usatiAltroGenitore)
-        val usati = f.usatiPrima + assenze.filter { conta(it, f, figli) }.map { it.data }.distinct().size
+        val usati = f.usatiPrima + ConteggioParentali.giorniContati(assenze.filter { conta(it, f, figli) }.map { it.data })
         val compie14 = f.nascita.plusYears(14)
         val scaduto = !oggi.isBefore(compie14)
         return Stato(tot, usati, if (scaduto) 0 else (tot - usati).coerceAtLeast(0), compie14, scaduto)
