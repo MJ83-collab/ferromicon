@@ -8,11 +8,11 @@ object Blocco {
     fun attivo(a: Activity) = Extra.bloccoCedolini(a)
 
     /** Apre la richiesta del telefono. Vero se è partita; falso se il telefono non ha un blocco schermo. */
-    fun richiedi(a: Activity, codice: Int): Boolean {
+    fun richiedi(a: Activity, codice: Int, titolo: String = "Cedolini e CU"): Boolean {
         val km = a.getSystemService(KeyguardManager::class.java) ?: return false
         if (!km.isDeviceSecure) return false
         @Suppress("DEPRECATION")
-        val intento = km.createConfirmDeviceCredentialIntent("Cedolini e CU", "Conferma che sei tu") ?: return false
+        val intento = km.createConfirmDeviceCredentialIntent(titolo, "Conferma che sei tu") ?: return false
         @Suppress("DEPRECATION")
         a.startActivityForResult(intento, codice)
         return true

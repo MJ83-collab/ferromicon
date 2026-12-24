@@ -292,6 +292,7 @@ class MainActivity : Activity() {
 
     /** Tutti gli strumenti; sezione e ordine stanno in Funzioni.SEZIONI. */
     private fun tuttiStrumenti(): List<Strumento> = listOf(
+            Strumento("💳", "Le mie tessere", "CLC, free pass, patente: fronte e retro", 58),
             Strumento("📍", "Vai a oggi", "Torna al mese corrente", 4),
             Strumento("🧭", "Il mio turno", "Compila fino al cambio turno", 19),
             Strumento("👤", "Calendario agente", "CID o nome: giornate, riposi, ferie", 21),
@@ -578,6 +579,7 @@ class MainActivity : Activity() {
         gruppi().flatMap { it.second }.firstOrNull { it.id == id }?.let { Statistiche.registra(this, "funzione", it.titolo) }
         when (id) {
             40 -> startActivity(Intent(this, WikiActivity::class.java))
+            58 -> startActivity(Intent(this, TessereActivity::class.java))
             43 -> startActivity(Intent(this, AbilitazioniActivity::class.java))
             44 -> startActivity(Intent(this, CronologiaTrenoActivity::class.java))
             45 -> startActivity(Intent(this, CercaCidActivity::class.java))
@@ -731,6 +733,11 @@ class MainActivity : Activity() {
                 }
                 Toast.makeText(this, "Backup salvato", Toast.LENGTH_SHORT).show()
                 if (requestCode == RICHIESTA_BACKUP_ESCI) finish()
+                else if (Extra.backupTessere(this) && Tessere.presenti(this)) AlertDialog.Builder(this)
+                    .setTitle("E le tessere?")
+                    .setMessage("Il backup appena salvato non contiene le tessere. Vuoi salvarle ora nel loro file protetto da password?")
+                    .setPositiveButton("Apri le tessere") { _, _ -> startActivity(Intent(this, TessereActivity::class.java)) }
+                    .setNegativeButton("Non ora", null).show()
             } catch (e: Exception) {
                 Toast.makeText(this, "Backup non riuscito: ${e.message}", Toast.LENGTH_LONG).show()
             }

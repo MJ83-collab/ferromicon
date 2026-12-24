@@ -5,11 +5,16 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.98"
+    const val VERSIONE = "0.0.99"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
     val VOCI = listOf(
+        Voce("Le mie tessere", "Strumenti › Le mie tessere",
+            "Tieni sul telefono CLC, free pass dei familiari e patente PdM, fronte e retro. Si apre con impronta o PIN del telefono; " +
+                "le foto sono cifrate e non si possono fare schermate. Tocca la tessera per vederla grande e girarla. Avvisa prima della scadenza. " +
+                "È una copia comoda e non sostituisce l'originale. Backup: scegli tu se tenerle solo sul telefono o anche in un file " +
+                "protetto da password; il normale backup non le contiene.", "clc free pass carta libera circolazione patente ansfisa documento familiari"),
         Voce("Preferiti del menu", "Menu ☰ oppure scheda Strumenti",
             "Tocca la stella accanto a una funzione per metterla in alto tra i preferiti; toccala di nuovo per toglierla. " +
                 "Le sezioni si aprono e si chiudono con un tocco. In alto puoi cercare una funzione per nome.", "stella menu preferiti sezioni"),

@@ -19,6 +19,10 @@ object Extra {
     fun bloccoCedolini(ctx: Context) = p(ctx).getBoolean("blocco_cedolini", false)
     fun impostaBloccoCedolini(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("blocco_cedolini", v).apply()
 
+    /** Vero se l'utente vuole poter salvare le tessere anche in un file protetto da password. */
+    fun backupTessere(ctx: Context) = p(ctx).getBoolean("backup_tessere", false)
+    fun impostaBackupTessere(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("backup_tessere", v).apply()
+
     /** Strumenti preferiti, nell'ordine in cui sono stati aggiunti. */
     fun preferitiMenu(ctx: Context): List<Int> = p(ctx).getString("preferiti_menu", null)
         ?.split(",")?.mapNotNull { it.toIntOrNull() } ?: Funzioni.PREFERITI_INIZIALI

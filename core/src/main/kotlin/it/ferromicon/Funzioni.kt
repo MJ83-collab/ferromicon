@@ -18,14 +18,14 @@ object Funzioni {
         "Agenda e turni" to listOf(4, 19, 21, 56, 20, 51, 6, 8, 22),
         "Ore e assenze" to listOf(49, 23, 41, 54, 57, 47, 14, 15),
         "Paga e cedolini" to listOf(18, 5, 16, 53, 50, 52),
-        "Documenti e welfare" to listOf(43, 46),
+        "Documenti e welfare" to listOf(58, 43, 46),
         "Treni e rubrica" to listOf(44, 13, 12, 45, 40),
         "Importa ed esporta" to listOf(55, 31, 30, 7, 9, 17, 42),
         "Backup e app" to listOf(2, 3, 10, 11, 24, 48)
     )
 
     /** Preferiti alla prima apertura, finché l'utente non sceglie i suoi. */
-    val PREFERITI_INIZIALI = listOf(18, 23, 56, 57)
+    val PREFERITI_INIZIALI = listOf(18, 23, 56, 58)
 
     fun visibile(id: Int, profilo: Profilo): Boolean = when {
         id in SOLO_UFFICIO -> profilo == Profilo.UFFICIO

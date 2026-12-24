@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.99 (versionCode 99)
+- Nuova sezione «Le mie tessere»: CLC, free pass dei familiari e patente PdM, fronte e retro, con avviso di scadenza.
+- Si apre con impronta o PIN; foto cifrate sul telefono. Scegli tu se salvarle anche in un file protetto da password.
+
 ## 0.0.98 (versionCode 98)
 - Menu e Strumenti: preferiti in alto (si aggiungono e tolgono con la stella), sezioni che si aprono e chiudono, ricerca delle funzioni.
 - Funzioni riordinate in sezioni più logiche.

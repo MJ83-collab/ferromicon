@@ -51,6 +51,12 @@
             android:label="Premio biglietti" />
 
         <activity
+            android:name=".TessereActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:exported="false"
+            android:label="Le mie tessere" />
+
+        <activity
             android:name=".GuidaActivity"
             android:exported="false" />
 

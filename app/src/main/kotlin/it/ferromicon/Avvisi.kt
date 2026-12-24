@@ -86,6 +86,24 @@ object Avvisi {
 
         runCatching { abilitazioni(ctx) }
         runCatching { visitaMedica(ctx) }
+        runCatching { tessere(ctx) }
+    }
+
+    private const val BASE_TESSERE = 54000
+
+    /** Avvisi prima della scadenza delle tessere. Nella notifica non c'è il nome del titolare. */
+    private fun tessere(ctx: Context) {
+        val sp = ctx.getSharedPreferences("extra", Context.MODE_PRIVATE)
+        for (i in 0 until sp.getInt("avvisi_tessere", 0) * 3) annulla(ctx, BASE_TESSERE + i)
+        val f = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val conScadenza = Tessere.elenco(ctx).filter { it.scadenza != null }
+        sp.edit().putInt("avvisi_tessere", conScadenza.size).apply()
+        conScadenza.forEachIndexed { n, t ->
+            Abilitazioni.dateAvviso(t.scadenza!!).take(3).forEachIndexed { i, (quando, giorno) ->
+                programma(ctx, BASE_TESSERE + n * 3 + i, ora(giorno, 9), "${t.tipo}: scade $quando",
+                    "Scadenza: ${f.format(t.scadenza)}. Quando la rinnovi, aggiorna foto e data in Le mie tessere.", "tessere")
+            }
+        }
     }
 
     /** Avviso una settimana prima della visita al sanitario, e un secondo il giorno prima, alle 9. */
@@ -144,6 +162,7 @@ object Avvisi {
             "richieste" -> WelfareRichiesteActivity::class.java
             "welfare" -> WelfareActivity::class.java
             "abilitazioni" -> AbilitazioniActivity::class.java
+            "tessere" -> TessereActivity::class.java
             else -> MainActivity::class.java
         }
         val apri = PendingIntent.getActivity(ctx, id, Intent(ctx, classe), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
