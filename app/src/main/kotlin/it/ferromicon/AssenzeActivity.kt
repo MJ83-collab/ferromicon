@@ -19,6 +19,7 @@ import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
@@ -42,6 +43,7 @@ class AssenzeActivity : Activity() {
         anno = savedInstanceState?.getInt("anno") ?: anno
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(24)) }
         setContentView(ScrollView(this).apply { addView(col) })
+        Archivio.parentaliAutomatici(this, DiarioArchivio.elenco(this))
         disegna()
         if (savedInstanceState == null) intent.getStringExtra(EXTRA_FILE)?.let { leggiDomanda(Uri.parse(it)) }
     }
@@ -85,11 +87,13 @@ class AssenzeActivity : Activity() {
     /** Parte del congedo parentale: import della domanda, periodi in agenda, confronto con i cedolini. */
     private fun parentali(dati: Dati) {
         figli(dati)
-        col.addView(pulsante("Importa domanda INPS (PDF)") {
+        col.addView(pulsante("Importa parentali da file (PDF o TXT)") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE); type = "application/pdf"
+                addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/pdf", "text/plain"))
             }, RICHIESTA_PDF)
         })
+        col.addView(pulsante("Incolla il testo dei parentali") { incolla() })
         val periodi = RegoleAssenze.periodi(dati.assenze, TipoAssenza.PARENTALE).filter { it.first.year == anno || it.second.year == anno }
         if (periodi.isNotEmpty()) {
             col.addView(testo("Periodi in agenda nel $anno:", 13f, true))
@@ -221,57 +225,48 @@ class AssenzeActivity : Activity() {
         if (requestCode == RICHIESTA_PDF && resultCode == RESULT_OK && uri != null) leggiDomanda(uri)
     }
 
-    /** Legge il PDF in un thread a parte, poi mostra cosa ha trovato e chiede prima di scrivere in agenda. */
+    private fun incolla() {
+        val campo = EditText(this).apply { minLines = 6; maxLines = 12; hint = "Incolla qui l'elenco o la domanda INPS" }
+        AlertDialog.Builder(this).setTitle("Incolla il testo").setView(campo)
+            .setPositiveButton("Leggi") { _, _ -> registra(campo.text.toString()) }
+            .setNegativeButton("Annulla", null).show()
+    }
+
+    /** Legge il PDF o il TXT in un thread a parte. */
     private fun leggiDomanda(uri: Uri) {
-        val attesa = AlertDialog.Builder(this).setTitle("Leggo la domanda").setMessage("Un attimo…").setCancelable(false).show()
+        val attesa = AlertDialog.Builder(this).setTitle("Leggo il file").setMessage("Un attimo…").setCancelable(false).show()
         Thread {
-            val domanda = try {
-                if (!PdfPronto.fatto) { PDFBoxResourceLoader.init(applicationContext); PdfPronto.fatto = true }
-                contentResolver.openInputStream(uri)?.use { ins ->
-                    PDDocument.load(ins, MemoryUsageSetting.setupTempFileOnly()).use { doc -> CongedoInps.leggi(PDFTextStripper().getText(doc)) }
-                }
-            } catch (e: Throwable) { null }
+            val testo = try {
+                val byte = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0)
+                if (String(byte.copyOf(minOf(byte.size, 5)), Charsets.ISO_8859_1) == "%PDF-") {
+                    if (!PdfPronto.fatto) { PDFBoxResourceLoader.init(applicationContext); PdfPronto.fatto = true }
+                    PDDocument.load(byte.inputStream(), MemoryUsageSetting.setupTempFileOnly()).use { PDFTextStripper().getText(it) }
+                } else String(byte, Charsets.UTF_8)
+            } catch (e: Throwable) { "" }
             runOnUiThread {
                 runCatching { attesa.dismiss() }
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                if (domanda == null) {
-                    AlertDialog.Builder(this).setTitle("Domanda non riconosciuta")
-                        .setMessage("Non trovo un periodo di congedo in questo PDF. Va bene la ricevuta o il riepilogo della domanda INPS, in PDF con testo (non una foto).")
-                        .setPositiveButton("OK", null).show()
-                } else conferma(domanda)
+                if (!isFinishing && !isDestroyed) registra(testo)
             }
         }.start()
     }
 
-    private fun conferma(d: CongedoInps.Domanda) {
-        val dati = Archivio.caricaTutto(this)
-        val giorni = d.periodi.flatMap { (da, a) -> generateSequence(da) { it.plusDays(1) }.takeWhile { !it.isAfter(a) }.toList() }.toSet()
-        val prot = d.protocollo
-        val gia = prot != null && dati.assenze.any { it.tipo == TipoAssenza.PARENTALE && it.note.contains(prot) }
-        val altre = dati.assenze.filter { it.data in giorni && it.tipo != TipoAssenza.PARENTALE }
-        val servizi = dati.servizi.count { it.turno.inizio.toLocalDate() in giorni }
-        val msg = buildString {
-            appendLine("Tipo: ${d.tipo}")
-            d.protocollo?.let { appendLine("Protocollo: $it") }
-            d.presentata?.let { appendLine("Presentata il: ${it.format(GMA)}") }
-            appendLine()
-            d.periodi.forEach { (da, a) -> appendLine("Periodo: ${da.format(GMA)} – ${a.format(GMA)}") }
-            appendLine("Giorni: ${d.giorni} (contano tutti i giorni del periodo)")
-            if (!d.parentale) { appendLine(); appendLine("⚠️ Non è un congedo parentale: i giorni verranno segnati come Giorno parentale solo se confermi.") }
-            if (gia) { appendLine(); appendLine("Questa domanda è già in agenda: se confermi, i giorni vengono riscritti (sincronizzazione).") }
-            if (altre.isNotEmpty()) { appendLine(); appendLine("⚠️ In quei giorni ci sono altre assenze (${altre.joinToString { it.tipo.etichetta }.take(120)}): verranno sostituite.") }
-            if (servizi > 0) { appendLine(); appendLine("In quei giorni ci sono $servizi servizi: i servizi previsti dal turno vanno nel cestino, quelli scritti da te restano.") }
-            appendLine()
-            append("Dal PDF l'app tiene solo tipo, protocollo e periodo: gli altri dati non vengono salvati.")
+    /** Mette subito in agenda i periodi trovati; le correzioni si fanno a mano. */
+    private fun registra(testo: String) {
+        val periodi = ImportaParentali.leggi(testo.replace("\r", ""))
+        if (periodi.isEmpty()) {
+            AlertDialog.Builder(this).setTitle("Nessun parentale trovato")
+                .setMessage("Va bene la domanda INPS o l'elenco delle richieste, come testo o PDF con testo (non una foto).")
+                .setPositiveButton("OK", null).show()
+            return
         }
-        AlertDialog.Builder(this).setTitle("Metto in agenda?").setMessage(msg)
-            .setPositiveButton("Metti in agenda") { _, _ ->
-                d.periodi.forEach { (da, a) -> Archivio.inserisciAssenze(this, da, a, TipoAssenza.PARENTALE, d.nota) }
-                Toast.makeText(this, "${d.giorni} giorni parentali in agenda.", Toast.LENGTH_LONG).show()
-                anno = d.periodi.first().first.year
-                disegna()
-            }
-            .setNegativeButton("Annulla", null).show()
+        Archivio.copiaDiSicurezza(this)
+        val esito = ImportaParentali.applica(Archivio.caricaTutto(this), periodi, System.currentTimeMillis(), LocalDateTime.now())
+        Archivio.salvaTutto(this, esito.dati)
+        anno = periodi.maxOf { it.a }.year
+        disegna()
+        AlertDialog.Builder(this).setTitle("${esito.giorniNuovi} giorni parentali aggiunti")
+            .setMessage(esito.righe.joinToString("\n") + "\n\nControlla l'agenda: se un giorno è sbagliato correggilo a mano.")
+            .setPositiveButton("OK", null).show()
     }
 
     private fun confrontaCedolini(dati: Dati) {

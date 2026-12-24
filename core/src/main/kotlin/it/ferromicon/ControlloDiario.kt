@@ -144,6 +144,26 @@ object ControlloDiario {
             origineTurno = BadgeAgenda.ORIGINE_UFFICIO)
     }
 
+    const val NOTA_AUTO = "Parentale automatico (diario A999): controlla"
+
+    /**
+     * Trasforma in parentale le «altre assenze» che il diario dà come «da certificare».
+     * Con [soloDalDiario] tocca solo quelle scritte dal diario: una correzione fatta a mano resta.
+     * Null se non c'è niente da cambiare.
+     */
+    fun parentaliAutomatici(diari: List<Diario>, dati: Dati, soloDalDiario: Boolean): Dati? {
+        if (dati.impostazioni.figli.isEmpty()) return null
+        val date = diari.flatMap { it.giorni }.filter { it.daGiustificare }.map { it.data }.toSet()
+        var cambiate = 0
+        val assenze = dati.assenze.map { a ->
+            if (a.tipo == TipoAssenza.ALTRO && a.data in date && (!soloDalDiario || a.note.contains("da certifi", true))) {
+                cambiate++
+                a.copy(tipo = TipoAssenza.PARENTALE, note = NOTA_AUTO)
+            } else a
+        }
+        return if (cambiate == 0) null else dati.copy(assenze = assenze)
+    }
+
     private fun num(v: Double) = if (v == Math.floor(v)) v.toInt().toString() else "%.2f".format(java.util.Locale.ITALIAN, v)
 
     /** Servizi e assenze da aggiungere all'agenda per le giornate del diario che mancano. */
@@ -162,14 +182,15 @@ object ControlloDiario {
                     note = "Dal diario di bordo: ${g.turno}", riserva = g.riserva, origineTurno = g.turno)
             } else {
                 if (dati.assenze.any { it.data == g.data } || dati.servizi.any { it.turno.inizio.toLocalDate() == g.data }) continue
-                val tipo = g.tipoAssenza ?: TipoAssenza.ALTRO
+                val parentaleAuto = g.daGiustificare && dati.impostazioni.figli.isNotEmpty()
+                val tipo = if (parentaleAuto) TipoAssenza.PARENTALE else g.tipoAssenza ?: TipoAssenza.ALTRO
                 val feriale = g.data.dayOfWeek != java.time.DayOfWeek.SATURDAY && g.data.dayOfWeek != java.time.DayOfWeek.SUNDAY
                 if (profilo == Profilo.UFFICIO && tipo == TipoAssenza.ALTRO && feriale) {
                     // Inidoneo (ufficio): nei feriali c'è l'orario d'ufficio, non un'altra assenza.
                     servizi += servizioUfficio(g.data, dati, id++)
                     continue
                 }
-                assenze += Assenza(id++, g.data, tipo, g.descrizione)
+                assenze += Assenza(id++, g.data, tipo, if (parentaleAuto) NOTA_AUTO else g.descrizione)
             }
         }
         return servizi to assenze

@@ -34,6 +34,7 @@ class DiarioActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Archivio.parentaliAutomatici(this, DiarioArchivio.elenco(this))
         title = "Diario di lavoro"
         val radice = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         radice.setOnApplyWindowInsetsListener { v, insets ->
@@ -417,6 +418,7 @@ class DiarioActivity : Activity() {
 
         /** Aggiunge in agenda i servizi e le assenze del diario che mancano. Fa prima una copia di sicurezza. */
         fun completaAgenda(ctx: android.content.Context, d: Diario): Int {
+            Archivio.parentaliAutomatici(ctx, listOf(d), soloDalDiario = false)
             val dati = Archivio.caricaTutto(ctx)
             val profilo = d.profilo ?: dati.impostazioni.profiloAttivo
             val (servizi, assenze) = ControlloDiario.giornateMancanti(d, dati, profilo, System.currentTimeMillis())

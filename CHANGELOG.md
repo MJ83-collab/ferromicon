@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.97 (versionCode 97)
+- Le assenze «da certificare» (A999) dei diari diventano parentale in automatico, se hai inserito dei figli; si correggono a mano.
+- Congedo parentale: importa da PDF o TXT, o incolla, la domanda INPS o l'elenco delle richieste; i periodi vanno in agenda, per figlio.
+
 ## 0.0.96 (versionCode 96)
 - Congedo parentale: per ogni figlio puoi indicare l'ultimo giorno di parentale già preso (facoltativo, solo sul telefono).
 - Nuova voce «Congedo parentale» tra gli strumenti.

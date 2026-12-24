@@ -148,6 +148,13 @@ object Archivio {
         d.copy(servizi = d.servizi.map { perId[it.id] ?: it })
     }
 
+    /** Assenze «da certificare» del diario segnate come parentale, con copia di sicurezza prima. */
+    fun parentaliAutomatici(ctx: Context, diari: List<Diario>, soloDalDiario: Boolean = true) {
+        val nuovi = ControlloDiario.parentaliAutomatici(diari, caricaTutto(ctx), soloDalDiario) ?: return
+        copiaDiSicurezza(ctx)
+        salvaTutto(ctx, nuovi)
+    }
+
     fun assegnaParentali(ctx: Context, da: LocalDate, a: LocalDate, figlio: Long) = modifica(ctx) { d ->
         d.copy(assenze = d.assenze.map {
             if (it.tipo == TipoAssenza.PARENTALE && !it.data.isBefore(da) && !it.data.isAfter(a)) it.copy(figlio = figlio) else it

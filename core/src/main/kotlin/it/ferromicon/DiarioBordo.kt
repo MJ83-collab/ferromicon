@@ -56,6 +56,10 @@ data class GiornoDiario(
     /** Tipo di assenza quando la giornata non ha servizio. */
     val tipoAssenza: TipoAssenza? get() = if (èServizio) null else DiarioBordo.tipoDaTesto(descrizione.ifEmpty { turno })
 
+    /** Assenza «da certificare» (A999): per chi ha figli in elenco vale come parentale, correggibile a mano. */
+    val daGiustificare get() = !èServizio &&
+        (turno.equals("A999", true) || descrizione.contains("da certifi", true))
+
     val riserva get() = attivita.any { it.tipo.equals("RIS", true) }
 
     val etichetta: String get() = if (èServizio) "Servizio $turno" else descrizione.ifEmpty { turno }

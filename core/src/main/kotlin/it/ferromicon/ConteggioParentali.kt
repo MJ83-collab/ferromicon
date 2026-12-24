@@ -31,11 +31,18 @@ object ConteggioParentali {
         val servizi = dati.servizi.map { it.turno.inizio.toLocalDate() }.toSet()
         val avvisi = mutableListOf<String>()
 
+        fun daCertificare(d: LocalDate) = dati.impostazioni.figli.isNotEmpty() &&
+            giorni[d].orEmpty().any { it.daGiustificare } &&
+            agenda[d].orEmpty().all { it.tipo == TipoAssenza.PARENTALE || (it.tipo == TipoAssenza.ALTRO && it.note.contains("da certifi", true)) }
+
         fun stato(d: LocalDate): Stato {
             val g = giorni[d]
             // Il diario dice cosa è successo davvero: vale più di quello previsto in agenda.
             if (g != null && g.any { it.èServizio }) return Stato.LAVORO
-            val tipi = agenda[d].orEmpty().map { it.tipo } + g.orEmpty().mapNotNull { it.tipoAssenza }
+            val inAgenda = agenda[d].orEmpty().map { it.tipo }
+            val tipi = inAgenda + g.orEmpty().mapNotNull { it.tipoAssenza }
+            // Una correzione a mano in agenda vale più dell'automatismo.
+            if (daCertificare(d)) return Stato.PARENTALE
             return when {
                 TipoAssenza.PARENTALE in tipi -> Stato.PARENTALE
                 g == null && d in servizi -> Stato.LAVORO
@@ -50,7 +57,7 @@ object ConteggioParentali {
         }
 
         val segnati = (dati.assenze.filter { it.tipo == TipoAssenza.PARENTALE }.map { it.data } +
-            diari.flatMap { it.giorni }.filter { it.tipoAssenza == TipoAssenza.PARENTALE }.map { it.data })
+            diari.flatMap { it.giorni }.filter { it.tipoAssenza == TipoAssenza.PARENTALE || daCertificare(it.data) }.map { it.data })
             .distinct().sorted()
         val lavorati = segnati.filter { stato(it) == Stato.LAVORO }
         lavorati.forEach { avvisi += "${data(it)}: segnato parentale ma il diario riporta un servizio. Non lo conto." }
@@ -98,12 +105,13 @@ object ConteggioParentali {
         if (bordo.isNotEmpty()) avvisi += "Riposi all'inizio o alla fine di un periodo, da verificare (non contati): " +
             bordo.joinToString(", ") { data(it) }
 
-        val sigle = diari.flatMap { it.giorni }.filter { it.tipoAssenza == TipoAssenza.ALTRO }
+        val sigle = diari.flatMap { it.giorni }.filter { it.tipoAssenza == TipoAssenza.ALTRO && !it.daGiustificare }
             .map { it.descrizione.ifEmpty { it.turno } }.distinct()
         if (sigle.isNotEmpty()) avvisi += "Voci del diario che non riconosco (se una è parentale, segnala): " + sigle.joinToString(", ")
 
         val tolti = lavorati.toSet()
-        val base = dati.assenze.filterNot { (it.tipo == TipoAssenza.PARENTALE && it.data in tolti) || it.data in riposi }
+        val daDiario = extra.map { it.data }.toSet()
+        val base = dati.assenze.filterNot { (it.tipo == TipoAssenza.PARENTALE && it.data in tolti) || it.data in riposi || it.data in daDiario }
         return Esito(base + extra, riposi.sorted(), avvisi)
     }
 
