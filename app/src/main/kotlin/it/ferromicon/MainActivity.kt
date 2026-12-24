@@ -55,7 +55,7 @@ class MainActivity : Activity() {
     private lateinit var destinazione: LinearLayout
     private lateinit var intestazioneMese: LinearLayout
     private lateinit var barraAzioni: LinearLayout
-    private val tabs = mutableListOf<TextView>()
+    private val tabs = mutableListOf<Pair<android.widget.ImageView, TextView>>()
     private val locale = Locale.ITALIAN
     private val fmtGiorno = DateTimeFormatter.ofPattern("EEE d", Locale.ITALIAN)
     private val fmtGiornoLungo = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ITALIAN)
@@ -174,22 +174,38 @@ class MainActivity : Activity() {
             elevation = dp(8).toFloat()
         }
         tabs.clear()
-        val voci: List<Triple<String, String, () -> Unit>> = listOf(
-            Triple("📅", "Agenda", { scheda = Scheda.AGENDA; aggiorna() }),
-            Triple("📊", "Riepilogo", { scheda = Scheda.RIEPILOGO; aggiorna() }),
-            Triple("🧰", "Strumenti", { scheda = Scheda.STRUMENTI; aggiorna() }),
-            Triple("⚙️", "Impostazioni", { startActivity(Intent(this, ImpostazioniActivity::class.java)) })
+        class VoceBarra(val icona: Int, val nome: String, val descrizione: String, val azione: () -> Unit)
+        val voci = listOf(
+            VoceBarra(R.drawable.ic_agenda, "Agenda", "Agenda") { scheda = Scheda.AGENDA; aggiorna() },
+            VoceBarra(R.drawable.ic_riepilogo, "Riepilogo", "Riepilogo") { scheda = Scheda.RIEPILOGO; aggiorna() },
+            VoceBarra(R.drawable.ic_strumenti, "Strumenti", "Strumenti") { scheda = Scheda.STRUMENTI; aggiorna() },
+            VoceBarra(R.drawable.ic_opzioni, "Opzioni", "Impostazioni") { startActivity(Intent(this, ImpostazioniActivity::class.java)) }
         )
-        voci.forEach { (icona, nome, azione) ->
-            val voce = TextView(this).apply {
-                text = "$icona\n$nome"
-                gravity = Gravity.CENTER
-                textSize = 11f
-                setPadding(0, dp(8), 0, dp(8))
-                setOnClickListener { azione() }
+        voci.forEach { v ->
+            val icona = android.widget.ImageView(this).apply {
+                setImageResource(v.icona)
+                setPadding(dp(16), dp(4), dp(16), dp(4))
             }
-            tabs += voce
-            barra.addView(voce, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            // Altezza fissa e testo che si rimpicciolisce da solo: non esce mai dal suo spazio, con qualunque carattere.
+            val nome = TextView(this).apply {
+                text = v.nome
+                gravity = Gravity.CENTER
+                maxLines = 1
+                includeFontPadding = false
+                setAutoSizeTextTypeUniformWithConfiguration(8, 13, 1, android.util.TypedValue.COMPLEX_UNIT_DIP)
+            }
+            tabs += icona to nome
+            barra.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(4), dp(8), dp(4), dp(8))
+                contentDescription = v.descrizione
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { v.azione() }
+                addView(icona, LinearLayout.LayoutParams(dp(56), dp(32)))
+                addView(nome, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(20)).apply { topMargin = dp(2) })
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
         return barra
     }
@@ -198,10 +214,13 @@ class MainActivity : Activity() {
         intestazioneMese.visibility = if (scheda == Scheda.STRUMENTI) View.GONE else View.VISIBLE
         barraAzioni.visibility = if (scheda == Scheda.AGENDA) View.VISIBLE else View.GONE
         val ordine = listOf(Scheda.AGENDA, Scheda.RIEPILOGO, Scheda.STRUMENTI)
-        tabs.forEachIndexed { i, voce ->
+        tabs.forEachIndexed { i, (icona, nome) ->
             val scelta = i < ordine.size && ordine[i] == scheda
-            voce.setTextColor(if (scelta) Stile.primario else Stile.secondario)
-            voce.setTypeface(null, if (scelta) Typeface.BOLD else Typeface.NORMAL)
+            val colore = if (scelta) Stile.primario else Stile.secondario
+            icona.setColorFilter(colore)
+            icona.background = if (scelta) Stile.arrotondato(Stile.primarioChiaro, 16) else null
+            nome.setTextColor(colore)
+            nome.setTypeface(null, if (scelta) Typeface.BOLD else Typeface.NORMAL)
         }
         title = when (scheda) {
             Scheda.AGENDA -> Archivio.caricaTutto(this).impostazioni.let { imp ->
@@ -262,15 +281,17 @@ class MainActivity : Activity() {
 
     private class Strumento(val icona: String, val titolo: String, val nota: String, val id: Int)
 
-    /** Gruppi di strumenti: usati dalla scheda Strumenti e dal menu laterale. */
+    /** Sezioni di strumenti visibili con il profilo di oggi: usate dalla scheda Strumenti e dal menu laterale. */
     private fun gruppi(): List<Pair<String, List<Strumento>>> {
         val profilo = Archivio.caricaTutto(this).impostazioni.profiloAttivo
-        return tuttiGruppi().map { (nome, voci) -> nome to voci.filter { Funzioni.visibile(it.id, profilo) } }
-            .filter { it.second.isNotEmpty() }
+        val perId = tuttiStrumenti().associateBy { it.id }
+        return Funzioni.SEZIONI.map { (nome, id) ->
+            nome to id.filter { Funzioni.visibile(it, profilo) }.mapNotNull { perId[it] }
+        }.filter { it.second.isNotEmpty() }
     }
 
-    private fun tuttiGruppi(): List<Pair<String, List<Strumento>>> = listOf(
-        "Agenda" to listOf(
+    /** Tutti gli strumenti; sezione e ordine stanno in Funzioni.SEZIONI. */
+    private fun tuttiStrumenti(): List<Strumento> = listOf(
             Strumento("📍", "Vai a oggi", "Torna al mese corrente", 4),
             Strumento("🧭", "Il mio turno", "Compila fino al cambio turno", 19),
             Strumento("👤", "Calendario agente", "CID o nome: giornate, riposi, ferie", 21),
@@ -281,9 +302,7 @@ class MainActivity : Activity() {
             Strumento("🌴", "Ferie e permessi per anno", "Fatti, da confermare, programmati e rimasti", 56),
             Strumento("📚", "Leggi file o cartella", "Cedolini, diari, calendari e turni in un colpo solo", 55),
             Strumento("📂", "Importa file", "Zip, .ics, backup .json o PDF: riconosce il tipo", 31),
-            Strumento("🔁", "Turno ciclico", "Genera più settimane", 8)
-        ),
-        "Paga e regole" to listOf(
+            Strumento("🔁", "Turno ciclico", "Genera più settimane", 8),
             Strumento("📆", "Riepilogo dell'anno", "Mese per mese", 5),
             Strumento("🎌", "Recupero festivi", "Scadenze a 90 giorni", 14),
             Strumento("🧾", "Cedolini e CU", "Importa i PDF e confronta", 18),
@@ -302,9 +321,7 @@ class MainActivity : Activity() {
             Strumento("📉", "Perdita stipendiale", "Idoneità: quanto perdi ogni mese rispetto a da idoneo", 52),
             Strumento("📝", "Giustificativi assenze", "Giustificativi del mese, precompilati", 47),
             Strumento("📖", "Wiki Ferrovia", "Tempi accessori, abbreviazioni, permessi: senza connessione", 40),
-            Strumento("🧮", "Cartellino SAP", "Importa il PDF: timbrature e flessibilità", 41)
-        ),
-        "Orari e rubrica" to listOf(
+            Strumento("🧮", "Cartellino SAP", "Importa il PDF: timbrature e flessibilità", 41),
             Strumento("🎫", "Abilitazioni", "Tratte (365 giorni), tipi di treno, patente B1", 43),
             Strumento("🔎", "Cerca treno", "Cronologia per numero: mesi e turni", 44),
             Strumento("🪪", "Cerca CID", "Nome e impianto da un elenco importato", 45),
@@ -312,23 +329,176 @@ class MainActivity : Activity() {
             Strumento("📒", "Rubrica stazioni", "Numeri utili", 12),
             Strumento("🗓️", "Esporta calendario", "File .ics: scegli cosa, anche su Drive", 9),
             Strumento("📥", "Importa calendario", "File .ics da Drive o telefono", 30),
-            Strumento("📄", "Esporta in CSV", "Servizi e assenze", 17)
-        ),
-        "Backup" to listOf(
+            Strumento("📄", "Esporta in CSV", "Servizi e assenze", 17),
             Strumento("💾", "Backup su file", "Salva una copia", 2),
             Strumento("♻️", "Ripristina da file", "Riporta una copia", 3),
             Strumento("🕒", "Backup automatici", "Una copia al giorno", 10),
             Strumento("🗑️", "Cestino", "Voci eliminate di recente", 11),
             Strumento("📑", "Report e dati", "PDF mensile o annuale, CSV da importare ed esportare", 42)
-        )
     )
 
-    private fun strumenti() {
-        gruppi().forEach { (nome, voci) -> gruppo(nome, voci) }
+    private fun strumenti() = pannelloStrumenti(contenuto, schede = true)
+
+    /** Sezioni aperte: valgono finché l'app resta aperta. */
+    private val sezioniAperte = mutableSetOf<String>()
+
+    /** Ricerca, preferiti e sezioni apribili. Con [schede] i preferiti sono riquadri, altrimenti righe. */
+    private fun pannelloStrumenti(dove: LinearLayout, schede: Boolean) {
+        val cerca = EditText(this).apply {
+            hint = "Cerca una funzione"
+            inputType = InputType.TYPE_CLASS_TEXT
+            isSingleLine = true
+            textSize = 15f
+            background = Stile.scheda(12)
+            setTextColor(Stile.testo)
+            setHintTextColor(Stile.secondario)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        dove.addView(cerca, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(4), 0, dp(4)) })
+        val corpo = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        dove.addView(corpo, LinearLayout.LayoutParams(-1, -2))
+        fun disegna() {
+            corpo.removeAllViews()
+            val gruppi = gruppi()
+            val domanda = senzaAccenti(cerca.text.toString().trim())
+            if (domanda.isNotEmpty()) {
+                val trovati = gruppi.flatMap { it.second }.filter { st ->
+                    val t = senzaAccenti(st.titolo + " " + st.nota)
+                    domanda.split(" ").all { it in t }
+                }
+                etichetta(corpo, if (trovati.isEmpty()) "Nessuna funzione trovata" else "Risultati")
+                if (trovati.isNotEmpty()) corpo.addView(riquadro(trovati) { disegna() })
+                corpo.addView(Button(this).apply {
+                    text = "Cerca anche nella Guida"
+                    setOnClickListener { cercaInApp(cerca.text.toString()) }
+                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+                return
+            }
+            val perId = gruppi.flatMap { it.second }.associateBy { it.id }
+            val preferiti = Extra.preferitiMenu(this).mapNotNull { perId[it] }
+            etichetta(corpo, "Preferiti")
+            when {
+                preferiti.isEmpty() -> corpo.addView(TextView(this).apply {
+                    text = "Tocca la stella accanto a una funzione per averla qui."
+                    textSize = 14f
+                    setTextColor(Stile.secondario)
+                    setPadding(dp(4), dp(4), dp(4), dp(4))
+                })
+                schede -> grigliaPreferiti(corpo, preferiti)
+                else -> corpo.addView(riquadro(preferiti) { disegna() })
+            }
+            etichetta(corpo, "Tutte le funzioni")
+            gruppi.forEach { (nome, voci) -> corpo.addView(sezioneApribile(nome, voci) { disegna() },
+                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }) }
+        }
+        cerca.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) = disegna()
+        })
+        disegna()
+    }
+
+    private fun senzaAccenti(t: String) = java.text.Normalizer.normalize(t.lowercase(locale), java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "")
+
+    private fun etichetta(dove: LinearLayout, t: String) = dove.addView(TextView(this).apply {
+        text = t
+        textSize = 14f
+        setTypeface(typeface, Typeface.BOLD)
+        setTextColor(Stile.primario)
+        setPadding(dp(4), dp(14), 0, dp(6))
+    })
+
+    private fun linea() = View(this).apply { setBackgroundColor(Stile.linea) }
+
+    private fun riquadro(voci: List<Strumento>, cambia: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = Stile.scheda()
+        voci.forEachIndexed { i, st ->
+            if (i > 0) addView(linea(), LinearLayout.LayoutParams(-1, 1).apply { marginStart = dp(52) })
+            addView(rigaStrumento(st, cambia))
+        }
+    }
+
+    private fun sezioneApribile(nome: String, voci: List<Strumento>, cambia: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = Stile.scheda()
+        val aperta = nome in sezioniAperte
+        addView(LinearLayout(this@MainActivity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(52)
+            setPadding(dp(14), dp(6), dp(12), dp(6))
+            isClickable = true
+            contentDescription = "$nome, ${if (aperta) "aperta" else "chiusa"}"
+            setOnClickListener { if (!sezioniAperte.remove(nome)) sezioniAperte += nome; cambia() }
+            addView(TextView(this@MainActivity).apply {
+                text = nome
+                textSize = 16f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(Stile.testo)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(TextView(this@MainActivity).apply {
+                text = voci.size.toString()
+                textSize = 13f
+                setTextColor(Stile.secondario)
+                setPadding(dp(8), 0, dp(8), 0)
+            })
+            addView(android.widget.ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.ic_freccia)
+                setColorFilter(Stile.secondario)
+                rotation = if (aperta) 180f else 0f
+            }, LinearLayout.LayoutParams(dp(24), dp(24)))
+        })
+        if (aperta) voci.forEach { st ->
+            addView(linea(), LinearLayout.LayoutParams(-1, 1).apply { marginStart = dp(52) })
+            addView(rigaStrumento(st, cambia))
+        }
+    }
+
+    private fun rigaStrumento(st: Strumento, cambia: () -> Unit) = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(52)
+        setPadding(dp(12), dp(4), 0, dp(4))
+        isClickable = true
+        setOnClickListener { apriMenu(false); esegui(st.id) }
+        addView(TextView(this@MainActivity).apply { text = st.icona; textSize = 18f; gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(dp(32), -2))
+        addView(LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(4), dp(4))
+            addView(TextView(this@MainActivity).apply { text = st.titolo; textSize = 15f; setTextColor(Stile.testo) })
+            addView(TextView(this@MainActivity).apply { text = st.nota; textSize = 12f; setTextColor(Stile.secondario) })
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        val preferito = st.id in Extra.preferitiMenu(this@MainActivity)
+        addView(android.widget.ImageView(this@MainActivity).apply {
+            setImageResource(if (preferito) R.drawable.ic_stella_piena else R.drawable.ic_stella)
+            setColorFilter(if (preferito) Stile.primario else Stile.secondario)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            contentDescription = if (preferito) "Togli ${st.titolo} dai preferiti" else "Aggiungi ${st.titolo} ai preferiti"
+            isClickable = true
+            setOnClickListener {
+                val ora = Extra.preferitiMenu(this@MainActivity)
+                Extra.impostaPreferitiMenu(this@MainActivity, if (st.id in ora) ora - st.id else ora + st.id)
+                cambia()
+            }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+    }
+
+    private fun grigliaPreferiti(dove: LinearLayout, voci: List<Strumento>) = voci.chunked(2).forEach { coppia ->
+        val riga = LinearLayout(this)
+        coppia.forEachIndexed { i, st ->
+            riga.addView(cardStrumento(st), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                setMargins(if (i == 0) 0 else dp(4), dp(4), if (i == 0) dp(4) else 0, dp(4))
+            })
+        }
+        if (coppia.size == 1) riga.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        dove.addView(riga, LinearLayout.LayoutParams(-1, -2))
     }
 
     private lateinit var menuLaterale: LinearLayout
     private lateinit var sfondoMenu: View
+    private lateinit var vociMenu: LinearLayout
 
     /** Menu laterale come in Binario: si apre con ☰ e riporta le stesse voci della scheda Strumenti. */
     private fun costruisciMenu(radice: android.widget.FrameLayout) {
@@ -339,24 +509,7 @@ class MainActivity : Activity() {
         }
         radice.addView(sfondoMenu, android.widget.FrameLayout.LayoutParams(
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
-        val voci = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        gruppi().forEach { (nome, lista) ->
-            voci.addView(TextView(this).apply {
-                text = nome.uppercase(locale)
-                textSize = 12f
-                setTextColor(Stile.primario)
-                setPadding(0, dp(14), 0, dp(4))
-            })
-            lista.forEach { st ->
-                voci.addView(TextView(this).apply {
-                    text = "${st.icona}  ${st.titolo}"
-                    textSize = 16f
-                    setTextColor(Stile.testo)
-                    setPadding(dp(4), dp(10), dp(4), dp(10))
-                    setOnClickListener { apriMenu(false); esegui(st.id) }
-                })
-            }
-        }
+        vociMenu = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(16)) }
         menuLaterale = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Stile.superficie)
@@ -380,41 +533,28 @@ class MainActivity : Activity() {
                 setTextColor(Stile.testo)
                 setPadding(0, 0, 0, dp(8))
             })
-            addView(android.widget.ScrollView(this@MainActivity).apply { addView(voci) },
+            addView(android.widget.ScrollView(this@MainActivity).apply { addView(vociMenu) },
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         }
         radice.addView(menuLaterale, android.widget.FrameLayout.LayoutParams(
-            (resources.displayMetrics.widthPixels * 0.8).toInt(),
+            (resources.displayMetrics.widthPixels * 0.88).toInt(),
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT, Gravity.START))
     }
 
     private fun apriMenu(aperto: Boolean) {
+        val eraAperto = menuLaterale.visibility == View.VISIBLE
+        if (aperto) { vociMenu.removeAllViews(); pannelloStrumenti(vociMenu, schede = false) }
+        else if (eraAperto) {
+            (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+                ?.hideSoftInputFromWindow(menuLaterale.windowToken, 0)
+        }
         menuLaterale.visibility = if (aperto) View.VISIBLE else View.GONE
         sfondoMenu.visibility = if (aperto) View.VISIBLE else View.GONE
     }
 
-    /** Voci legate a turni e riposi: il personale di ufficio non le usa. */
-    private val vociSoloTurno = setOf(7, 8, 19, 21)
-
-    private fun gruppo(nome: String, vociTutte: List<Strumento>) {
-        val ufficio = Archivio.caricaTutto(this).impostazioni.profiloAttivo == Profilo.UFFICIO
-        val voci = vociTutte.filterNot { ufficio && it.id in vociSoloTurno }
-        intestazione(nome)
-        voci.chunked(2).forEach { coppia ->
-            val riga = LinearLayout(this)
-            coppia.forEachIndexed { i, st ->
-                riga.addView(cardStrumento(st), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    setMargins(if (i == 0) 0 else dp(4), dp(4), if (i == 0) dp(4) else 0, dp(4))
-                })
-            }
-            if (coppia.size == 1) riga.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-            destinazione.addView(riga, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        }
-    }
-
     private fun cardStrumento(st: Strumento): View = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = Stile.contornoVerde()
+        background = Stile.scheda()
         setPadding(dp(14), dp(14), dp(14), dp(14))
         isClickable = true
         addView(TextView(this@MainActivity).apply { text = st.icona; textSize = 24f })
@@ -687,7 +827,7 @@ class MainActivity : Activity() {
             text = "Cerca"
             setOnClickListener { cercaInApp(campoCerca.text.toString()) }
         })
-        contenuto.addView(cercaRiga, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        if (scheda != Scheda.STRUMENTI) contenuto.addView(cercaRiga, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { setMargins(dp(24), dp(4), dp(24), 0) })
         // Versione installata e ricerca aggiornamenti, sempre a portata di mano
         contenuto.addView(TextView(this).apply {
@@ -2104,11 +2244,9 @@ class MainActivity : Activity() {
         startActivity(Intent.createChooser(invio, "Esporta agenda"))
     }
 
-    /** Titolo di gruppo con il triangolino verde. */
+    /** Titolo di gruppo. */
     private fun intestazione(t: String) = contenuto.addView(TextView(this).apply {
-        val sp = android.text.SpannableString("▶ $t")
-        sp.setSpan(android.text.style.ForegroundColorSpan(Stile.primario), 0, 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        text = sp
+        text = t
         textSize = 17f
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(Stile.testo)

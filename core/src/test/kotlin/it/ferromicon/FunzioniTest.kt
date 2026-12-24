@@ -13,6 +13,17 @@ class FunzioniTest {
         assertTrue(Funzioni.visibile(51, Profilo.UFFICIO))
     }
 
+    @Test fun ogniStrumentoStaInUnaSolaSezione() {
+        val id = Funzioni.SEZIONI.flatMap { it.second }
+        assertEquals(id.size, id.toSet().size)
+        assertTrue(id.containsAll(Funzioni.PREFERITI_INIZIALI + Funzioni.SOLO_UFFICIO + Funzioni.SOLO_CAPOTRENO + Funzioni.SOLO_TRENO))
+        // Gli strumenti definiti nel menu devono essere tutti in una sezione, e viceversa.
+        val f = listOf(java.io.File("../app/src/main/kotlin/it/ferromicon/MainActivity.kt"),
+            java.io.File("app/src/main/kotlin/it/ferromicon/MainActivity.kt")).first { it.exists() }
+        val nelMenu = Regex("""(?m)^\s+Strumento\(.*, (\d+)\),?$""").findAll(f.readText()).map { it.groupValues[1].toInt() }.toList()
+        assertEquals(id.sorted(), nelMenu.sorted())
+    }
+
     @Test fun capotreno() {
         assertTrue(Funzioni.visibile(50, Profilo.CAPOTRENO))
         assertTrue(Funzioni.visibile(44, Profilo.CAPOTRENO))

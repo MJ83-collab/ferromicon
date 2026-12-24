@@ -19,6 +19,11 @@ object Extra {
     fun bloccoCedolini(ctx: Context) = p(ctx).getBoolean("blocco_cedolini", false)
     fun impostaBloccoCedolini(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("blocco_cedolini", v).apply()
 
+    /** Strumenti preferiti, nell'ordine in cui sono stati aggiunti. */
+    fun preferitiMenu(ctx: Context): List<Int> = p(ctx).getString("preferiti_menu", null)
+        ?.split(",")?.mapNotNull { it.toIntOrNull() } ?: Funzioni.PREFERITI_INIZIALI
+    fun impostaPreferitiMenu(ctx: Context, v: List<Int>) = p(ctx).edit().putString("preferiti_menu", v.joinToString(",")).apply()
+
     /** Dimensione del testo: 1,0 normale, 1,15 grande, 1,3 molto grande. */
     fun scalaTesto(ctx: Context) = p(ctx).getFloat("scala_testo", 1f)
     fun impostaScalaTesto(ctx: Context, v: Float) = p(ctx).edit().putFloat("scala_testo", v).apply()

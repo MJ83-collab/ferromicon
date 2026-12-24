@@ -55,11 +55,11 @@ object Stile {
         if (v is android.view.ViewGroup) for (i in 0 until v.childCount) rifinisci(v.getChildAt(i))
     }
 
-    /** Pulsante grande con bordo verde di 2 dp. */
+    /** Pulsante con bordo sottile del colore principale. */
     fun contornoVerde(raggioDp: Int = 14): GradientDrawable = GradientDrawable().apply {
         setColor(superficie)
         cornerRadius = raggioDp * densita
-        setStroke((2 * densita).toInt(), primario)
+        setStroke(maxOf(1, densita.toInt()), primario)
     }
 
     /** Rettangolo con angoli arrotondati, per celle e schede. */

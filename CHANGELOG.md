@@ -1,5 +1,11 @@
 # Novità
 
+## 0.0.98 (versionCode 98)
+- Menu e Strumenti: preferiti in alto (si aggiungono e tolgono con la stella), sezioni che si aprono e chiudono, ricerca delle funzioni.
+- Funzioni riordinate in sezioni più logiche.
+- Barra in basso nuova: icone disegnate e scritte che si adattano, senza tagli.
+- Aspetto più leggero: bordi sottili e titoli più puliti.
+
 ## 0.0.97 (versionCode 97)
 - Le assenze «da certificare» (A999) dei diari diventano parentale in automatico, se hai inserito dei figli; si correggono a mano.
 - Congedo parentale: importa da PDF o TXT, o incolla, la domanda INPS o l'elenco delle richieste; i periodi vanno in agenda, per figlio.

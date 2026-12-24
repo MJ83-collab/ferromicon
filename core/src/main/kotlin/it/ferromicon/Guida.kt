@@ -5,11 +5,14 @@ package it.ferromicon
  * il test GuidaTest fallisce se [VERSIONE] non è quella di app/build.gradle.kts.
  */
 object Guida {
-    const val VERSIONE = "0.0.97"
+    const val VERSIONE = "0.0.98"
 
     data class Voce(val titolo: String, val dove: String, val testo: String, val parole: String = "")
 
     val VOCI = listOf(
+        Voce("Preferiti del menu", "Menu ☰ oppure scheda Strumenti",
+            "Tocca la stella accanto a una funzione per metterla in alto tra i preferiti; toccala di nuovo per toglierla. " +
+                "Le sezioni si aprono e si chiudono con un tocco. In alto puoi cercare una funzione per nome.", "stella menu preferiti sezioni"),
         Voce("Agenda", "Home › scheda Agenda",
             "Calendario del mese e elenco di servizi e assenze. Tocca un giorno per vederlo o aggiungere. " +
                 "Tocca un servizio per i controlli, tienilo premuto per duplicarlo o salvarlo come preferito.", "calendario mese giorno"),
