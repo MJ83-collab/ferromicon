@@ -58,7 +58,15 @@ object RegoleAssenze {
                 "Tra i due genitori in tutto al massimo 10 mesi; diventano 11 se il padre ne prende almeno 3.",
                 "Ogni genitore al massimo 6 mesi; il padre arriva a 7 se ne prende almeno 3. Il genitore solo arriva a 11.",
                 "Si può prendere tutto insieme o a pezzi, anche nello stesso periodo dell'altro genitore.",
-                "Indennità: per la coppia fino a 3 mesi all'80% della retribuzione, per figli sotto i 6 anni e periodi dal 2025; il resto ha un'indennità più bassa. Le condizioni sono nello schema INPS."
+                "Indennità: per la coppia fino a 3 mesi all'80% della retribuzione, per figli sotto i 6 anni e periodi dal 2025; il resto ha un'indennità più bassa. Le condizioni sono nello schema INPS.",
+                "Come si contano i giorni (circolare INPS 130 del 23/12/2026, da riassunti di stampa: verifica sul testo ufficiale).",
+                "Riposi e festivi dentro il periodo di congedo contano come parentale, anche per i turnisti.",
+                "Il riposo resta fuori solo se rientri davvero al lavoro: ferie, malattia o domande separate da sole non interrompono il periodo.",
+                "Riposo chiuso da ferie o malattia sia prima sia dopo: non conta come parentale.",
+                "Il recupero del riposo giornaliero non conta.",
+                "Due figli senza giorni lavorati in mezzo: è un periodo unico; i riposi intermedi vanno al figlio del periodo precedente, salvo tua diversa indicazione.",
+                "Un mese intero vale un mese di calendario; le frazioni si sommano e ogni 30 giorni fanno un mese.",
+                "Il conteggio automatico dell'app non applica ancora queste regole: conta solo i giorni segnati come parentale e divide per 30."
             ),
             contratto = listOf("Preavviso e modo di chiederlo all'azienda: controlla il contratto e le disposizioni aziendali."),
             fonti = listOf(INPS_PARENTALE, INPS_80),

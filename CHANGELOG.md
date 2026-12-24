@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.93 (versionCode 93)
+- Corretto: «Confronta con i cedolini» dei parentali si chiudeva se c'era la tredicesima o la quattordicesima.
+- Guida e «Regole d'uso e limiti»: come si contano riposi e festivi nel congedo parentale (circolare INPS 130/2026).
+
 ## 0.0.92 (versionCode 92)
 - Congedo parentale per figlio: in «Assenze: conteggi e regole» inserisci uno o più figli (data di nascita) e vedi spettanti, usati, residui e fino a quando si possono usare (14 anni). Il riepilogo mostra una riga per figlio.
 

@@ -21,7 +21,8 @@ object ParentaliCedolini {
 
     fun confronta(assenze: List<Assenza>, cedolini: List<Cedolino>): List<Mese> {
         val perMese = assenze.filter { it.tipo == TipoAssenza.PARENTALE }.groupingBy { YearMonth.from(it.data) }.eachCount()
-        val ced = cedolini.filter { it.anno != null && it.mese != null }
+        // tredicesima e quattordicesima (mese 13 e 14) non sono mesi di calendario
+        val ced = cedolini.filter { it.anno != null && it.ordinario }
         val conVoce = ced.associate { c -> YearMonth.of(c.anno!!, c.mese!!) to c.voci.filter(::èVoceParentale) }
             .filterValues { it.isNotEmpty() }
         val mesi = (perMese.keys + conVoce.keys.map { it.minusMonths(1) } + conVoce.keys).toSortedSet()
