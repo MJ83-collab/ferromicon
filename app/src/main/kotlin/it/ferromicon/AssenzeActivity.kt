@@ -2,11 +2,14 @@ package it.ferromicon
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.DatePickerDialog
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.text.InputType
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -80,6 +83,7 @@ class AssenzeActivity : Activity() {
 
     /** Parte del congedo parentale: import della domanda, periodi in agenda, confronto con i cedolini. */
     private fun parentali(dati: Dati) {
+        figli(dati)
         col.addView(pulsante("Importa domanda INPS (PDF)") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE); type = "application/pdf"
@@ -95,6 +99,84 @@ class AssenzeActivity : Activity() {
             }
         }
         col.addView(pulsante("Confronta con i cedolini") { confrontaCedolini(dati) })
+    }
+
+    /** Figli, limiti e residui: il congedo si conta figlio per figlio, su tutti gli anni. */
+    private fun figli(dati: Dati) {
+        val imp = dati.impostazioni
+        col.addView(testo("I tuoi figli", 15f, true).apply { setPadding(0, dp(10), 0, dp(3)) })
+        col.addView(pulsante("Sei: " + (imp.ruoloGenitore?.etichetta ?: "scegli")) {
+            val ruoli = RuoloGenitore.values()
+            AlertDialog.Builder(this).setTitle("Rispetto ai figli sei")
+                .setItems(ruoli.map { it.etichetta }.toTypedArray()) { _, k ->
+                    Archivio.salvaImpostazioni(this, Archivio.caricaTutto(this).impostazioni.copy(ruoloGenitore = ruoli[k])); disegna()
+                }.show()
+        })
+        imp.figli.sortedBy { it.nascita }.forEach { f ->
+            val ruolo = imp.ruoloGenitore
+            col.addView(testo(if (ruolo == null) "${CongedoFigli.nome(f)}: scegli sopra se sei padre, madre o genitore solo."
+                else CongedoFigli.riga(f, CongedoFigli.stato(f, imp.figli, dati.assenze, ruolo, LocalDate.now()))))
+            col.addView(pulsante("Modifica ${CongedoFigli.nome(f)}") { modificaFiglio(f) })
+        }
+        col.addView(pulsante("Aggiungi figlio") { modificaFiglio(null) })
+        val liberi = CongedoFigli.daAssegnare(imp.figli, dati.assenze)
+        if (liberi.isNotEmpty()) {
+            col.addView(testo("Giorni da assegnare: tocca un periodo.", 13f, true))
+            RegoleAssenze.periodi(liberi, TipoAssenza.PARENTALE).forEach { (da, a) ->
+                col.addView(pulsante("${da.format(GMA)} – ${a.format(GMA)}") {
+                    val elenco = imp.figli.sortedBy { it.nascita }
+                    AlertDialog.Builder(this).setTitle("Per quale figlio?")
+                        .setItems(elenco.map { CongedoFigli.nome(it) }.toTypedArray()) { _, k ->
+                            Archivio.assegnaParentali(this, da, a, elenco[k].id); disegna()
+                        }.show()
+                })
+            }
+        }
+    }
+
+    private fun modificaFiglio(f: Figlio?) {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(8)) }
+        fun campo(etichetta: String, valore: String, numero: Boolean) = EditText(this).apply {
+            box.addView(testo(etichetta, 13f))
+            if (numero) inputType = InputType.TYPE_CLASS_NUMBER
+            setText(valore); box.addView(this)
+        }
+        val nome = campo("Nome (facoltativo)", f?.nome.orEmpty(), false)
+        var nascita = f?.nascita
+        box.addView(testo("Data di nascita", 13f))
+        lateinit var data: Button
+        data = pulsante(nascita?.format(GMA) ?: "Scegli la data") {
+            val d = nascita ?: LocalDate.now()
+            DatePickerDialog(this, { _, y, m, g ->
+                nascita = LocalDate.of(y, m + 1, g); data.text = nascita!!.format(GMA)
+            }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+        }
+        box.addView(data)
+        val prima = campo("Tuoi giorni già usati e NON in agenda", (f?.usatiPrima ?: 0).toString(), true)
+        val altro = campo("Giorni usati dall'altro genitore", (f?.usatiAltroGenitore ?: 0).toString(), true)
+
+        val finestra = AlertDialog.Builder(this).setTitle(if (f == null) "Nuovo figlio" else "Modifica figlio")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton("Salva") { _, _ ->
+                val n = nascita
+                if (n == null) Toast.makeText(this, "Manca la data di nascita: non ho salvato.", Toast.LENGTH_LONG).show()
+                else {
+                    val nuovo = Figlio(f?.id ?: System.currentTimeMillis(), nome.text.toString().trim(), n,
+                        prima.text.toString().toIntOrNull() ?: 0, altro.text.toString().toIntOrNull() ?: 0)
+                    val imp = Archivio.caricaTutto(this).impostazioni
+                    Archivio.salvaImpostazioni(this, imp.copy(figli = imp.figli.filter { it.id != nuovo.id } + nuovo))
+                    disegna()
+                }
+            }
+            .setNegativeButton("Annulla", null)
+        if (f != null) finestra.setNeutralButton("Elimina") { _, _ ->
+            AlertDialog.Builder(this).setTitle("Elimino ${CongedoFigli.nome(f)}?").setMessage("I giorni in agenda restano.")
+                .setPositiveButton("Elimina") { _, _ ->
+                    val imp = Archivio.caricaTutto(this).impostazioni
+                    Archivio.salvaImpostazioni(this, imp.copy(figli = imp.figli.filter { it.id != f.id })); disegna()
+                }.setNegativeButton("Annulla", null).show()
+        }
+        finestra.show()
     }
 
     private fun mostraRegole(s: RegoleAssenze.Scheda) {

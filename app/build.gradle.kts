@@ -17,8 +17,8 @@ android {
         applicationId = "it.ferromicon"
         minSdk = 26
         targetSdk = 35
-        versionCode = 91
-        versionName = "0.0.91"
+        versionCode = 92
+        versionName = "0.0.92"
         // Indirizzo della raccolta statistiche anonime: arriva dal segreto FM_STAT_URL, non sta nella repo.
         // Il lettore di testo è in codice nativo: solo i processori che servono, per tenere leggera l'app.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }

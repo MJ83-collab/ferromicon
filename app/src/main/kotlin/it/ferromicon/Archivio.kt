@@ -141,6 +141,13 @@ object Archivio {
         Rigenera.assenzeSuGiorni(d, da, a, tipo, note, System.currentTimeMillis(), LocalDateTime.now())
     }
 
+    /** Assegna a un figlio i giorni parentali tra [da] e [a]. */
+    fun assegnaParentali(ctx: Context, da: LocalDate, a: LocalDate, figlio: Long) = modifica(ctx) { d ->
+        d.copy(assenze = d.assenze.map {
+            if (it.tipo == TipoAssenza.PARENTALE && !it.data.isBefore(da) && !it.data.isAfter(a)) it.copy(figlio = figlio) else it
+        })
+    }
+
     fun oreAssenza(ctx: Context, id: Long, minuti: Int) = modifica(ctx) { Rigenera.oreAMano(it, id, minuti) }
 
     /** Turni in terza: genera il ciclo in agenda per un anno, oppure toglie il ciclo (null) senza toccare l'agenda. */
@@ -410,6 +417,7 @@ object Archivio {
     internal fun assenzaAJson(a: Assenza) = JSONObject().apply {
         put("id", a.id); put("data", a.data.toString()); put("tipo", a.tipo.name); put("note", a.note)
         if (a.minuti > 0) put("minuti", a.minuti)
+        if (a.figlio != 0L) put("figlio", a.figlio)
     }
 
     internal fun assenzaDa(o: JSONObject) = Assenza(
@@ -417,7 +425,8 @@ object Archivio {
         data = LocalDate.parse(o.getString("data")),
         tipo = runCatching { TipoAssenza.valueOf(o.getString("tipo")) }.getOrDefault(TipoAssenza.ALTRO),
         note = o.optString("note", ""),
-        minuti = o.optInt("minuti", 0)
+        minuti = o.optInt("minuti", 0),
+        figlio = o.optLong("figlio", 0L)
     )
 
     internal fun preferitoAJson(p: Preferito) = JSONObject().apply {
@@ -526,6 +535,11 @@ object Archivio {
         put("escludiUfficioSenzaTimbratura", i.escludiUfficioSenzaTimbratura)
         put("accessorioArrivoMinuti", i.accessorioArrivoMinuti)
         put("parentaliSpettanti", i.parentaliSpettanti)
+        put("ruoloGenitore", i.ruoloGenitore?.name ?: "")
+        put("figli", JSONArray().apply { i.figli.forEach { x ->
+            put(JSONObject().apply { put("id", x.id); put("nome", x.nome); put("nascita", x.nascita.toString())
+                put("usatiPrima", x.usatiPrima); put("usatiAltro", x.usatiAltroGenitore) })
+        } })
         put("permessiSpettanti", i.permessiSpettanti)
         put("abilitazioniLinee", JSONArray(i.abilitazioniLinee))
         put("abilitazioniMacchine", JSONArray(i.abilitazioniMacchine))
@@ -599,6 +613,13 @@ object Archivio {
         accessorioPartenzaMinuti = o.optInt("accessorioPartenzaMinuti", 20),
         accessorioArrivoMinuti = o.optInt("accessorioArrivoMinuti", 10),
         parentaliSpettanti = o.optInt("parentaliSpettanti", 0),
+        ruoloGenitore = runCatching { RuoloGenitore.valueOf(o.getString("ruoloGenitore")) }.getOrNull(),
+        figli = o.optJSONArray("figli")?.let { a ->
+            (0 until a.length()).mapNotNull { k ->
+                runCatching { a.getJSONObject(k).let { x -> Figlio(x.getLong("id"), x.optString("nome", ""),
+                    LocalDate.parse(x.getString("nascita")), x.optInt("usatiPrima", 0), x.optInt("usatiAltro", 0)) } }.getOrNull()
+            }
+        } ?: emptyList(),
         permessiSpettanti = o.optInt("permessiSpettanti", 0),
         abilitazioniLinee = o.optJSONArray("abilitazioniLinee")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
         abilitazioniMacchine = o.optJSONArray("abilitazioniMacchine")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),

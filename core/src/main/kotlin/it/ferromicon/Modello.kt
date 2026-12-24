@@ -208,7 +208,9 @@ enum class TipoAssenza(val etichetta: String, val simbolo: String, val riposo: B
 data class Assenza(
     val id: Long, val data: LocalDate, val tipo: TipoAssenza, val note: String = "",
     /** Minuti della giornata di turno prevista (capotreno e macchinista). 0 = non nota: valgono 7 h 36'. */
-    val minuti: Int = 0
+    val minuti: Int = 0,
+    /** Per il congedo parentale: id del [Figlio] a cui conta il giorno (0 = non assegnato). */
+    val figlio: Long = 0
 )
 
 /** Livelli e posizioni retributive del CCNL 2025 (art. 68.3 e 69). */
@@ -295,6 +297,10 @@ data class Impostazioni(
     val nome: String = "",
     /** Giorni di congedo parentale spettanti nell'anno (0 = non impostato). */
     val parentaliSpettanti: Int = 0,
+    /** Figli per il conteggio del congedo parentale (restano solo sul telefono). */
+    val figli: List<Figlio> = emptyList(),
+    /** Chi sei rispetto ai figli: cambia i limiti del congedo. Null = non scelto. */
+    val ruoloGenitore: RuoloGenitore? = null,
     /** Giorni di permesso (ex festività e altri permessi) spettanti nell'anno; 0 = non impostato. */
     val permessiSpettanti: Int = 0,
     /** Linee su cui il macchinista è abilitato (codici o nomi scelti dall'utente). */

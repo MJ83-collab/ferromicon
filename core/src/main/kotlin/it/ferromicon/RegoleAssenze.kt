@@ -63,7 +63,7 @@ object RegoleAssenze {
             contratto = listOf("Preavviso e modo di chiederlo all'azienda: controlla il contratto e le disposizioni aziendali."),
             fonti = listOf(INPS_PARENTALE, INPS_80),
             notaLimite = "I limiti sono per figlio e per tutta la vita del congedo, non per anno: l'app conta i giorni che hai in agenda. " +
-                "Puoi scrivere in Impostazioni quanti giorni ti restano o ti spettano."),
+                "Aggiungi i figli qui sotto per avere spettanti, usati e residui di ciascuno."),
         Scheda(listOf(TipoAssenza.FERIE), "Ferie",
             legge = listOf(
                 "Almeno 4 settimane di ferie pagate l'anno; il contratto può darne di più.",
@@ -151,11 +151,11 @@ object RegoleAssenze {
             TipoAssenza.PARENTALE in s.tipi -> {
                 val tot = assenze.count { it.tipo == TipoAssenza.PARENTALE }
                 out += "In agenda, tutti gli anni: $tot giorni (circa ${"%.1f".format(tot / 30.0)} mesi)."
-                if (imp.parentaliSpettanti > 0) {
+                if (imp.figli.isEmpty() && imp.parentaliSpettanti > 0) {
                     val presi = c[TipoAssenza.PARENTALE] ?: 0
                     out += "Spettanti nel $anno (Impostazioni): ${imp.parentaliSpettanti}, restano ${(imp.parentaliSpettanti - presi).coerceAtLeast(0)}."
                 }
-                if (tot > 180) out += "⚠️ Più di 6 mesi in agenda: controlla i limiti per genitore e per figlio."
+                if (imp.figli.isEmpty() && tot > 180) out += "⚠️ Più di 6 mesi in agenda: controlla i limiti per genitore e per figlio."
             }
             TipoAssenza.GRAVE_INFERMITA in s.tipi -> {
                 val gi = c[TipoAssenza.GRAVE_INFERMITA] ?: 0

@@ -1,5 +1,8 @@
 # Novità
 
+## 0.0.92 (versionCode 92)
+- Congedo parentale per figlio: in «Assenze: conteggi e regole» inserisci uno o più figli (data di nascita) e vedi spettanti, usati, residui e fino a quando si possono usare (14 anni). Il riepilogo mostra una riga per figlio.
+
 ## 0.0.91 (versionCode 91)
 - Corretto: «Ferie e permessi per anno» si chiudeva se tra i cedolini c'era la tredicesima o la quattordicesima.
 

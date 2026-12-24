@@ -789,9 +789,11 @@ class MainActivity : Activity() {
         // Parentali: presi nell'anno e quelli che restano
         val parentaliPresi = r.assenzeAnno[TipoAssenza.PARENTALE] ?: 0
         val parentaliSpettanti = dati.impostazioni.parentaliSpettanti
-        testo(if (parentaliSpettanti > 0)
+        val perFiglio = CongedoFigli.righe(dati.assenze, dati.impostazioni, LocalDate.now())
+        testo(if (perFiglio.isNotEmpty()) perFiglio.joinToString("\n")
+            else if (parentaliSpettanti > 0)
             "Parentali: presi $parentaliPresi su $parentaliSpettanti, restano ${(parentaliSpettanti - parentaliPresi).coerceAtLeast(0)}"
-            else "Parentali: presi $parentaliPresi (imposta i giorni spettanti nelle Impostazioni)", Stile.secondario)
+            else "Parentali: presi $parentaliPresi (aggiungi i figli in Strumenti › Assenze: conteggi e regole)", Stile.secondario)
 
         // Da inizio anno: 52 riposi settimanali e 52 giornate di riposo (AZIENDA art. 17.6.1)
         val a = r.assenzeAnno
