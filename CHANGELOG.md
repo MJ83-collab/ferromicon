@@ -1,5 +1,9 @@
 # Novità
 
+## 0.0.96 (versionCode 96)
+- Congedo parentale: per ogni figlio puoi indicare l'ultimo giorno di parentale già preso (facoltativo, solo sul telefono).
+- Nuova voce «Congedo parentale» tra gli strumenti.
+
 ## 0.0.95 (versionCode 95)
 - Corretto: su Android 15 e successivi la parte alta di diverse schermate (per esempio il campo di ricerca della Guida) restava coperta dalla barra del titolo.
 - Guida: voci in ordine alfabetico.

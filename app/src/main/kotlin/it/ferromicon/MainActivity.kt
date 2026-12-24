@@ -289,6 +289,7 @@ class MainActivity : Activity() {
             Strumento("🧾", "Cedolini e CU", "Importa i PDF e confronta", 18),
             Strumento("🏦", "Fondi pensione e TFR", "Stima e confronto, scelti da te", 53),
             Strumento("📋", "Assenze: conteggi e regole", "Limiti, fonti ufficiali, parentali INPS", 54),
+            Strumento("👶", "Congedo parentale", "Figli, giorni usati e rimasti, confronto con i cedolini", 57),
             Strumento("🤝", "Welfare " + Archivio.caricaTutto(this).impostazioni.nomeAzienda.ifBlank { "AZIENDA" }, "Bussola, circolari, richieste e scadenze", 46),
             Strumento("📔", "Diario di lavoro", "Controlla diario, turno e cedolino", 23),
             Strumento("⬆️", "Aggiornamenti", Aggiornamenti.riga(this), 24),
@@ -485,6 +486,7 @@ class MainActivity : Activity() {
             18 -> startActivity(Intent(this, CedoliniActivity::class.java))
             53 -> startActivity(Intent(this, RegistroActivity::class.java).putExtra("scheda", 8))
             54 -> startActivity(Intent(this, AssenzeActivity::class.java))
+            57 -> startActivity(Intent(this, AssenzeActivity::class.java).putExtra("soloParentali", true))
             19 -> startActivity(Intent(this, TurnoActivity::class.java))
             20 -> startActivity(Intent(this, FerieActivity::class.java))
             21 -> startActivity(Intent(this, AgenteActivity::class.java))

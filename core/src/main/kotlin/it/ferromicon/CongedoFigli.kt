@@ -9,7 +9,9 @@ data class Figlio(
     val nome: String,
     val nascita: LocalDate,
     val usatiPrima: Int = 0,
-    val usatiAltroGenitore: Int = 0
+    val usatiAltroGenitore: Int = 0,
+    /** Ultimo giorno di congedo parentale già preso (facoltativo, solo sul telefono). */
+    val ultimoGiorno: LocalDate? = null
 )
 
 enum class RuoloGenitore(val etichetta: String) { PADRE("Padre"), MADRE("Madre"), SOLO("Genitore solo") }
@@ -53,7 +55,8 @@ object CongedoFigli {
     fun riga(f: Figlio, s: Stato): String =
         if (s.scaduto) "Parentali ${nome(f)}: usati ${s.usati}, scaduti (14 anni il ${s.compie14.format(GMA)})"
         else "Parentali ${nome(f)}: spettanti ${s.spettanti}, usati ${s.usati}, restano ${s.residui} " +
-            "(prima del ${s.compie14.format(GMA)})" + (if (s.usati > s.spettanti) " ⚠️ oltre il limite" else "")
+            "(prima del ${s.compie14.format(GMA)})" + (if (s.usati > s.spettanti) " ⚠️ oltre il limite" else "") +
+            (f.ultimoGiorno?.let { "\nUltimo giorno preso: ${it.format(GMA)}" } ?: "")
 
     /** Righe per il riepilogo; vuote se mancano i figli o il ruolo. */
     fun righe(assenze: List<Assenza>, imp: Impostazioni, oggi: LocalDate): List<String> {

@@ -38,7 +38,7 @@ class AssenzeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "Assenze: conteggi e regole"
+        title = if (intent.getBooleanExtra("soloParentali", false)) "Congedo parentale" else "Assenze: conteggi e regole"
         anno = savedInstanceState?.getInt("anno") ?: anno
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(24)) }
         setContentView(ScrollView(this).apply { addView(col) })
@@ -71,7 +71,8 @@ class AssenzeActivity : Activity() {
             addView(pulsante("▶") { anno++; disegna() })
         })
 
-        RegoleAssenze.SCHEDE.forEach { s ->
+        val soloParentali = intent.getBooleanExtra("soloParentali", false)
+        RegoleAssenze.SCHEDE.filter { !soloParentali || TipoAssenza.PARENTALE in it.tipi }.forEach { s ->
             col.addView(testo(s.titolo, 17f, true).apply { setPadding(0, dp(18), 0, dp(4)) })
             RegoleAssenze.righe(s, dati.assenze, anno, dati.impostazioni).forEach { r ->
                 col.addView(testo(r, 14f, colore = if (r.startsWith("⚠️")) Stile.primario else Stile.testo))
@@ -157,6 +158,16 @@ class AssenzeActivity : Activity() {
         box.addView(data)
         val prima = campo("Tuoi giorni già usati e NON in agenda", (f?.usatiPrima ?: 0).toString(), true)
         val altro = campo("Giorni usati dall'altro genitore", (f?.usatiAltroGenitore ?: 0).toString(), true)
+        var ultimo = f?.ultimoGiorno
+        box.addView(testo("Ultimo giorno di parentale preso (facoltativo)", 13f))
+        lateinit var dataUltimo: Button
+        dataUltimo = pulsante(ultimo?.format(GMA) ?: "Non indicato") {
+            val d = ultimo ?: LocalDate.now()
+            DatePickerDialog(this, { _, y, m, g ->
+                ultimo = LocalDate.of(y, m + 1, g); dataUltimo.text = ultimo!!.format(GMA)
+            }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+        }
+        box.addView(dataUltimo)
 
         val finestra = AlertDialog.Builder(this).setTitle(if (f == null) "Nuovo figlio" else "Modifica figlio")
             .setView(ScrollView(this).apply { addView(box) })
@@ -165,7 +176,7 @@ class AssenzeActivity : Activity() {
                 if (n == null) Toast.makeText(this, "Manca la data di nascita: non ho salvato.", Toast.LENGTH_LONG).show()
                 else {
                     val nuovo = Figlio(f?.id ?: System.currentTimeMillis(), nome.text.toString().trim(), n,
-                        prima.text.toString().toIntOrNull() ?: 0, altro.text.toString().toIntOrNull() ?: 0)
+                        prima.text.toString().toIntOrNull() ?: 0, altro.text.toString().toIntOrNull() ?: 0, ultimo)
                     val imp = Archivio.caricaTutto(this).impostazioni
                     Archivio.salvaImpostazioni(this, imp.copy(figli = imp.figli.filter { it.id != nuovo.id } + nuovo))
                     disegna()

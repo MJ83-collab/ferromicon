@@ -550,7 +550,8 @@ object Archivio {
         put("ruoloGenitore", i.ruoloGenitore?.name ?: "")
         put("figli", JSONArray().apply { i.figli.forEach { x ->
             put(JSONObject().apply { put("id", x.id); put("nome", x.nome); put("nascita", x.nascita.toString())
-                put("usatiPrima", x.usatiPrima); put("usatiAltro", x.usatiAltroGenitore) })
+                put("usatiPrima", x.usatiPrima); put("usatiAltro", x.usatiAltroGenitore)
+                x.ultimoGiorno?.let { put("ultimoGiorno", it.toString()) } })
         } })
         put("permessiSpettanti", i.permessiSpettanti)
         put("abilitazioniLinee", JSONArray(i.abilitazioniLinee))
@@ -629,7 +630,8 @@ object Archivio {
         figli = o.optJSONArray("figli")?.let { a ->
             (0 until a.length()).mapNotNull { k ->
                 runCatching { a.getJSONObject(k).let { x -> Figlio(x.getLong("id"), x.optString("nome", ""),
-                    LocalDate.parse(x.getString("nascita")), x.optInt("usatiPrima", 0), x.optInt("usatiAltro", 0)) } }.getOrNull()
+                    LocalDate.parse(x.getString("nascita")), x.optInt("usatiPrima", 0), x.optInt("usatiAltro", 0),
+                    x.optString("ultimoGiorno", "").takeIf { it.isNotEmpty() }?.let { LocalDate.parse(it) }) } }.getOrNull()
             }
         } ?: emptyList(),
         permessiSpettanti = o.optInt("permessiSpettanti", 0),
